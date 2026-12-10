@@ -24,7 +24,7 @@
   const positive = x => n(x)!==null && n(x)>0;
   const reliable = x => ['order','before','user'].includes(x);
   const noFill = v => ['pending','cancelled','expired'].includes(v.status);
-  const str = x => x===null||x===undefined||x==='' ? '未记录' : Array.isArray(x) ? x.join(' + ')||'未记录' : String(x);
+  const str = x => x===null||x===undefined||x==='' ? '未记录' : Array.isArray(x) ? x.map(str).join(' + ')||'未记录' : typeof x==='object'?JSON.stringify(x):String(x);
   const fmt = x => n(x)===null?'未记录':Number(x).toLocaleString('en-US',{maximumFractionDigits:5});
   const priceText = x => n(x)===null?str(x):Number(x).toLocaleString('en-US',{maximumSignificantDigits:10});
   const id = () => 'TR-'+(root.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));

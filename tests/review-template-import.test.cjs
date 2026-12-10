@@ -188,3 +188,10 @@ test('explicitly cleared imported fields stay cleared after saving and restoring
   for(const key of ['symbol','entryTime','direction','entry','status'])assert.equal(restored.values[key],'',key);
   assert.equal(restored.legacy.v1.entry_ms,1796598595451);
 });
+
+test('copying imported raw source structures preserves text rather than object placeholders', () => {
+  const r=M.normalize({instrument:'CL-USDT-SWAP',entry_ms:1796598595451,entry_price:'82.9',entries:[{ordId:'one',fillSz:'18',fillPx:'82.9'}]});
+  const text=M.recordText(r);
+  assert.doesNotMatch(text,/\[object Object\]/);
+  assert.match(text,/fillPx/);
+});
