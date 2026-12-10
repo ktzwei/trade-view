@@ -1,0 +1,627 @@
+{
+  "schema": "trade-review",
+  "version": 2,
+  "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+  "values": {
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "symbol": "ZEC/USDT",
+    "instrument": "ZEC-USDT-SWAP",
+    "exchange": "OKX",
+    "direction": "Long",
+    "status": "closed",
+    "instrumentType": "USDT 永续",
+    "tradeCategory": "ICT/SMC主策略",
+    "entry": "792.99",
+    "initialSL": "780",
+    "initialTP": "933",
+    "entryTime": "2026-12-06T21:42:03",
+    "exitTime": "2026-12-07T11:29:51",
+    "exit": "796.04",
+    "quantity": "6",
+    "quantityUnit": "合约张数",
+    "quantityEvidence": "fills",
+    "slEvidence": "user",
+    "tpEvidence": "user",
+    "pointValue": "0.01",
+    "contractEvidence": "metadata",
+    "contractType": "linear",
+    "entryComposition": "single",
+    "fees": "-0.0476709",
+    "funding": null,
+    "grossPnl": "0.183",
+    "actualR": "0.17363240954580436",
+    "rBasis": "After Fees Before Funding",
+    "quality": null,
+    "planTiming": null,
+    "plannedEntry": null,
+    "reviewModel": null,
+    "confirmationMode": null,
+    "required": null,
+    "entryModel": null,
+    "orderType": "Limit",
+    "positionRemainder": null,
+    "costNotes": "成交费来自成交档案；实际资金费未知，不宣称完整净 R。",
+    "psychology": [
+      "害怕少赚",
+      "缺乏管理规则"
+    ],
+    "exitReasons": [
+      "反向信号后延迟退出"
+    ],
+    "riskEvidenceNote": "用户事后确认 SL780、TP933；保留来源，不冒充原始委托。",
+    "managementNotes": "强阴线后没有立即退出，持续下跌接近保本后主动全部平仓；风险警告时间未记录。"
+  },
+  "targets": [
+    {
+      "id": "original-tp",
+      "price": "933",
+      "percent": null,
+      "evidence": "user",
+      "note": "原始分配比例未记录。"
+    }
+  ],
+  "riskLegs": [
+    {
+      "id": "entry-4162834090040291329",
+      "time": "2026-12-06T21:42:03",
+      "entry": "792.99",
+      "quantity": "6",
+      "quantityEvidence": "fills",
+      "sl": "780",
+      "evidence": "user",
+      "pointValue": "0.01",
+      "contractEvidence": "metadata",
+      "note": null
+    }
+  ],
+  "events": [
+    {
+      "id": "zec-reverse-candle-warning",
+      "kind": "warning",
+      "signalType": "反向强势K线",
+      "signalRole": "风险警告",
+      "signalTime": null,
+      "executionTime": null,
+      "signalTF": null,
+      "price": null,
+      "quantity": null,
+      "source": "user-task-2026-12-10",
+      "note": "风险警告早于实际退出，但具体出现时间未知；不复制实际平仓时间。"
+    },
+    {
+      "id": "exit-4164500657777995777-1796614191186-796.04",
+      "kind": "exit",
+      "executionTime": "2026-12-07T11:29:51",
+      "price": "796.04",
+      "quantity": "6",
+      "signalTime": null,
+      "signalTF": null,
+      "reason": "反向信号后延迟退出",
+      "preplannedPercent": null,
+      "intentionalRemainder": "na",
+      "source": "research/mfe_mae_2026/reconciled_trades.json",
+      "executionTimeMs": 1796614191186,
+      "fillBillIds": [
+        "4164500657811550209",
+        "4164500657811550210"
+      ],
+      "fees": "-0.0238812",
+      "grossPnl": "0.183",
+      "signalRole": "实际退出信号",
+      "recordedRemaining": "0",
+      "note": "真实退出时间不代表强阴线风险警告的出现时间。",
+      "annotationSource": "user-task-2026-12-10",
+      "annotationNote": "Execution time/quantity/price/fees remain exchange facts; exit rationale and signal annotations are the current user's statement."
+    }
+  ],
+  "research": {
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "asof": "2026-12-09T04:18:03+00:00",
+    "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597",
+    "basis": {
+      "entry": "792.99",
+      "initialSL": "780",
+      "quantity": "6",
+      "pointValue": "0.01",
+      "fees": "-0.0476709",
+      "funding": null
+    },
+    "actual": {
+      "mfe": {
+        "state": "exact",
+        "value": 4.828329484218629,
+        "lower": 4.828329484218629,
+        "upper": 4.828329484218629,
+        "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597"
+      },
+      "mae": {
+        "state": "exact",
+        "value": 0.22940723633564405,
+        "lower": 0.22940723633564405,
+        "upper": 0.22940723633564405,
+        "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597"
+      },
+      "touches": {
+        "1": true,
+        "1.5": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": false,
+        "6": false,
+        "8": false,
+        "10": false
+      },
+      "startTime": "2026-12-06T21:42:03",
+      "endTime": "2026-12-07T11:29:51",
+      "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597",
+      "timeframe": "1m",
+      "completeness": "complete",
+      "strictRisk": true,
+      "gaps": [],
+      "openAsOf": false
+    },
+    "simulation": {
+      "mfe": {
+        "state": "exact",
+        "value": 4.828329484218629,
+        "lower": 4.828329484218629,
+        "upper": 4.828329484218629,
+        "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597"
+      },
+      "mae": {
+        "state": "interval",
+        "value": null,
+        "lower": 1.0,
+        "upper": 1.1539645881447267,
+        "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597"
+      },
+      "touches": {
+        "1": true,
+        "1.5": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": false,
+        "6": false,
+        "8": false,
+        "10": false
+      },
+      "startTime": "2026-12-06T21:42:03",
+      "endTime": "2026-12-07T21:39:59",
+      "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597",
+      "timeframe": "1m",
+      "completeness": "sl",
+      "strictRisk": true,
+      "gaps": null,
+      "openAsOf": null,
+      "outcome": "sl",
+      "reason": null,
+      "grossR": -1.0,
+      "researchEndTime": "2026-12-09T12:18:00"
+    },
+    "account": {
+      "peak": {
+        "state": "exact",
+        "value": 4.64846073903001,
+        "lower": 4.64846073903001,
+        "upper": 4.64846073903001,
+        "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597"
+      },
+      "giveback": {
+        "state": "exact",
+        "value": 4.474828329484205,
+        "lower": 4.474828329484205,
+        "upper": 4.474828329484205,
+        "source": "research/mfe_mae_2026/preview/mfe-mae.json#trade_id=OKX-ZEC-USDT-SWAP-1796564523597"
+      },
+      "costBasis": "After Fees Before Funding",
+      "fundingIncluded": false,
+      "retentionPercentBounds": [
+        3.7352667752559325,
+        3.7352667752559325
+      ],
+      "retentionStatus": "available",
+      "raw": {
+        "status": "bounded",
+        "unrealized_peak_usdt_bounds": [
+          3.646799999999992,
+          3.646799999999992
+        ],
+        "equity_peak_excluding_funding_usdt_bounds": [
+          3.623010299999992,
+          3.623010299999992
+        ],
+        "initial_risk_usdt": 0.7794000000000005,
+        "unrealized_peak_r_bounds": [
+          4.678983833718231,
+          4.678983833718231
+        ],
+        "strategy_end_equity_excluding_funding_usdt_bounds": [
+          0.13532909999999998,
+          0.13532909999999998
+        ],
+        "strategy_end_realized_excluding_funding_usdt": 0.13532909999999998,
+        "strategy_end_remaining_contracts": 0,
+        "giveback_excluding_funding_usdt_bounds": [
+          3.487681199999992,
+          3.487681199999992
+        ],
+        "valuation_source": "OKX history-mark-price-candles 1m; actual size timeline; bounded within event minutes",
+        "funding_included": false,
+        "risk_note": "R unavailable for multiple entry orders; no retrospective final quantity risk assumption"
+      }
+    }
+  },
+  "provenance": {
+    "sourceFiles": [
+      "research/mfe_mae_2026/reconciled_trades.json",
+      "research/mfe_mae_2026/preview/mfe-mae.json",
+      "research/mfe_mae_2026/market/ZEC-USDT-SWAP/1m/1796573940000.json",
+      "research/mfe_mae_2026/market/ZEC-USDT-SWAP/1m/1796591940000.json",
+      "research/mfe_mae_2026/market/ZEC-USDT-SWAP/1m/1796609940000.json",
+      "research/mfe_mae_2026/market/ZEC-USDT-SWAP/1m/1796627940000.json"
+    ],
+    "fieldSources": {
+      "entry": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "exchange_fill_archive"
+      },
+      "entryTime": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "exchange_fill_archive"
+      },
+      "exit": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "exchange_fill_archive"
+      },
+      "exitTime": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "exchange_fill_archive"
+      },
+      "quantity": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "exchange_fill_archive"
+      },
+      "fees": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "exchange_fill_archive"
+      },
+      "grossPnl": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "exchange_fill_archive"
+      },
+      "initialSL": {
+        "source": "user-task-2026-12-10",
+        "status": "explicit_user_statement",
+        "previous": {
+          "path": "research/mfe_mae_2026/preview/mfe-mae.json",
+          "status": "confirmed",
+          "kind": "document_claim_not_original_order",
+          "document": {
+            "doc_id": "doc-97322",
+            "paragraph_index": 97322,
+            "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+            "note": "Existing statements preserved; pending records not inherited"
+          },
+          "evidence": [
+            {
+              "index": 98110,
+              "end": 98405,
+              "text": "【④ Original SL / TP｜原始计划已确认】用户明确确认原始SL=780、原始TP=933。真实Entry792.99，数量6张，初始风险距离12.99（约1.64%），目标距离140.01（约17.66%），Planned RR=140.01÷12.99≈10.78R，符合最低>1.5R要求。按实际成交推算合约计价单位0.01，初始1R=12.99×6×0.01=0.7794U，净Actual R=0.135÷0.7794≈+0.173R。绘图工具红界780.79、绿界932.94仅为图示，不再用于原始RR计算。用户所述止损放在局部波段低点下方、上方等高点为目标依据。"
+            },
+            {
+              "index": 98405,
+              "end": 98899,
+              "text": "【⑤ 持仓管理与心理复盘】12/07 11:29以796.04同时平4张及2张，毛盈分别+0.122U、+0.061U，同一时间同一价格全部退出，不拆成不同管理阶段。12/08 22:27更新的1H截图显示，持仓期间价格反弹至约850–860区域（按原始价格风险约4.4–5.2R，视觉估算，非精确MFE），最终回落至接近入场位置退出，实际净+0.17R。上方灰区约847–859的具体POI性质尚未确认。用户原话：‘想着能拿到原始的tp，其实应该中间平仓一部分，其实还是害怕如果中间平仓，如果真到tp就赚的很少了。后续看跌强势阴线，就退出了’。实际出场属于反向看跌力度主动退出，不推定为移动保本止损自动触发。心理标签为害怕少赚／潜在利润最大化偏差：为了完整TP保留全部仓位，事后意识到部分止盈可能改善浮盈保护。这与害怕回吐而过早锁利的心理不同。没有证据证明当时存在强制分批止盈规则，不将未减仓自动定性为违规。研究固定SL/TP、反向力度主动退出与预先定义的分批兑现方案，以同样的初始风险、可执行成交价和手续费对照净R、MFE及回吐；不得事后选择最优点。后续跌破原始SL仅用于事后研究。"
+            },
+            {
+              "index": 99384,
+              "end": 99506,
+              "text": "【原始截图】ZECUSDT 1小时，2026-12-06 22:01 UTC+8；标注强势K线、MSB、SSL、IMB 1H、SL780、TP933。另附2026-12-08 22:27 UTC+8更新图，保留原始计划及后续走势用于出场复盘。"
+            }
+          ]
+        }
+      },
+      "initialTP": {
+        "source": "user-task-2026-12-10",
+        "status": "explicit_user_statement",
+        "previous": {
+          "path": "research/mfe_mae_2026/preview/mfe-mae.json",
+          "status": "confirmed",
+          "kind": "document_claim_not_original_order",
+          "document": {
+            "doc_id": "doc-97322",
+            "paragraph_index": 97322,
+            "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+            "note": "Existing statements preserved; pending records not inherited"
+          },
+          "evidence": [
+            {
+              "index": 98110,
+              "end": 98405,
+              "text": "【④ Original SL / TP｜原始计划已确认】用户明确确认原始SL=780、原始TP=933。真实Entry792.99，数量6张，初始风险距离12.99（约1.64%），目标距离140.01（约17.66%），Planned RR=140.01÷12.99≈10.78R，符合最低>1.5R要求。按实际成交推算合约计价单位0.01，初始1R=12.99×6×0.01=0.7794U，净Actual R=0.135÷0.7794≈+0.173R。绘图工具红界780.79、绿界932.94仅为图示，不再用于原始RR计算。用户所述止损放在局部波段低点下方、上方等高点为目标依据。"
+            },
+            {
+              "index": 99384,
+              "end": 99506,
+              "text": "【原始截图】ZECUSDT 1小时，2026-12-06 22:01 UTC+8；标注强势K线、MSB、SSL、IMB 1H、SL780、TP933。另附2026-12-08 22:27 UTC+8更新图，保留原始计划及后续走势用于出场复盘。"
+            }
+          ]
+        }
+      },
+      "pointValue": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "public_contract_metadata",
+        "formula": "ctVal * ctMult"
+      },
+      "actualR": {
+        "path": "research/mfe_mae_2026/preview/mfe-mae.json",
+        "status": "calculated_after_execution_fees_before_funding"
+      },
+      "orderType": {
+        "path": "research/mfe_mae_2026/reconciled_trades.json",
+        "status": "document_claim",
+        "note": "execType maker/taker does not establish order type."
+      },
+      "slEvidence": {
+        "source": "user-task-2026-12-10",
+        "status": "explicit_user_statement",
+        "previous": null
+      },
+      "tpEvidence": {
+        "source": "user-task-2026-12-10",
+        "status": "explicit_user_statement",
+        "previous": null
+      },
+      "psychology": {
+        "source": "user-task-2026-12-10",
+        "status": "explicit_user_statement",
+        "previous": null
+      },
+      "exitReasons": {
+        "source": "user-task-2026-12-10",
+        "status": "explicit_user_statement",
+        "previous": null
+      },
+      "managementNotes": {
+        "source": "user-task-2026-12-10",
+        "status": "explicit_user_statement",
+        "previous": null
+      }
+    },
+    "fills": [
+      {
+        "billId": "4162834090040291342",
+        "ordId": "4162834090040291329",
+        "tradeId": "615188337",
+        "fillTime": "1796564523597",
+        "ts": "1796564523597",
+        "fillSz": "6",
+        "allocated_size": "6",
+        "fillPx": "792.99",
+        "fee": "-0.0237897",
+        "feeCcy": "USDT",
+        "fillPnl": "0",
+        "side": "buy",
+        "instId": "ZEC-USDT-SWAP",
+        "instType": "SWAP",
+        "role": "entry",
+        "source": "research/mfe_mae_2026/reconciled_trades.json",
+        "executionTimeMs": 1796564523597
+      },
+      {
+        "billId": "4164500657811550210",
+        "ordId": "4164500657777995777",
+        "tradeId": "617865572",
+        "fillTime": "1796614191186",
+        "ts": "1796614191187",
+        "fillSz": "4",
+        "allocated_size": "4",
+        "fillPx": "796.04",
+        "fee": "-0.0159208",
+        "feeCcy": "USDT",
+        "fillPnl": "0.122",
+        "side": "sell",
+        "instId": "ZEC-USDT-SWAP",
+        "instType": "SWAP",
+        "role": "exit",
+        "source": "research/mfe_mae_2026/reconciled_trades.json",
+        "executionTimeMs": 1796614191186
+      },
+      {
+        "billId": "4164500657811550209",
+        "ordId": "4164500657777995777",
+        "tradeId": "617865571",
+        "fillTime": "1796614191186",
+        "ts": "1796614191187",
+        "fillSz": "2",
+        "allocated_size": "2",
+        "fillPx": "796.04",
+        "fee": "-0.0079604",
+        "feeCcy": "USDT",
+        "fillPnl": "0.061",
+        "side": "sell",
+        "instId": "ZEC-USDT-SWAP",
+        "instType": "SWAP",
+        "role": "exit",
+        "source": "research/mfe_mae_2026/reconciled_trades.json",
+        "executionTimeMs": 1796614191186
+      }
+    ],
+    "quantityMeaning": "初始首单数量（非累计加仓量）",
+    "timePrecision": "UI times show seconds; exact fillTime/ts milliseconds remain in fills and event executionTimeMs.",
+    "document": {
+      "doc_id": "doc-97322",
+      "paragraph_index": 97322,
+      "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+      "note": "Existing statements preserved; pending records not inherited"
+    },
+    "conflicts": [],
+    "strategyExitBasis": "explicit_document_residual_exclusion",
+    "mainDataLink": null,
+    "mainDataLinkReason": "Main document IDs do not share the exchange episode trade_id; no symbol/date guessing.",
+    "candleInputPaths": [
+      "research/mfe_mae_2026/market/ZEC-USDT-SWAP/1m/1796573940000.json",
+      "research/mfe_mae_2026/market/ZEC-USDT-SWAP/1m/1796591940000.json",
+      "research/mfe_mae_2026/market/ZEC-USDT-SWAP/1m/1796609940000.json",
+      "research/mfe_mae_2026/market/ZEC-USDT-SWAP/1m/1796627940000.json"
+    ],
+    "candleSourceUrls": [
+      "https://openapi.okx.com/api/v5/market/history-candles?instId=ZEC-USDT-SWAP&bar=1m&after=1796573940000&limit=300",
+      "https://openapi.okx.com/api/v5/market/history-candles?instId=ZEC-USDT-SWAP&bar=1m&after=1796591940000&limit=300",
+      "https://openapi.okx.com/api/v5/market/history-candles?instId=ZEC-USDT-SWAP&bar=1m&after=1796609940000&limit=300",
+      "https://openapi.okx.com/api/v5/market/history-candles?instId=ZEC-USDT-SWAP&bar=1m&after=1796627940000&limit=300"
+    ],
+    "candleLimitations": "Whole 1H bars may overlap time outside the position; reference selection does not identify a risk-signal time.",
+    "userTask": {
+      "source": "user-task-2026-12-10",
+      "text": "12/6 ZEC Long Entry792.99 SL780 TP933；历史MFE4.828R MAE0.229R，实际扣成交费未含资金费约+.174R；强阴线后没有立即退出，而持续下跌接近保本才主动全部平仓，风险警告时间未知不能复制exitTime；心理害怕部分止盈后少赚、缺少成熟提前退出规则。",
+      "note": "Only this acceptance fixture includes current user supplements; the 54-record history library is unchanged."
+    }
+  },
+  "extensions": {
+    "entryWeighted": 792.99,
+    "contractMetadata": {
+      "instId": "ZEC-USDT-SWAP",
+      "ctType": "linear",
+      "ctVal": "0.01",
+      "ctMult": "1",
+      "ctValCcy": "ZEC",
+      "lotSz": "1",
+      "tickSz": "0.01",
+      "settleCcy": "USDT"
+    },
+    "candles": {
+      "schema": "trade-review-candles",
+      "version": 1,
+      "instrument": "ZEC-USDT-SWAP",
+      "timeframe": "1H",
+      "source": "OKX same-contract confirmed 1m last-price candles, aggregated from exactly 60 consecutive minutes; event reference only.",
+      "completeness": "complete hours only",
+      "candles": [
+        {
+          "time": "2026-12-06T13:00:00.000Z",
+          "open": "815.34",
+          "high": "818.92",
+          "low": "790.01",
+          "close": "812.36",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T14:00:00.000Z",
+          "open": "812.36",
+          "high": "854.08",
+          "low": "811.33",
+          "close": "825.58",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T15:00:00.000Z",
+          "open": "825.59",
+          "high": "830.76",
+          "low": "815.68",
+          "close": "827.06",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T16:00:00.000Z",
+          "open": "827.05",
+          "high": "855.71",
+          "low": "826.8",
+          "close": "850.28",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T17:00:00.000Z",
+          "open": "850.28",
+          "high": "852.03",
+          "low": "818.95",
+          "close": "822.4",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T18:00:00.000Z",
+          "open": "822.4",
+          "high": "845.92",
+          "low": "819.45",
+          "close": "843.03",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T19:00:00.000Z",
+          "open": "843.03",
+          "high": "849.97",
+          "low": "832.29",
+          "close": "842.83",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T20:00:00.000Z",
+          "open": "842.81",
+          "high": "850.91",
+          "low": "835.8",
+          "close": "837.06",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T21:00:00.000Z",
+          "open": "837.05",
+          "high": "838.01",
+          "low": "813.48",
+          "close": "815.09",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T22:00:00.000Z",
+          "open": "815.2",
+          "high": "834.67",
+          "low": "807.19",
+          "close": "814.78",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-06T23:00:00.000Z",
+          "open": "814.78",
+          "high": "828.03",
+          "low": "808.9",
+          "close": "817.7",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-07T00:00:00.000Z",
+          "open": "817.7",
+          "high": "823.37",
+          "low": "805.13",
+          "close": "807.83",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-07T01:00:00.000Z",
+          "open": "807.84",
+          "high": "812.87",
+          "low": "798.03",
+          "close": "806.04",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-07T02:00:00.000Z",
+          "open": "806.04",
+          "high": "819.78",
+          "low": "801.02",
+          "close": "805.4",
+          "confirmed": true
+        },
+        {
+          "time": "2026-12-07T03:00:00.000Z",
+          "open": "805.43",
+          "high": "813.13",
+          "low": "793.01",
+          "close": "802.78",
+          "confirmed": true
+        }
+      ],
+      "excludedIncompleteHours": []
+    }
+  }
+}
