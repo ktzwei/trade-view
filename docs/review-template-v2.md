@@ -4,7 +4,7 @@
 
 ## 使用
 
-打开 `review-template.html`。展开顶部「导入历史交易 / JSON · 草稿历史」，选择历史成交或本轮 CL / ZEC 验收案例，再点导入。非空草稿先确认归档，历史记录仍可恢复；删除事件也会保留在 JSON 的 `extensions.removedRows` 中。
+打开 `review-template.html`。在顶部直接选择历史交易，再点「载入交易」，或点「导入 JSON」。列表按开仓时间倒序；单笔 JSON 直接回填，多笔 JSON 先加载列表并选中最新一笔。载入时自动归档原草稿，历史记录仍可从「备份、导出与历史草稿」恢复；删除事件也会保留在 JSON 的 `extensions.removedRows` 中。
 
 来源是既有本地成交档案和 2026-12-09 固定截点研究快照。离线导入库共 54 个 OKX Trade ID，不从旧文档数据按品种或日期猜关联，不连接私有账户、不刷新行情、不自动写回 Docs。每个字段保留来源，原始 fills 保留精确毫秒时间与交易所记录时间。
 
@@ -45,7 +45,7 @@ JSON envelope：
 ## 验收
 
 ```sh
-node --test tests/review-template-v2.test.cjs
+node --test tests/review-template-v2.test.cjs tests/review-template-import.test.cjs
 node tests/frontend-review.test.cjs
 python3 scripts/build_review_imports.py --check
 ```
@@ -55,3 +55,11 @@ CL：18 张 → 主观减仓 16 张（占初始与当时剩余均 88.89%）→ �
 ZEC：792.99 / 780 / 933；实际 MFE 4.828329R、MAE 0.229407R、扣费未含资金费 +0.173632R。风险警告事件不消耗仓位，实际全退是另一个事件；害怕少赚 / 缺乏管理规则不会生成 Good / Bad。
 
 截图预览见 `docs/previews/review-v2-zec-desktop.jpg`、`review-v2-zec-mobile.jpg`。
+
+## V2.1 导入与日常填写修复
+
+导入此前只识别模板字段，原始交易里的 `instrument`、`trade_id`、`entry_ms`、`entry_utc`、`entry_timestamp_ms` 等没有映射，导致品种与时间留空。现在将这些明确字段转换成表单字段；带时区时间明确转北京时间，无时区的模板本地时间不重复加八小时。原始时间（含毫秒精度）保留在来源或旧记录中，仅有日期的记录不编造开仓时刻。单条 fill 不能直接当作完整交易，未知结构也不会默默导入为空白复盘。
+
+支持原始单笔交易、数组、`{trades:[]}`、V2 导入库和草稿历史；单笔立即回填，多笔倒序列出。原始列表不被就地修改，同时间稳定排序，无开仓时间的记录放最后。原有自动备份与版本隔离保持。
+
+常用导入入口直接显示；Trade ID、周期、位置细节、证据、成交核对及备份操作默认折叠。截图卡增加开仓 / 清仓时间，数据、复制记录与 JSON 仍保留完整字段。

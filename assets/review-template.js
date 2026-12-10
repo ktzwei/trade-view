@@ -12,13 +12,12 @@
   const stamp=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
   const asValue=v=>v===null||v===undefined?'':String(v);
   const options=o=>(o||[]).map(x=>Array.isArray(x)?x:[x,x]);
-  const allDefs=Object.values(M.FIELDS).flat();
   const fieldLabels={symbol:'品种',customSymbol:'具体合约代码',instrument:'行情合约',exchange:'交易所',instrumentType:'品种类型',status:'交易状态',direction:'方向',entryTime:'实际开仓时间',exitTime:'最终清仓时间',entry:'实际 Entry',plannedEntry:'计划 Entry',initialSL:'原始 SL',initialTP:'原始 TP',slEvidence:'SL 证据',entryComposition:'入场构成',quantity:'首单初始数量',quantityUnit:'数量单位',riskAmount:'手填风险金额',minRR:'最低 RR',planTiming:'计划记录时点',planNotes:'计划补充',htfBias:'方向倾向',poi:'POI 类型',orderType:'实际下单方式',thesis:'交易逻辑',actualR:'已记录实际 R',rBasis:'已记录 R 成本口径',fees:'成交费现金流 USDT',funding:'资金费现金流 USDT',adherence:'执行遵循',shouldTake:'该不该做',quality:'人工评级',mistake:'实际规则问题',cause:'问题经过',didWell:'做得好的',nextAction:'下次只改一件事',managementNotes:'管理补充',strategyExitTime:'策略退出时间',mfe:'旧版手填 MFE',mae:'旧版手填 MAE',equityPeakR:'旧版手填收益峰值'};
   Object.assign(M.labelMap,fieldLabels);
   let record=M.normalize({version:2,values:{}}), timer, mode='edit', generatedAt='', pendingAction=null;
   const catalog=[];
   let restored=false, protectedDraftRaw=null;
-  function notice(message){const n=byId('notice');n.textContent=message;n.hidden=!message;}
+  function notice(message,kind='info'){const n=byId('notice');n.textContent=message;n.hidden=!message;n.dataset.kind=kind;}
   function definitionField(def, row=false){
     const label=el(def.type==='multi'?'fieldset':'label',def.type==='multi'?'choice-field':'');
     label.append(el(def.type==='multi'?'legend':'span','',def.label));
@@ -40,6 +39,24 @@
   mount('timeframe-fields',M.FIELDS.logic.filter(f=>['biasTF','poiTF','executionTF'].includes(f.name)));byId('timeframe-fields').className='fields three mt';
   mount('logic-advanced-fields',M.FIELDS.logic.filter(f=>!['entryModel','entryLocation','poiTouches','biasTF','poiTF','executionTF'].includes(f.name)));
   mount('management-fields',M.FIELDS.management);mount('result-basic-fields',M.FIELDS.result.filter(f=>f.name!=='costNotes'));mount('result-advanced-fields',M.FIELDS.result.filter(f=>f.name==='costNotes'));mount('review-fields',M.FIELDS.review);
+  function compactForm(){
+    const field=name=>{const c=form.querySelector('[name="'+name+'"]');return c.type==='checkbox'||c.type==='radio'?c.closest('fieldset'):c.closest('label');};
+    const fold=(title,nodes)=>{const d=el('details','extras');d.append(el('summary','',title));const body=el('div','fields three mt');nodes.forEach(n=>body.append(n));d.append(body);return d;};
+    const basic=byId('section-1'),main=basic.querySelector('.fields.four');
+    main.prepend(field('tradeCategory'));
+    const more=fold('更多交易信息',[field('instrumentType'),field('tradeId'),field('positionRemainder')]);basic.append(more);byId('basic-fields').remove();
+    const logic=byId('section-3'),advanced=logic.querySelector('details.extras'),advancedBody=advanced.querySelector('.mt');
+    advanced.querySelector('summary').textContent='入场位置、周期与市场细节（选填）';
+    const location=field('entryLocation'),tf=byId('timeframe-fields'),poi=field('poi').parentElement;
+    advancedBody.prepend(location,tf,poi);location.classList.add('span-all');tf.classList.add('span-all');poi.classList.add('span-all');
+    byId('logic-basic-fields').append(field('orderType'));
+    const result=byId('section-5'),prices=field('exit').parentElement,resultExtra=byId('result-basic-fields').parentElement;
+    const resultFold=fold('核对成交结果与成本',[prices,resultExtra]);resultFold.querySelector('.fields').classList.replace('three','one');result.append(resultFold);
+    byId('section-2').querySelector('details.extras').querySelector('.mt').prepend(field('plannedEntry'));byId('section-2').querySelector('.fields.four').classList.replace('four','three');
+    const conclusions=byId('section-6');conclusions.querySelector('details.extras').querySelector('.mt').append(field('shouldTake'));
+    form.querySelectorAll('[type="datetime-local"]').forEach(c=>c.step='1');
+  }
+  compactForm();
   function flatControls(){return [...form.elements].filter(c=>c.name&&!c.dataset.rowField);}
   function read(){
     const controls=flatControls(),v={...record.values};
@@ -124,9 +141,9 @@
     catch(e){notice('当前草稿无法归档，已保留页面内容。请先导出 JSON 或历史，再重试。');return false;}
   }
   function meaningful(r){return Object.entries(r.values).some(([k,v])=>k!=='tradeId'&&v!==''&&v!==null&&v!==undefined&&(!Array.isArray(v)||v.length))||r.events.length||r.targets.length||r.riskLegs.length||Object.keys(r.research).length;}
-  function stage(next,message){
-    const replace=()=>{if(!archiveCurrent())return;clearTimeout(timer);restore(next);save();setMode('edit');refreshHistory();byId('reset-confirm').hidden=true;pendingAction=null;};
-    if(!meaningful(read())){replace();return;}
+  function stage(next,message,{confirm=true}={}){
+    const replace=()=>{if(!archiveCurrent())return;clearTimeout(timer);restore(next);save();setMode('edit');refreshHistory();byId('reset-confirm').hidden=true;pendingAction=null;notice(message+'。品种：'+(record.values.symbol||'未记录')+'；开仓：'+(record.values.entryTime?.replace('T',' ')||'未记录')+'。原草稿自动保存在历史中。');};
+    if(!confirm||!meaningful(read())){replace();return;}
     pendingAction=replace;byId('reset-message').textContent=message+'。当前草稿先归档，不覆盖旧记录。';byId('reset-confirm').hidden=false;byId('cancel-reset').focus();byId('reset-confirm').scrollIntoView({block:'center'});
   }
   function displayValue(name,value){
@@ -142,11 +159,16 @@
   function renderResearch(r){
     const s=M.summary(r),research=s.research,actual=research.actual||{},simulation=research.simulation||{},account=research.account||{};
     const brief=byId('research-summary');brief.replaceChildren();
-    const tiles=[['持仓窗口 MFE / MAE',M.metricText(actual.mfe)+' / '+M.metricText(actual.mae)],['模拟窗口 MFE / MAE',M.metricText(simulation.mfe)+' / '+M.metricText(simulation.mae)],['实际仓位收益峰值',M.metricText(account.peak)],['同口径浮盈回吐',M.metricText(account.giveback)]];
+    const automaticR=s.cost.net??s.cost.beforeFunding;
+    const actualR=M.n(r.values.actualR)??automaticR;
+    const tiles=[['实际 R'+(r.values.rBasis==='After Fees Before Funding'?'（扣费未含资金费）':''),actualR===null?'未知':M.fmt(actualR)+'R'],['持仓窗口 MFE / MAE',M.metricText(actual.mfe)+' / '+M.metricText(actual.mae)],['实际仓位收益峰值',M.metricText(account.peak)],['同口径浮盈回吐',M.metricText(account.giveback)]];
+    if(!Object.keys(research).length&&actualR===null){brief.append(el('p','hint','导入成交或回算后，统计会显示在这里；未知项可以留空。'));}
+    else
     for(const [title,value]of tiles){const tile=el('div');tile.append(el('span','',title),el('strong','',value));brief.append(tile);}
     const detail=byId('research-detail');detail.replaceChildren();
     for(const [title,window]of [['实际持仓窗口',actual],['原始 SL / TP 模拟窗口',simulation]]){
       const block=el('section','research-window');block.append(el('h3','',title));
+      block.append(el('p','hint','MFE / MAE：'+M.metricText(window.mfe)+' / '+M.metricText(window.mae)));
       const dl=el('div','research-touch-row');M.LEVELS.forEach(level=>{const v=window.touches?.[level];dl.append(el('span',v===true?'touched':'',level+'R '+(v===true?'已触达':v===false?'未触达':'未知')));});block.append(dl);
       appendFacts(block,'来源与完整性',[['行情来源',window.source||'未知'],['行情周期',window.timeframe||'未知'],['完整性',window.completeness||'未知'],['起点 / 终点',(window.startTime||'未知')+' / '+(window.endTime||'未知')],['模拟结局',window.outcome||'']]);detail.append(block);
     }
@@ -172,7 +194,10 @@
   function renderCard(r){
     const v=r.values,s=M.summary(r),card=byId('review-card');card.replaceChildren();
     const head=el('header','card-head'),title=el('div');title.append(el('div','card-overline','TRADING REVIEW V2 / 单笔复盘'),el('h2','',(v.symbol==='other'?M.str(v.customSymbol):M.str(v.symbol))+' · '+M.str(v.direction)));
-    const side=el('div','card-side');side.append(el('strong','',M.str(v.exchange)),el('span','card-status',displayValue('status',v.status)),el('div','',r.tradeId));head.append(title,side);card.append(head);
+    const side=el('div','card-side');side.append(el('strong','',M.str(v.exchange)),el('span','card-status',displayValue('status',v.status)));
+    if(v.entryTime)side.append(el('div','','开仓 '+v.entryTime.replace('T',' ')));
+    if(v.exitTime)side.append(el('div','','清仓 '+v.exitTime.replace('T',' ')));
+    side.append(el('div','',r.tradeId));head.append(title,side);card.append(head);
     const prices=el('div','card-price-grid');for(const [label,value]of [['实际 Entry',M.noFill(v)?null:v.entry],['原始 SL',v.initialSL],['原始 TP',v.initialTP],['实际退出',M.noFill(v)?null:v.exit]]){const div=el('div','price-item');div.append(el('span','',label),el('b',value===null||value===''?'unrecorded':'',M.priceText(value)));prices.append(div);}card.append(prices);
     const meta=el('div','card-meta');meta.append(el('span','','SL：'+displayValue('slEvidence',v.slEvidence)),el('span','','首单数量：'+M.str(M.noFill(v)?null:v.quantity)),el('span','','原始风险：'+(s.risk.initialRisk===null?'未确认':M.fmt(s.risk.initialRisk)+' USDT')));card.append(meta);
     const grid=el('div','card-plan-grid');appendFacts(grid,'PLAN / 市场与入场',[['交易类别',v.tradeCategory],['模型',v.entryModel],['入场位置',v.entryLocation],['方向 / POI / 执行周期',[v.biasTF?.join('+'),v.poiTF?.join('+'),v.executionTF?.join('+')].filter(Boolean).join(' / ')],['POI 回踩',v.poiTouches],['实际下单',M.noFill(v)?'未成交':v.orderType],['交易逻辑',v.thesis]]);
@@ -218,17 +243,19 @@
   function download(name,data){const blob=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function refreshHistory(){
     const select=byId('draft-history');select.replaceChildren(new Option('选择历史草稿',''));
-    try{const history=JSON.parse(localStorage.getItem(HISTORY)||'[]');history.forEach((item,i)=>select.append(new Option(M.str(item.record?.values?.symbol)+' · '+M.str(item.archivedAt)+' · '+M.str(item.record?.tradeId),String(i))));}catch(e){notice('历史草稿读取失败；不会覆盖原存储，请导出备份。');}
+    try{const history=JSON.parse(localStorage.getItem(HISTORY)||'[]');history.map((item,i)=>({item,i})).reverse().forEach(({item,i})=>select.append(new Option(M.str(item.record?.values?.symbol)+' · '+M.str(item.archivedAt),String(i))));}catch(e){notice('历史草稿读取失败；不会覆盖原存储，请导出备份。');}
   }
   function addCatalog(records,prefix){
     if(!Array.isArray(records))throw Error('导入库 records 必须是数组。');
-    const group=el('optgroup');group.label=prefix;
-    records.forEach(raw=>{const r=M.normalize(raw),idx=catalog.length;catalog.push(r);group.append(new Option((r.values.symbol||r.values.instrument||'未知品种')+' '+(r.values.direction||'')+' · '+(r.values.entryTime||'未记录时间')+' · '+r.tradeId,String(idx)));});byId('history-select').append(group);
+    const normalized=M.sortRecords(records.map(raw=>M.normalize(raw))),group=el('optgroup');group.label=prefix;
+    let firstIndex=null;
+    normalized.forEach(r=>{const idx=catalog.length;if(firstIndex===null)firstIndex=idx;catalog.push(r);group.append(new Option((r.values.entryTime||'未记录时间').replace('T',' ')+' · '+(r.values.symbol||r.values.instrument||'未知品种')+' '+(r.values.direction||''),String(idx)));});byId('history-select').append(group);
+    return firstIndex;
   }
   async function loadCatalog(){
     byId('history-select').replaceChildren(new Option('选择后导入，不覆盖原始来源',''));
     const results=await Promise.allSettled([fetch('data/review-imports-v2.json').then(r=>{if(!r.ok)throw Error('library');return r.json();}),...['cl','zec'].map(s=>fetch('tests/fixtures/review-v2-'+s+'.json').then(r=>{if(!r.ok)throw Error(s);return r.json();}))]);
-    if(results[0].status==='fulfilled'){const lib=results[0].value;addCatalog(lib.records,'历史成交快照');byId('import-status').textContent='可导入 '+lib.records.length+' 笔；回算截点 '+(lib.asofUtc||'未知')+'。不自动同步账户或新行情。';}else byId('import-status').textContent='历史库读取失败；仍可填写或导入 JSON。';
+    if(results[0].status==='fulfilled'){const lib=results[0].value;addCatalog(lib.records,'历史交易 · 最新在前');byId('import-status').textContent=lib.records.length+' 笔历史交易 · 按开仓时间倒序 · 数据截至 2026-12-09';}else byId('import-status').textContent='历史库读取失败；仍可填写或导入 JSON。';
     const fixtures=results.slice(1).filter(r=>r.status==='fulfilled').map(r=>r.value);if(fixtures.length)addCatalog(fixtures,'本轮真实交易验收案例（含用户新增说明）');
   }
   form.addEventListener('input',event=>{
@@ -243,19 +270,21 @@
   byId('confirm-reset').onclick=()=>pendingAction?.();byId('cancel-reset').onclick=()=>{pendingAction=null;byId('reset-confirm').hidden=true;};
   byId('export-json').onclick=()=>{save();download(read().tradeId.replace(/[^A-Za-z0-9_-]/g,'_')+'.json',read());};
   byId('export-history').onclick=()=>{try{const raw=localStorage.getItem(HISTORY)||'[]';download('trade-review-history.json',{schema:'trade-review-archive',version:2,records:JSON.parse(raw),current:read(),legacyV1:localStorage.getItem(OLD_KEY)});}catch(e){notice('历史读取失败，原存储未改动。');}};
-  byId('restore-history').onclick=()=>{try{const selected=byId('draft-history').value;if(selected==='')return;const history=JSON.parse(localStorage.getItem(HISTORY)||'[]');stage(M.normalize(history[Number(selected)].record),'恢复历史草稿');}catch(e){notice(e.message);}};
-  byId('import-history').onclick=()=>{const index=byId('history-select').value;if(index!=='')stage(catalog[Number(index)],'导入选定的交易 '+catalog[Number(index)].tradeId);};
+  byId('restore-history').onclick=()=>{try{const selected=byId('draft-history').value;if(selected==='')return;const history=JSON.parse(localStorage.getItem(HISTORY)||'[]');stage(M.normalize(history[Number(selected)].record),'已恢复历史草稿',{confirm:false});}catch(e){notice(e.message);}};
+  byId('import-history').onclick=()=>{const index=byId('history-select').value;if(index!=='')stage(catalog[Number(index)],'已载入 '+(catalog[Number(index)].values.symbol||'交易'),{confirm:false});};
   byId('import-json').onchange=async event=>{
     const file=event.target.files?.[0];if(!file)return;
     try{
       if(file.size>15*1024*1024)throw Error('文件超过 15MB，请先拆分或使用生成脚本提取导入库。');
       const data=JSON.parse(await file.text());
-      if(data.schema==='trade-review-import-library'){if(data.version!==2)throw Error('导入库版本不支持。');addCatalog(data.records,'手动导入库');notice('导入库已加载，请选择交易再导入。');}
-      else if(data.schema==='trade-review-archive'){if(data.version!==2)throw Error('草稿历史版本不支持。');addCatalog([...(data.records||[]).map(x=>x.record||x),...(data.current?[data.current]:[])],'导入的草稿历史');notice('历史已加载为候选记录，原草稿未改变。');}
-      else if(data.schema==='trade-review-candles'){const result=M.applyCandles(read(),data);result.record.extensions.candles=data;stage(result.record,'导入行情，匹配 '+result.count+' 根参考 K 线');}
-      else if(data.schema==='trade-review-research'){if(data.version!==2)throw Error('回算版本不支持。');stage(M.mergeResearch(read(),data.research,data.tradeId),'导入此交易的回算结果');}
-      else stage(M.normalize(data),'导入 JSON 记录');
-    }catch(e){notice('导入失败：'+e.message+' 原草稿未改变。');}finally{event.target.value='';}
+      if(data.schema==='trade-review-candles'){const result=M.applyCandles(read(),data);result.record.extensions.candles=data;stage(result.record,'已导入行情，匹配 '+result.count+' 根参考 K 线',{confirm:false});}
+      else if(data.schema==='trade-review-research'){if(data.version!==2)throw Error('回算版本不支持。');stage(M.mergeResearch(read(),data.research,data.tradeId),'已导入此交易的回算结果',{confirm:false});}
+      else {
+        const records=M.importRecords(data);
+        if(records.length===1)stage(records[0],'已导入 '+(records[0].values.symbol||'交易'),{confirm:false});
+        else{const first=addCatalog(records,'本次 JSON · 最新在前');byId('history-select').value=String(first);notice('已读取 '+records.length+' 笔交易，已选中最新一笔。点击「载入交易」即可回填。');}
+      }
+    }catch(e){notice('导入失败：'+e.message+' 原草稿未改变。','error');}finally{event.target.value='';}
   };
   byId('copy-record').onclick=async()=>{
     const output=M.recordText(read(),mode==='card'?generatedAt:stamp());

@@ -30,6 +30,77 @@
   const id = () => 'TR-'+(root.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
   const bjTime = x => {const t=typeof x==='number'?x:Date.parse(x);return Number.isFinite(t)?new Date(t+8*3600000).toISOString().slice(0,19):'';};
   const epoch = x => typeof x==='number'?x:typeof x==='string'&&x?Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(x)?x:x+'+08:00'):NaN;
+  const present = x => x!==undefined&&x!==null&&x!=='';
+  const first = (...xs) => xs.find(present);
+  function localTime(value,{utc=false}={}) {
+    if(!present(value)||typeof value==='boolean')return '';
+    if(typeof value==='number'||typeof value==='string'&&/^\d{12,14}$/.test(value)){
+      const ms=n(value);return ms!==null&&ms>=1e11&&ms<=8e15?new Date(ms+8*3600000).toISOString().slice(0,19):'';
+    }
+    if(typeof value!=='string')return '';
+    const valueText=value.trim().replace(' ','T');
+    const match=valueText.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?([zZ]|[+-]\d{2}:?\d{2})?$/);
+    if(!match)return '';
+    const [year,month,day,hour,minute,second]=match.slice(1,7).map(x=>Number(x||0));
+    const date=new Date(Date.UTC(year,month-1,day,hour,minute,second));
+    if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day||hour>23||minute>59||second>59)return '';
+    if(!match[7]&&!utc)return valueText.replace(/\.\d+$/,'');
+    const ms=Date.parse(valueText+(match[7]?'':'Z'));
+    return Number.isFinite(ms)?new Date(ms+8*3600000).toISOString().slice(0,19):'';
+  }
+  function normalizeInstrument(value) {
+    if(typeof value!=='string')return '';
+    const s=value.trim();
+    if(/-SWAP$/.test(s))return s.replace(/-SWAP$/,'').replace(/-/g,'/');
+    if(/^[A-Z0-9]+USDT$/.test(s))return s.slice(0,-4)+'/USDT';
+    return s;
+  }
+  function adaptImportedRecord(input) {
+    const d=clone(input), hasValues=d.values&&typeof d.values==='object'&&!Array.isArray(d.values);
+    const v=hasValues?{...d.values}:(!d.version||d.version===1||d.schema==='trade-review'?{...d}:{});
+    const owns=key=>Object.prototype.hasOwnProperty.call(v,key);
+    const raw=hasValues?{...d,...v}:d;
+    const mapped={};
+    const fill=(key,value)=>{if(!(hasValues&&owns(key))&&!present(v[key])&&present(value)){v[key]=String(value);mapped[key]=value;}};
+    fill('instrument',first(raw.instrument,raw.instId));
+    const sourceSymbol=first(raw.symbolLabel,raw.pair,raw.instrument,raw.instId);
+    if(!present(v.symbol)&&sourceSymbol)fill('symbol',normalizeInstrument(sourceSymbol));
+    else if(v.symbol&&v.symbol!=='other')v.symbol=normalizeInstrument(v.symbol);
+    fill('exchange',raw.exchange);
+    const side=String((hasValues&&owns('direction')?v.direction:first(raw.direction,raw.side))||'').toLowerCase();
+    if(['long','short'].includes(side)&&!['Long','Short'].includes(v.direction))v.direction=side==='long'?'Long':'Short';
+    const timeCandidates={entryTime:[raw.entry_ms,raw.entry_timestamp_ms,raw.entry_utc,raw.entryTime,raw.actual?.start_ms],exitTime:[raw.final_exit_ms,raw.exit_timestamp_ms,raw.exit_ms,raw.final_exit_utc,raw.exit_utc,raw.exitTime]};
+    for(const [key,candidates]of Object.entries(timeCandidates)){
+      const normalized=hasValues&&owns(key)?localTime(v[key]):candidates.map(value=>localTime(value,{utc:value===raw.entry_utc||value===raw.final_exit_utc||value===raw.exit_utc})).find(Boolean);
+      if(normalized){if(v[key]!==normalized)mapped[key]={original:first(v[key],...candidates),normalized};v[key]=normalized;}
+      else if(present(v[key])){mapped[key]={original:v[key],unparsed:true};v[key]='';}
+    }
+    if(!hasValues&&(!d.schema||d.schema==='trade-review')){
+      const rawPrice=typeof raw.entry==='number'||typeof raw.entry==='string'&&/^\d+(\.\d+)?$/.test(raw.entry)?raw.entry:undefined;
+      if(present(v.entry)&&n(v.entry)===null)delete v.entry;
+      if(present(v.exit)&&n(v.exit)===null)delete v.exit;
+      fill('entry',first(raw.entry_price,raw.entry_px,raw.entry_reference,rawPrice));
+      fill('exit',first(raw.exit_price,raw.exit_px));
+      fill('initialSL',raw.initial_sl);fill('initialTP',raw.initial_tp);
+      fill('quantity',first(raw.quantity,raw.size));fill('fees',first(raw.fees,raw.fee));fill('funding',raw.funding);fill('grossPnl',first(raw.gross_realized_pnl,raw.pnl));
+      if(!present(v.status)){
+        if(raw.closed===true||raw.open===false)v.status='closed';
+        else if(raw.closed===false||raw.open===true)v.status='open';
+        else if(raw.actual?.position_open===true)v.status='open';
+        else if(raw.actual?.position_open===false)v.status='closed';
+      }
+      if(raw.open===true){v.exitTime='';v.exit='';}
+      if(Array.isArray(raw.entries)&&raw.entries.length){
+        const order=raw.entries[0].ordId;
+        const firstOrder=order?raw.entries.filter(f=>f.ordId===order):[];
+        if(firstOrder.length&&firstOrder.every(f=>positive(first(f.allocated_size,f.fillSz))))fill('quantity',firstOrder.reduce((sum,f)=>sum+n(first(f.allocated_size,f.fillSz)),0));
+      }
+    }
+    const provenance={...(d.provenance||{})};
+    if(Object.keys(mapped).length)provenance.importMapping={...(provenance.importMapping||{}),...mapped};
+    const tradeId=first(d.tradeId,v.tradeId,d.trade_id,raw.trade_id);
+    return {...d,...(tradeId?{tradeId}:{}),values:v,provenance};
+  }
   function metric(value=null,lower=null,upper=null,source='') {
     const v=n(value),lo=n(lower),hi=n(upper);
     if(v!==null)return {state:'exact',value:v,lower:v,upper:v,source};
@@ -43,9 +114,11 @@
   }
   function normalize(input) {
     if(!input||typeof input!=='object'||Array.isArray(input))throw Error('记录必须是 JSON 对象。');
+    if(input.fillPx!==undefined&&input.fillTime!==undefined&&!input.entry_ms&&!input.entryTime)throw Error('单条成交不能直接当作完整交易，请先汇总成交明细。');
+    if(Array.isArray(input.records)||Array.isArray(input.trades))throw Error('JSON 含多笔交易，请从导入列表选择一笔。');
     if(input.version!==undefined&&![1,2].includes(input.version))throw Error('此版本暂不支持，请保留原 JSON；当前草稿未改变。');
     if(input.schema&&input.schema!=='trade-review')throw Error('不是交易复盘记录。');
-    const d=clone(input), v=d.values&&typeof d.values==='object'&&!Array.isArray(d.values)?d.values:(!d.version?d:{});
+    const d=adaptImportedRecord(input),v=d.values;
     const tradeId=d.tradeId||v.tradeId||id();
     if(typeof tradeId!=='string'||tradeId.length>160)throw Error('Trade ID 格式不正确。');
     const out={...d,schema:'trade-review',version:2,tradeId,values:{...v,tradeId},targets:Array.isArray(d.targets)?d.targets:[],riskLegs:Array.isArray(d.riskLegs)?d.riskLegs:[],events:Array.isArray(d.events)?d.events:[],research:d.research||{},provenance:d.provenance||{},extensions:d.extensions||{}};
@@ -53,7 +126,34 @@
     for(const k of ['targets','riskLegs','events'])if(out[k].some(x=>!x||typeof x!=='object'||Array.isArray(x))||out[k].length>1000)throw Error('事件 / 目标结构无效或过大。');
     for(const k of ['targets','riskLegs','events']){const ids=out[k].map(x=>x.id).filter(Boolean);if(new Set(ids).size!==ids.length)throw Error('事件 / 目标 ID 重复，请核对原 JSON。');}
     for(const key of ['research','provenance','extensions'])if(!out[key]||typeof out[key]!=='object'||Array.isArray(out[key]))throw Error(key+' 结构无效。');
+    const timeFields=['poiFormedTime','poiRetestTime','strategyExitTime'];
+    for(const k of timeFields)if(present(out.values[k])){const original=out.values[k],formatted=localTime(original);if(formatted!==original){out.provenance.importTimes=out.provenance.importTimes||[];out.provenance.importTimes.push({collection:'values',field:k,original});}out.values[k]=formatted;}
+    for(const [collection,keys]of [['events',['signalTime','executionTime','forwardTime','reverseTime']],['riskLegs',['time']]])for(const row of out[collection])for(const key of keys)if(present(row[key])){
+      const formatted=localTime(row[key]);if(formatted!==row[key]){out.provenance.importTimes=out.provenance.importTimes||[];out.provenance.importTimes.push({collection,id:row.id,field:key,original:row[key]});row[key]=formatted;}
+    }
     return out;
+  }
+  function importRecords(data) {
+    if(data?.version!==undefined&&![1,2].includes(data.version))throw Error('JSON 版本暂不支持，原草稿未改变。');
+    let rows;
+    if(Array.isArray(data))rows=data;
+    else if(data?.schema==='trade-review-archive')rows=[...(data.records||[]).map(x=>x.record||x),...(data.current?[data.current]:[])];
+    else if(Array.isArray(data?.records))rows=data.records;
+    else if(Array.isArray(data?.trades))rows=data.trades;
+    else rows=[data];
+    if(!rows.length)throw Error('JSON 中没有可导入的交易。');
+    return rows.map(raw=>{
+      if(raw?.fillPx!==undefined&&raw?.fillTime!==undefined&&!raw.entry_ms&&!raw.entryTime)throw Error('这是单条成交明细，需先汇总为交易；不能据买卖方向猜开仓。');
+      const v=raw?.values||raw;
+      if(!v||typeof v!=='object'||!(raw.schema==='trade-review'&&raw.values)&&!['symbol','symbolLabel','pair','instrument','instId','entryTime','entry_ms','entry_timestamp_ms','entry_utc'].some(k=>present(v[k])))throw Error('未识别到交易品种或开仓记录，请使用交易记录 JSON。');
+      return normalize(raw);
+    });
+  }
+  function sortRecords(records) {
+    return records.map((record,index)=>({record,index,time:epoch(normalize(record).values.entryTime)})).sort((a,b)=>{
+      const at=Number.isFinite(a.time)?a.time:-Infinity,bt=Number.isFinite(b.time)?b.time:-Infinity;
+      return at===bt?a.index-b.index:bt-at;
+    }).map(x=>x.record);
   }
   function rr(entry,sl,tp,direction) {
     if(![entry,sl,tp].every(positive)||!['Long','Short'].includes(direction))return null;
@@ -201,6 +301,6 @@
     add('待核查',s.warnings);add('本表整理时间',stamp+'；不证明计划在开仓前制定');
     return lines.join('\n');
   }
-  const api={LEVELS,TF,EVIDENCE,REASONS,PSYCHOLOGY,FIELDS,TARGET,LEG,EVENT,STRENGTH,labelMap,n,fmt,priceText,str,id,bjTime,epoch,noFill,metric,metricText,normalize,rr,risk,eventStats,strength,cost,validate,mergeResearch,applyCandles,staleResearch,summary,recordText};
+  const api={LEVELS,TF,EVIDENCE,REASONS,PSYCHOLOGY,FIELDS,TARGET,LEG,EVENT,STRENGTH,labelMap,n,fmt,priceText,str,id,bjTime,epoch,localTime,normalizeInstrument,noFill,metric,metricText,normalize,importRecords,sortRecords,rr,risk,eventStats,strength,cost,validate,mergeResearch,applyCandles,staleResearch,summary,recordText};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.ReviewModel=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
