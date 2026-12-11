@@ -417,7 +417,7 @@ def market_pack(market, trade, asof, pre_roll=1440):
     return {"schema": "trade-review-market", "version": 1, "tradeId": trade["trade_id"], "instrument": trade["instrument"], "exchange": "OKX",
             "asofMs": limit, "priceObservedThroughMs": price_observed, "markObservedThroughMs": mark_observed,
             "window": {"startMs": start, "entryMs": trade["entry_ms"], "endMs": pack_end,
-                                              "actualEndMs": actual_end, "markStartMs": trade["entry_ms"], "requestedAsofMs": asof, "preRollMinutes": pre_roll},
+                                              "actualEndMs": actual_end, "markStartMs": trade["entry_ms"], "requestedAsofMs": limit, "preRollMinutes": pre_roll},
             "priceRows": prices, "markRows": marks, "source": {"kind": "same_contract_cached_okx", "roots": [str(p) for p in market.roots], "priceType": "last", "markType": "mark"},
             "complete": {"price": not gaps["price"], "mark": not gaps["mark"],
                          "actualPrice": not market.engine.coverage(prices, trade["entry_ms"], actual_end),

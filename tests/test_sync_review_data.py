@@ -227,6 +227,10 @@ class SyncReviewDataTests(unittest.TestCase):
         self.assertEqual(pack["gaps"]["mark"], [[start + 60000, end]])
         self.assertTrue(pack["complete"]["actualPrice"])
         self.assertFalse(pack["complete"]["actualMark"])
+        # A finished 30-day pack must be byte-stable across later scheduler runs.
+        # Otherwise unchanged binary history would add a new blob every run.
+        self.assertEqual(sync.market_pack(Market(), trade, start + 31 * sync.DAY, pre_roll=0),
+                         sync.market_pack(Market(), trade, start + 32 * sync.DAY, pre_roll=0))
 
 
 if __name__ == "__main__":
