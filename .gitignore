@@ -15,3 +15,5 @@ research/mfe_mae_2026/deployment/site/
 .scratch/review-doc-source-latest.json
 data/review-sync/.sync.lock
 data/review-sync/run-status.json
+data/review-sync/background.log
+data/review-sync/launcher-status.json

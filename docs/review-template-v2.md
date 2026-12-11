@@ -15,7 +15,7 @@
 
 ## 自动化与来源边界
 
-`albrooks/scripts/update_trade_dashboard.py` 复用既有 Hermes 交易面板任务，在交易面板成功更新后调用 `scripts/run_review_sync.py --publish`。没有新建定时任务。上游 API 失败时只用离线归档重建并明确报告；复盘同步失败不影响原面板。浏览器每十分钟及手动点“同步交易列表”读取已发布静态数据；浏览器刷新不触发私有账户 API。
+既有 Hermes 交易面板任务通过 `scripts/update_trade_dashboard_entrypoint.py` 先运行原始 trade-dashboard 更新脚本，再启动独立后台复盘进程。原面板脚本已恢复到接入复盘前的版本；面板只输出自己的新成交更新或故障，无新成交保持安静，不等待复盘回算与发布。复盘的成功、失败及 JSON 输出单独写入 `data/review-sync/background.log`，最新阶段与结果见 `run-status.json`，启动问题见 `launcher-status.json`。没有新建或修改定时计划、投递目标。浏览器每十分钟及手动点“同步交易列表”读取已发布静态数据；浏览器刷新不触发私有账户 API。面板完整成交统计与复盘研究样本库的范围不同，不能把复盘库的 57 笔当作面板总交易数。
 
 同步优先读取现有成交归档、已审研究和 Hermes 同合约 K 线缓存，仅对缺失区间执行只读 GET。真实资金费使用账户 `type=8` 账单的带符号 `pnl`；公开资金费率不当作账单。原始订单当前快照可能包含已调整止损，不用于反推原始 SL。缺少的合约元数据可只读查询，无法可靠获得则保留未知。
 
