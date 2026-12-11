@@ -1,0 +1,9 @@
+{
+  "records": 57,
+  "engineVersion": 2,
+  "calculatedAtUtc": "2026-12-11T05:01:08.082Z",
+  "actualKnown": 25,
+  "simulationResolved": 15,
+  "netKnown": 24,
+  "failures": []
+}

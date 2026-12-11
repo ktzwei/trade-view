@@ -254,12 +254,13 @@ test('research basis reflects the old calculation rather than silently adopting 
   assert.ok(summary.warnings.some(w => w.includes('回算') && /不同|过期|改变|不匹配|重新回算/.test(w)));
 });
 
-test('import library has 54 exact episode IDs and does not absorb current fixture amendments', () => {
+test('current import feed deduplicates episodes and retains sourced user amendments', () => {
   const library = JSON.parse(fs.readFileSync(path.join(root, 'data/review-imports-v2.json'), 'utf8'));
-  assert.equal(library.records.length, 54); assert.equal(new Set(library.records.map(r => r.tradeId)).size, 54);
+  assert.ok(library.records.length >= 54); assert.equal(new Set(library.records.map(r => r.tradeId)).size, library.records.length);
   for (const row of library.records) {assert.equal(row.tradeId, row.values.tradeId); assert.equal(row.tradeId, row.research.tradeId);}
   const historicalCL = library.records.find(r => r.tradeId === cl().tradeId);
-  assert.equal(historicalCL.values.initialSL, null); assert.equal(historicalCL.provenance.userTask, undefined);
+  assert.equal(historicalCL.values.initialSL, '81.43'); assert.equal(historicalCL.provenance.userTask.source, 'user-task-2026-12-10');
+  assert.equal(cl().research.basis.initialSL, null, 'the original acceptance source was not retroactively recalculated');
   assert.equal(cl().provenance.userTask.source, 'user-task-2026-12-10');
   assert.equal(zec().provenance.userTask.source, 'user-task-2026-12-10');
 });

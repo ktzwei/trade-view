@@ -1,0 +1,995 @@
+{
+  "scope_start": "2026-09-01T00:00:00+08:00",
+  "trades": {
+    "OKX-BTC-USDT-SWAP-1788446915891": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-BTC-USDT-SWAP-1788853935574": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-BTC-USDT-SWAP-1790606585555": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-BTC-USDT-SWAP-1791466950155": {
+      "initial_sl": 79926.6,
+      "initial_tp": 84737.9,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed_first_target",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1791989398240,
+      "source": {
+        "doc_id": "doc-28318",
+        "paragraph_index": 28318,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-BTC-USDT-SWAP-1792419308542": {
+      "initial_sl": 83470,
+      "initial_tp": 80800,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Confirmation Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1792505702085,
+      "source": {
+        "doc_id": "doc-40177",
+        "paragraph_index": 40177,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-BTC-USDT-SWAP-1793384347064": {
+      "initial_sl": 76456,
+      "initial_tp": 78634,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "POI Touch Unknown Order",
+      "conflicts": [],
+      "strategy_exit_ms": 1793386342460,
+      "source": {
+        "doc_id": "doc-65893",
+        "paragraph_index": 65893,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-BTC-USDT-SWAP-1796223135880": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-BTC-USDT-SWAP-1796617266578": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-CL-USDT-SWAP-1791766805792": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": "Unknown",
+      "conflicts": [],
+      "strategy_exit_ms": 1791910744787,
+      "source": {
+        "doc_id": "doc-31659",
+        "paragraph_index": 31659,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-CL-USDT-SWAP-1792506592082": {
+      "initial_sl": 95,
+      "initial_tp": null,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed_ladder",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Confirmation",
+      "conflicts": [],
+      "strategy_exit_ms": 1792544718219,
+      "source": {
+        "doc_id": "doc-43909",
+        "paragraph_index": 43909,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": [
+        {
+          "price": 98.5,
+          "fraction": 0.5
+        },
+        {
+          "price": 98.99,
+          "fraction": 0.5
+        }
+      ]
+    },
+    "OKX-CL-USDT-SWAP-1794944655056": {
+      "initial_sl": 82.47,
+      "initial_tp": 88.68,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Confirmation",
+      "conflicts": [],
+      "strategy_exit_ms": 1794991434842,
+      "source": {
+        "doc_id": "doc-95519",
+        "paragraph_index": 95519,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-CL-USDT-SWAP-1795009720740": {
+      "initial_sl": 84.5,
+      "initial_tp": 82.83,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "non_main_PA",
+      "model_timeframe": "15m",
+      "entry_model": "PA Pin Bar",
+      "conflicts": [],
+      "strategy_exit_ms": 1795019398915,
+      "source": {
+        "doc_id": "doc-100548",
+        "paragraph_index": 100548,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-CL-USDT-SWAP-1796598595451": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ETH-USDT-SWAP-1788719525076": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ETH-USDT-SWAP-1788772375323": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ETH-USDT-SWAP-1789291488890": {
+      "initial_sl": 2434,
+      "initial_tp": null,
+      "sl_status": "recorded",
+      "tp_status": "missing",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "1H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1789417364755,
+      "source": {
+        "doc_id": "doc-8095",
+        "paragraph_index": 8095,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ETH-USDT-SWAP-1789682969865": {
+      "initial_sl": 2414,
+      "initial_tp": null,
+      "sl_status": "recorded",
+      "tp_status": "missing",
+      "strategy_group": "main_ICT",
+      "model_timeframe": null,
+      "entry_model": "Confirmation",
+      "conflicts": [],
+      "strategy_exit_ms": 1789701378112,
+      "source": {
+        "doc_id": "doc-9936",
+        "paragraph_index": 9936,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ETH-USDT-SWAP-1793286602820": {
+      "initial_sl": 2395,
+      "initial_tp": 2295,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Confirmation Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1793306042237,
+      "source": {
+        "doc_id": "doc-58945",
+        "paragraph_index": 58945,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ETH-USDT-SWAP-1794926740609": {
+      "initial_sl": 1867,
+      "initial_tp": 1735.83,
+      "sl_status": "chart_estimate",
+      "tp_status": "chart_estimate",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "1H",
+      "entry_model": "Confirmation Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1795019993727,
+      "source": {
+        "doc_id": "doc-106871",
+        "paragraph_index": 106871,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-EWT-USDT-SWAP-1794540915584": {
+      "initial_sl": 102.99,
+      "initial_tp": 85.64,
+      "sl_status": "approximate",
+      "tp_status": "approximate",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1794957019695,
+      "source": {
+        "doc_id": "doc-92644",
+        "paragraph_index": 92644,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-EWT-USDT-SWAP-1796261074085": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-EWY-USDT-SWAP-1794841543044": {
+      "initial_sl": 129.89,
+      "initial_tp": 151.31,
+      "sl_status": "chart_estimate",
+      "tp_status": "chart_estimate",
+      "strategy_group": "main_ICT",
+      "model_timeframe": null,
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1795102283042,
+      "source": {
+        "doc_id": "doc-104507",
+        "paragraph_index": 104507,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-GIGADEV-USDT-SWAP-1796609442581": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1788190213249": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1788348223340": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1788670015060": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1790560496171": {
+      "initial_sl": 88.322,
+      "initial_tp": 91.802,
+      "sl_status": "approximate",
+      "tp_status": "approximate",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "1H",
+      "entry_model": "Limit",
+      "conflicts": [
+        {
+          "field": "entry",
+          "document": 89.582,
+          "execution_weighted": 89.751,
+          "execution_initial": 89.751
+        }
+      ],
+      "strategy_exit_ms": 1790602581723,
+      "source": {
+        "doc_id": "doc-16427",
+        "paragraph_index": 16427,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1790891503275": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "unconfirmed_chart_reference",
+      "tp_status": "approximate_target_area",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1791186278169,
+      "source": {
+        "doc_id": "doc-18035",
+        "paragraph_index": 18035,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1792657225906": {
+      "initial_sl": 75.8,
+      "initial_tp": 82.4,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H",
+      "entry_model": "POI Touch Unknown Order",
+      "conflicts": [],
+      "strategy_exit_ms": 1792751032643,
+      "source": {
+        "doc_id": "doc-47992",
+        "paragraph_index": 47992,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1792771577943": {
+      "initial_sl": 78.932,
+      "initial_tp": 77.413,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "15m",
+      "entry_model": "Confirmation Stop",
+      "conflicts": [],
+      "strategy_exit_ms": 1792782833811,
+      "source": {
+        "doc_id": "doc-51354",
+        "paragraph_index": 51354,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1793751791498": {
+      "initial_sl": 80.7,
+      "initial_tp": 90,
+      "sl_status": "order_screenshot_recorded",
+      "tp_status": "order_screenshot_recorded",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Confirmation",
+      "conflicts": [],
+      "strategy_exit_ms": 1793885878407,
+      "source": {
+        "doc_id": "doc-69573",
+        "paragraph_index": 69573,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1794316539673": {
+      "initial_sl": 71.5,
+      "initial_tp": 89,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Confirmation Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1794325481518,
+      "source": {
+        "doc_id": "doc-78392",
+        "paragraph_index": 78392,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1795013109206": {
+      "initial_sl": 65.655,
+      "initial_tp": 70.77,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": null,
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1795018359002,
+      "source": {
+        "doc_id": "doc-102745",
+        "paragraph_index": 102745,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-HYPE-USDT-SWAP-1796394731599": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-JP225-USDT-SWAP-1791478506282": {
+      "initial_sl": 67388,
+      "initial_tp": 69999,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1791849660275,
+      "source": {
+        "doc_id": "doc-25573",
+        "paragraph_index": 25573,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-KR200-USDT-SWAP-1796608667523": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-QQQ-USDT-SWAP-1789448991872": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Early Market",
+      "conflicts": [],
+      "strategy_exit_ms": 1789772583581,
+      "source": {
+        "doc_id": "doc-11549",
+        "paragraph_index": 11549,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-QQQ-USDT-SWAP-1790927867229": {
+      "initial_sl": 755,
+      "initial_tp": null,
+      "sl_status": "recorded",
+      "tp_status": "unconfirmed_target_area",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1791222269263,
+      "source": {
+        "doc_id": "doc-20753",
+        "paragraph_index": 20753,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-QQQ-USDT-SWAP-1792016387637": {
+      "initial_sl": 715,
+      "initial_tp": 745,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1792170185964,
+      "source": {
+        "doc_id": "doc-36298",
+        "paragraph_index": 36298,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-QQQ-USDT-SWAP-1792783609007": {
+      "initial_sl": 700,
+      "initial_tp": 725,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "1H",
+      "entry_model": "Confirmation",
+      "conflicts": [],
+      "strategy_exit_ms": 1793240867569,
+      "source": {
+        "doc_id": "doc-54590",
+        "paragraph_index": 54590,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-QQQ-USDT-SWAP-1794352787041": {
+      "initial_sl": 705,
+      "initial_tp": 643,
+      "sl_status": "approximate",
+      "tp_status": "approximate",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "1D",
+      "entry_model": "POI Touch Unknown Order",
+      "conflicts": [],
+      "strategy_exit_ms": 1794930093049,
+      "source": {
+        "doc_id": "doc-90083",
+        "paragraph_index": 90083,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-TTWO-USDT-SWAP-1795015089724": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "non_main_event",
+      "model_timeframe": null,
+      "entry_model": "Event-driven",
+      "conflicts": [],
+      "strategy_exit_ms": 1795080162503,
+      "source": {
+        "doc_id": "doc-102394",
+        "paragraph_index": 102394,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-XAU-USDT-SWAP-1788313928423": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-XAU-USDT-SWAP-1789993663842": {
+      "initial_sl": 4305.2,
+      "initial_tp": null,
+      "sl_status": "recorded",
+      "tp_status": "range",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "15m",
+      "entry_model": "Confirmation",
+      "conflicts": [],
+      "strategy_exit_ms": 1790063640388,
+      "source": {
+        "doc_id": "doc-13197",
+        "paragraph_index": 13197,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-XAU-USDT-SWAP-1790072760279": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-XAU-USDT-SWAP-1791981002535": {
+      "initial_sl": 4108,
+      "initial_tp": null,
+      "sl_status": "confirmed",
+      "tp_status": "derived_2R_not_order",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1791981669944,
+      "source": {
+        "doc_id": "doc-32860",
+        "paragraph_index": 32860,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-XAU-USDT-SWAP-1793298385688": {
+      "initial_sl": null,
+      "initial_tp": 4066,
+      "sl_status": "stop_fill_proxy_only",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1793346560819,
+      "source": {
+        "doc_id": "doc-62501",
+        "paragraph_index": 62501,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-XAU-USDT-SWAP-1794473791002": {
+      "initial_sl": 3800,
+      "initial_tp": 4160.3,
+      "sl_status": "confirmed",
+      "tp_status": "approximate",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1794689695499,
+      "source": {
+        "doc_id": "doc-86880",
+        "paragraph_index": 86880,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-XAU-USDT-SWAP-1796136957798": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-XAU-USDT-SWAP-1796346902860": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ZEC-USDT-SWAP-1793967659944": {
+      "initial_sl": 1362.26,
+      "initial_tp": 1127,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Confirmation",
+      "conflicts": [],
+      "strategy_exit_ms": 1793975908403,
+      "source": {
+        "doc_id": "doc-74532",
+        "paragraph_index": 74532,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ZEC-USDT-SWAP-1796564523597": {
+      "initial_sl": 780,
+      "initial_tp": 933,
+      "sl_status": "confirmed",
+      "tp_status": "confirmed",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "1H",
+      "entry_model": "Limit",
+      "conflicts": [],
+      "strategy_exit_ms": 1796614191186,
+      "source": {
+        "doc_id": "doc-97322",
+        "paragraph_index": 97322,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ZEC-USDT-SWAP-1796729747627": {
+      "initial_sl": null,
+      "initial_tp": null,
+      "sl_status": "missing",
+      "tp_status": "missing",
+      "strategy_group": "unknown",
+      "model_timeframe": null,
+      "entry_model": null,
+      "conflicts": [],
+      "strategy_exit_ms": null,
+      "source": {
+        "doc_id": null,
+        "paragraph_index": null,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    },
+    "OKX-ZHONGJI-USDT-SWAP-1794359983477": {
+      "initial_sl": 83.11,
+      "initial_tp": 63,
+      "sl_status": "confirmed",
+      "tp_status": "approximate",
+      "strategy_group": "main_ICT",
+      "model_timeframe": "4H/1H",
+      "entry_model": "Confirmation",
+      "conflicts": [],
+      "strategy_exit_ms": 1794373868550,
+      "source": {
+        "doc_id": "doc-83107",
+        "paragraph_index": 83107,
+        "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+        "note": "Existing statements preserved; pending records not inherited"
+      },
+      "original_tp_ladder": null
+    }
+  },
+  "assume_flat_at_archive_start": true,
+  "initial_inventory_basis": "Explicit legacy-dashboard assumption at June archive start; account initial inventory not independently certified. Research scope begins September; orphan nonzero fillPnl is rejected."
+}

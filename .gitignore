@@ -6,3 +6,12 @@ parser/cache/
 .DS_Store
 __pycache__/
 *.pyc
+.scratch/trade-dashboard-mfe/
+research/mfe_mae_2026/market/
+research/mfe_mae_2026/market_mark/
+research/mfe_mae_2026/image_sources.local.json
+research/mfe_mae_2026/deployment/site/
+
+.scratch/review-doc-source-latest.json
+data/review-sync/.sync.lock
+data/review-sync/run-status.json

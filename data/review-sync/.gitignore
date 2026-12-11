@@ -1,0 +1,7 @@
+# Local read-only account snapshots and fetched raw candles are rebuild inputs.
+# Only sanitized report.json is a static site artifact.
+cache/
+fills_archive.json
+funding-bills.json
+orders.json
+metadata-cache.json

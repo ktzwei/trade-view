@@ -1,0 +1,70 @@
+{
+  "asof": "2026-12-11T05:00:00.000Z",
+  "records": 57,
+  "uniqueTradeIds": 57,
+  "closed": 56,
+  "fundingVerified": 48,
+  "netRKnown": 24,
+  "allDependenciesCurrent": true,
+  "failures": [],
+  "cases": [
+    {
+      "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+      "closed": true,
+      "states": {
+        "actual": "current",
+        "simulation": "current",
+        "account": "current"
+      },
+      "remaining": 0,
+      "strategyEnd": 1796680077320,
+      "exit": 1796680077320,
+      "mfe": {
+        "state": "exact",
+        "value": 1.2925170068027163,
+        "lower": 1.2925170068027163,
+        "upper": 1.2925170068027163,
+        "source": "confirmed same-contract candles"
+      },
+      "mae": {
+        "state": "exact",
+        "value": 1.2857142857142871,
+        "lower": 1.2857142857142871,
+        "upper": 1.2857142857142871,
+        "source": "confirmed same-contract candles"
+      },
+      "grossR": -0.24943310657596388,
+      "afterFeesR": -0.3038634920634922,
+      "netR": -0.2639858505510975
+    },
+    {
+      "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+      "closed": true,
+      "states": {
+        "actual": "current",
+        "simulation": "current",
+        "account": "current"
+      },
+      "remaining": 0,
+      "strategyEnd": 1796614191186,
+      "exit": 1796614191186,
+      "mfe": {
+        "state": "exact",
+        "value": 4.828329484218629,
+        "lower": 4.828329484218629,
+        "upper": 4.828329484218629,
+        "source": "confirmed same-contract candles"
+      },
+      "mae": {
+        "state": "exact",
+        "value": 0.22940723633564405,
+        "lower": 0.22940723633564405,
+        "upper": 0.22940723633564405,
+        "source": "confirmed same-contract candles"
+      },
+      "grossR": 0.23479599692070807,
+      "afterFeesR": 0.1736324095458043,
+      "netR": 0.1765402126069249
+    }
+  ]
+}
