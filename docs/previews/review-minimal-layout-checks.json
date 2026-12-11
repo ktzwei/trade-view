@@ -1,0 +1,4106 @@
+[
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-10 22:33:07 · EWY/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-10 22:33:07 · EWY/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-10 22:33:07 · EWY/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-10 22:33:07 · EWY/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-10 18:56:04 · ZEC/USDT Short · 持仓中",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-10 18:56:04 · ZEC/USDT Short · 持仓中",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-10 18:56:04 · ZEC/USDT Short · 持仓中",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-10 18:56:04 · ZEC/USDT Short · 持仓中",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-09 19:52:05 · CL/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-09 19:52:05 · CL/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-09 19:52:05 · CL/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-09 19:52:05 · CL/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-08 19:35:47 · ZEC/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-08 19:35:47 · ZEC/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-08 19:35:47 · ZEC/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-08 19:35:47 · ZEC/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-07 12:21:06 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-07 12:21:06 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-07 12:21:06 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-07 12:21:06 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-07 10:10:42 · GIGADEV/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-07 10:10:42 · GIGADEV/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-07 10:10:42 · GIGADEV/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-07 10:10:42 · GIGADEV/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-07 09:57:47 · KR200/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-07 09:57:47 · KR200/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-07 09:57:47 · KR200/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-07 09:57:47 · KR200/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-07 07:09:55 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-07 07:09:55 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-07 07:09:55 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-07 07:09:55 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-06 21:42:03 · ZEC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-06 21:42:03 · ZEC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-06 21:42:03 · ZEC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-06 21:42:03 · ZEC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-04 22:32:11 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-04 22:32:11 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-04 22:32:11 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-04 22:32:11 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-04 09:15:02 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-04 09:15:02 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-04 09:15:02 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-04 09:15:02 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-03 09:24:34 · EWT/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-03 09:24:34 · EWT/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-03 09:24:34 · EWT/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-03 09:24:34 · EWT/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-02 22:52:15 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-02 22:52:15 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-02 22:52:15 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-02 22:52:15 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-12-01 22:55:57 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-12-01 22:55:57 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-12-01 22:55:57 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-12-01 22:55:57 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-18 23:18:09 · TTWO/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-18 23:18:09 · TTWO/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-18 23:18:09 · TTWO/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-18 23:18:09 · TTWO/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-18 22:45:09 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-18 22:45:09 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-18 22:45:09 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-18 22:45:09 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-18 21:48:40 · CL/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-18 21:48:40 · CL/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-18 21:48:40 · CL/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-18 21:48:40 · CL/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-18 03:44:15 · CL/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-18 03:44:15 · CL/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-18 03:44:15 · CL/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-18 03:44:15 · CL/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-17 22:45:40 · ETH/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-17 22:45:40 · ETH/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-17 22:45:40 · ETH/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-17 22:45:40 · ETH/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-16 23:05:43 · EWY/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-EWY-USDT-SWAP-1794841543044",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-16 23:05:43 · EWY/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1794841543044",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-16 23:05:43 · EWY/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1794841543044",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-16 23:05:43 · EWY/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1794841543044",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-13 11:35:15 · EWT/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-EWT-USDT-SWAP-1794540915584",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-13 11:35:15 · EWT/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1794540915584",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-13 11:35:15 · EWT/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1794540915584",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-13 11:35:15 · EWT/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1794540915584",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-12 16:56:31 · XAU/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1794473791002",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-12 16:56:31 · XAU/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1794473791002",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-12 16:56:31 · XAU/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1794473791002",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-12 16:56:31 · XAU/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1794473791002",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-11 09:19:43 · ZHONGJI/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ZHONGJI-USDT-SWAP-1794359983477",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-11 09:19:43 · ZHONGJI/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZHONGJI-USDT-SWAP-1794359983477",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-11 09:19:43 · ZHONGJI/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZHONGJI-USDT-SWAP-1794359983477",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-11 09:19:43 · ZHONGJI/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZHONGJI-USDT-SWAP-1794359983477",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-11 07:19:47 · QQQ/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1794352787041",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-11 07:19:47 · QQQ/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1794352787041",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-11 07:19:47 · QQQ/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1794352787041",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-11 07:19:47 · QQQ/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1794352787041",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-10 21:15:39 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1794316539673",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-10 21:15:39 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1794316539673",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-10 21:15:39 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1794316539673",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-10 21:15:39 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1794316539673",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-06 20:20:59 · ZEC/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1793967659944",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-06 20:20:59 · ZEC/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1793967659944",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-06 20:20:59 · ZEC/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1793967659944",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-06 20:20:59 · ZEC/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1793967659944",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-11-04 08:23:11 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1793751791498",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-11-04 08:23:11 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1793751791498",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-11-04 08:23:11 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1793751791498",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-11-04 08:23:11 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1793751791498",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-31 02:19:07 · BTC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1793384347064",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-31 02:19:07 · BTC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1793384347064",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-31 02:19:07 · BTC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1793384347064",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-31 02:19:07 · BTC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1793384347064",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-30 02:26:25 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-30 02:26:25 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-30 02:26:25 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-30 02:26:25 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-29 23:10:02 · ETH/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1793286602820",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-29 23:10:02 · ETH/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1793286602820",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-29 23:10:02 · ETH/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1793286602820",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-29 23:10:02 · ETH/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1793286602820",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-24 03:26:49 · QQQ/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792783609007",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-24 03:26:49 · QQQ/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792783609007",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-24 03:26:49 · QQQ/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792783609007",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-24 03:26:49 · QQQ/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792783609007",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-24 00:06:17 · HYPE/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792771577943",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-24 00:06:17 · HYPE/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792771577943",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-24 00:06:17 · HYPE/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792771577943",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-24 00:06:17 · HYPE/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792771577943",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-22 16:20:25 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792657225906",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-22 16:20:25 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792657225906",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-22 16:20:25 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792657225906",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-22 16:20:25 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792657225906",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-20 22:29:52 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1792506592082",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-20 22:29:52 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1792506592082",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-20 22:29:52 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1792506592082",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-20 22:29:52 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1792506592082",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-19 22:15:08 · BTC/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1792419308542",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-19 22:15:08 · BTC/USDT Short · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1792419308542",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-19 22:15:08 · BTC/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1792419308542",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-19 22:15:08 · BTC/USDT Short · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1792419308542",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-15 06:19:47 · QQQ/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792016387637",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-15 06:19:47 · QQQ/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792016387637",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-15 06:19:47 · QQQ/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792016387637",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-15 06:19:47 · QQQ/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792016387637",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-14 20:30:02 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1791981002535",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-14 20:30:02 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1791981002535",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-14 20:30:02 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1791981002535",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-14 20:30:02 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1791981002535",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-12 09:00:05 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1791766805792",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-12 09:00:05 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1791766805792",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-12 09:00:05 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1791766805792",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-12 09:00:05 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1791766805792",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-09 00:55:06 · JP225/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-JP225-USDT-SWAP-1791478506282",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-09 00:55:06 · JP225/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-JP225-USDT-SWAP-1791478506282",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-09 00:55:06 · JP225/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-JP225-USDT-SWAP-1791478506282",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-09 00:55:06 · JP225/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-JP225-USDT-SWAP-1791478506282",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-08 21:42:30 · BTC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1791466950155",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-08 21:42:30 · BTC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1791466950155",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-08 21:42:30 · BTC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1791466950155",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-08 21:42:30 · BTC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1791466950155",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-02 15:57:47 · QQQ/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1790927867229",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-02 15:57:47 · QQQ/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1790927867229",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-02 15:57:47 · QQQ/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1790927867229",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-02 15:57:47 · QQQ/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1790927867229",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-10-02 05:51:43 · HYPE/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790891503275",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-10-02 05:51:43 · HYPE/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790891503275",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-10-02 05:51:43 · HYPE/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790891503275",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-10-02 05:51:43 · HYPE/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790891503275",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-28 22:43:05 · BTC/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1790606585555",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-28 22:43:05 · BTC/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1790606585555",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-28 22:43:05 · BTC/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1790606585555",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-28 22:43:05 · BTC/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1790606585555",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-28 09:54:56 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790560496171",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-28 09:54:56 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790560496171",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-28 09:54:56 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790560496171",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-28 09:54:56 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790560496171",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-22 18:26:00 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1790072760279",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-22 18:26:00 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1790072760279",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-22 18:26:00 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1790072760279",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-22 18:26:00 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1790072760279",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-21 20:27:43 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1789993663842",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-21 20:27:43 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1789993663842",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-21 20:27:43 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1789993663842",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-21 20:27:43 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1789993663842",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-18 06:09:29 · ETH/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789682969865",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-18 06:09:29 · ETH/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789682969865",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-18 06:09:29 · ETH/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789682969865",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-18 06:09:29 · ETH/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789682969865",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-15 13:09:51 · QQQ/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1789448991872",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-15 13:09:51 · QQQ/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1789448991872",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-15 13:09:51 · QQQ/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1789448991872",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-15 13:09:51 · QQQ/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1789448991872",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-13 17:24:48 · ETH/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789291488890",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-13 17:24:48 · ETH/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789291488890",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-13 17:24:48 · ETH/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789291488890",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-13 17:24:48 · ETH/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789291488890",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-08 15:52:15 · BTC/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788853935574",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-08 15:52:15 · BTC/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788853935574",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-08 15:52:15 · BTC/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788853935574",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-08 15:52:15 · BTC/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788853935574",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-07 17:12:55 · ETH/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788772375323",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-07 17:12:55 · ETH/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788772375323",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-07 17:12:55 · ETH/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788772375323",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-07 17:12:55 · ETH/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788772375323",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-07 02:32:05 · ETH/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788719525076",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-07 02:32:05 · ETH/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788719525076",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-07 02:32:05 · ETH/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788719525076",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-07 02:32:05 · ETH/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788719525076",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-06 12:46:55 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788670015060",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-06 12:46:55 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788670015060",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-06 12:46:55 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788670015060",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-06 12:46:55 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788670015060",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-03 22:48:35 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788446915891",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-03 22:48:35 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788446915891",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-03 22:48:35 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788446915891",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-03 22:48:35 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788446915891",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-02 19:23:43 · HYPE/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788348223340",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-02 19:23:43 · HYPE/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788348223340",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-02 19:23:43 · HYPE/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788348223340",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-02 19:23:43 · HYPE/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788348223340",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-09-02 09:52:08 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1788313928423",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-09-02 09:52:08 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1788313928423",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-09-02 09:52:08 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1788313928423",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-09-02 09:52:08 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1788313928423",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-simple",
+    "trade": "2026-08-31 23:30:13 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788190213249",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research",
+    "trade": "2026-08-31 23:30:13 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788190213249",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-card",
+    "trade": "2026-08-31 23:30:13 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788190213249",
+    "viewport": 1280
+  },
+  {
+    "label": "desktop-research-card",
+    "trade": "2026-08-31 23:30:13 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 1280,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788190213249",
+    "viewport": 1280
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-10 22:33:07 · EWY/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-10 22:33:07 · EWY/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-10 22:33:07 · EWY/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-10 22:33:07 · EWY/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-10 18:56:04 · ZEC/USDT Short · 持仓中",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-10 18:56:04 · ZEC/USDT Short · 持仓中",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-10 18:56:04 · ZEC/USDT Short · 持仓中",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-10 18:56:04 · ZEC/USDT Short · 持仓中",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-09 19:52:05 · CL/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-09 19:52:05 · CL/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-09 19:52:05 · CL/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-09 19:52:05 · CL/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-08 19:35:47 · ZEC/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-08 19:35:47 · ZEC/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-08 19:35:47 · ZEC/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-08 19:35:47 · ZEC/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-07 12:21:06 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-07 12:21:06 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-07 12:21:06 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-07 12:21:06 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-07 10:10:42 · GIGADEV/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-07 10:10:42 · GIGADEV/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-07 10:10:42 · GIGADEV/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-07 10:10:42 · GIGADEV/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-07 09:57:47 · KR200/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-07 09:57:47 · KR200/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-07 09:57:47 · KR200/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-07 09:57:47 · KR200/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-07 07:09:55 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-07 07:09:55 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-07 07:09:55 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-07 07:09:55 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-06 21:42:03 · ZEC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-06 21:42:03 · ZEC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-06 21:42:03 · ZEC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-06 21:42:03 · ZEC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-04 22:32:11 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-04 22:32:11 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-04 22:32:11 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-04 22:32:11 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-04 09:15:02 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-04 09:15:02 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-04 09:15:02 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-04 09:15:02 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-03 09:24:34 · EWT/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-03 09:24:34 · EWT/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-03 09:24:34 · EWT/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-03 09:24:34 · EWT/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-02 22:52:15 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-02 22:52:15 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-02 22:52:15 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-02 22:52:15 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-12-01 22:55:57 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-12-01 22:55:57 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-12-01 22:55:57 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-12-01 22:55:57 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-18 23:18:09 · TTWO/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-18 23:18:09 · TTWO/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-18 23:18:09 · TTWO/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-18 23:18:09 · TTWO/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-18 22:45:09 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-18 22:45:09 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-18 22:45:09 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-18 22:45:09 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-18 21:48:40 · CL/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-18 21:48:40 · CL/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-18 21:48:40 · CL/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-18 21:48:40 · CL/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-18 03:44:15 · CL/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-18 03:44:15 · CL/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-18 03:44:15 · CL/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-18 03:44:15 · CL/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-17 22:45:40 · ETH/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-17 22:45:40 · ETH/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-17 22:45:40 · ETH/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-17 22:45:40 · ETH/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-16 23:05:43 · EWY/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-EWY-USDT-SWAP-1794841543044",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-16 23:05:43 · EWY/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1794841543044",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-16 23:05:43 · EWY/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1794841543044",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-16 23:05:43 · EWY/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWY-USDT-SWAP-1794841543044",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-13 11:35:15 · EWT/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-EWT-USDT-SWAP-1794540915584",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-13 11:35:15 · EWT/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1794540915584",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-13 11:35:15 · EWT/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1794540915584",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-13 11:35:15 · EWT/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-EWT-USDT-SWAP-1794540915584",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-12 16:56:31 · XAU/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1794473791002",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-12 16:56:31 · XAU/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1794473791002",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-12 16:56:31 · XAU/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1794473791002",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-12 16:56:31 · XAU/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1794473791002",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-11 09:19:43 · ZHONGJI/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ZHONGJI-USDT-SWAP-1794359983477",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-11 09:19:43 · ZHONGJI/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZHONGJI-USDT-SWAP-1794359983477",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-11 09:19:43 · ZHONGJI/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZHONGJI-USDT-SWAP-1794359983477",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-11 09:19:43 · ZHONGJI/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZHONGJI-USDT-SWAP-1794359983477",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-11 07:19:47 · QQQ/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1794352787041",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-11 07:19:47 · QQQ/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1794352787041",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-11 07:19:47 · QQQ/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1794352787041",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-11 07:19:47 · QQQ/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1794352787041",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-10 21:15:39 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1794316539673",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-10 21:15:39 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1794316539673",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-10 21:15:39 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1794316539673",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-10 21:15:39 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1794316539673",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-06 20:20:59 · ZEC/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1793967659944",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-06 20:20:59 · ZEC/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1793967659944",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-06 20:20:59 · ZEC/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1793967659944",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-06 20:20:59 · ZEC/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ZEC-USDT-SWAP-1793967659944",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-11-04 08:23:11 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1793751791498",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-11-04 08:23:11 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1793751791498",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-11-04 08:23:11 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1793751791498",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-11-04 08:23:11 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1793751791498",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-31 02:19:07 · BTC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1793384347064",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-31 02:19:07 · BTC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1793384347064",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-31 02:19:07 · BTC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1793384347064",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-31 02:19:07 · BTC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1793384347064",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-30 02:26:25 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-30 02:26:25 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-30 02:26:25 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-30 02:26:25 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-29 23:10:02 · ETH/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1793286602820",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-29 23:10:02 · ETH/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1793286602820",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-29 23:10:02 · ETH/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1793286602820",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-29 23:10:02 · ETH/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1793286602820",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-24 03:26:49 · QQQ/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792783609007",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-24 03:26:49 · QQQ/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792783609007",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-24 03:26:49 · QQQ/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792783609007",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-24 03:26:49 · QQQ/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792783609007",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-24 00:06:17 · HYPE/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792771577943",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-24 00:06:17 · HYPE/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792771577943",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-24 00:06:17 · HYPE/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792771577943",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-24 00:06:17 · HYPE/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792771577943",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-22 16:20:25 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792657225906",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-22 16:20:25 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792657225906",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-22 16:20:25 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792657225906",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-22 16:20:25 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1792657225906",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-20 22:29:52 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1792506592082",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-20 22:29:52 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1792506592082",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-20 22:29:52 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1792506592082",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-20 22:29:52 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1792506592082",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-19 22:15:08 · BTC/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1792419308542",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-19 22:15:08 · BTC/USDT Short · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1792419308542",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-19 22:15:08 · BTC/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1792419308542",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-19 22:15:08 · BTC/USDT Short · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1792419308542",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-15 06:19:47 · QQQ/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792016387637",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-15 06:19:47 · QQQ/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792016387637",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-15 06:19:47 · QQQ/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792016387637",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-15 06:19:47 · QQQ/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1792016387637",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-14 20:30:02 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1791981002535",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-14 20:30:02 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1791981002535",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-14 20:30:02 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1791981002535",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-14 20:30:02 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1791981002535",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-12 09:00:05 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-CL-USDT-SWAP-1791766805792",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-12 09:00:05 · CL/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1791766805792",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-12 09:00:05 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1791766805792",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-12 09:00:05 · CL/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-CL-USDT-SWAP-1791766805792",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-09 00:55:06 · JP225/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-JP225-USDT-SWAP-1791478506282",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-09 00:55:06 · JP225/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-JP225-USDT-SWAP-1791478506282",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-09 00:55:06 · JP225/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-JP225-USDT-SWAP-1791478506282",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-09 00:55:06 · JP225/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-JP225-USDT-SWAP-1791478506282",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-08 21:42:30 · BTC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1791466950155",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-08 21:42:30 · BTC/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1791466950155",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-08 21:42:30 · BTC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1791466950155",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-08 21:42:30 · BTC/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1791466950155",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-02 15:57:47 · QQQ/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1790927867229",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-02 15:57:47 · QQQ/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1790927867229",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-02 15:57:47 · QQQ/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1790927867229",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-02 15:57:47 · QQQ/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1790927867229",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-10-02 05:51:43 · HYPE/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790891503275",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-10-02 05:51:43 · HYPE/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790891503275",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-10-02 05:51:43 · HYPE/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790891503275",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-10-02 05:51:43 · HYPE/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790891503275",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-28 22:43:05 · BTC/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1790606585555",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-28 22:43:05 · BTC/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1790606585555",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-28 22:43:05 · BTC/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1790606585555",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-28 22:43:05 · BTC/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1790606585555",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-28 09:54:56 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790560496171",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-28 09:54:56 · HYPE/USDT Long · 未复盘",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790560496171",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-28 09:54:56 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790560496171",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-28 09:54:56 · HYPE/USDT Long · 未复盘",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1790560496171",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-22 18:26:00 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1790072760279",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-22 18:26:00 · XAU/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1790072760279",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-22 18:26:00 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1790072760279",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-22 18:26:00 · XAU/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1790072760279",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-21 20:27:43 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1789993663842",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-21 20:27:43 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1789993663842",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-21 20:27:43 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1789993663842",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-21 20:27:43 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1789993663842",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-18 06:09:29 · ETH/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789682969865",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-18 06:09:29 · ETH/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789682969865",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-18 06:09:29 · ETH/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789682969865",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-18 06:09:29 · ETH/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789682969865",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-15 13:09:51 · QQQ/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1789448991872",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-15 13:09:51 · QQQ/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1789448991872",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-15 13:09:51 · QQQ/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1789448991872",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-15 13:09:51 · QQQ/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-QQQ-USDT-SWAP-1789448991872",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-13 17:24:48 · ETH/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789291488890",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-13 17:24:48 · ETH/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789291488890",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-13 17:24:48 · ETH/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789291488890",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-13 17:24:48 · ETH/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1789291488890",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-08 15:52:15 · BTC/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788853935574",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-08 15:52:15 · BTC/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788853935574",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-08 15:52:15 · BTC/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788853935574",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-08 15:52:15 · BTC/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788853935574",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-07 17:12:55 · ETH/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788772375323",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-07 17:12:55 · ETH/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788772375323",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-07 17:12:55 · ETH/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788772375323",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-07 17:12:55 · ETH/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788772375323",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-07 02:32:05 · ETH/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788719525076",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-07 02:32:05 · ETH/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788719525076",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-07 02:32:05 · ETH/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788719525076",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-07 02:32:05 · ETH/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-ETH-USDT-SWAP-1788719525076",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-06 12:46:55 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788670015060",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-06 12:46:55 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788670015060",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-06 12:46:55 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788670015060",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-06 12:46:55 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788670015060",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-03 22:48:35 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788446915891",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-03 22:48:35 · BTC/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788446915891",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-03 22:48:35 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788446915891",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-03 22:48:35 · BTC/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-BTC-USDT-SWAP-1788446915891",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-02 19:23:43 · HYPE/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788348223340",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-02 19:23:43 · HYPE/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788348223340",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-02 19:23:43 · HYPE/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788348223340",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-02 19:23:43 · HYPE/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788348223340",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-09-02 09:52:08 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-XAU-USDT-SWAP-1788313928423",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-09-02 09:52:08 · XAU/USDT Long · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1788313928423",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-09-02 09:52:08 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1788313928423",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-09-02 09:52:08 · XAU/USDT Long · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-XAU-USDT-SWAP-1788313928423",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-simple",
+    "trade": "2026-08-31 23:30:13 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "simple",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788190213249",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research",
+    "trade": "2026-08-31 23:30:13 · HYPE/USDT Short · 待补充",
+    "capture": false,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788190213249",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-card",
+    "trade": "2026-08-31 23:30:13 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788190213249",
+    "viewport": 390
+  },
+  {
+    "label": "mobile-research-card",
+    "trade": "2026-08-31 23:30:13 · HYPE/USDT Short · 待补充",
+    "capture": true,
+    "content": 390,
+    "scope": "research",
+    "tradeId": "OKX-HYPE-USDT-SWAP-1788190213249",
+    "viewport": 390
+  }
+]

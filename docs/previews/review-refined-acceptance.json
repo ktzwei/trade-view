@@ -1,0 +1,44 @@
+{
+  "schema": "review-template-ui-acceptance",
+  "version": "2.4",
+  "branch": "codex/review-v2-minimal",
+  "automatedTests": {
+    "node": 99,
+    "python": 99,
+    "isolatedResearchPython": 16,
+    "total": 214,
+    "failures": 0
+  },
+  "browser": {
+    "trades": 57,
+    "viewports": [
+      1280,
+      390
+    ],
+    "views": [
+      "simple",
+      "research",
+      "card",
+      "full-card"
+    ],
+    "checks": 456,
+    "horizontalOverflows": 0,
+    "visibleIsoTimes": 0,
+    "consoleErrors": 0,
+    "details": "review-refined-layout-checks.json"
+  },
+  "compatibility": {
+    "schemaVersion": 2,
+    "localStorageKeysUnchanged": true,
+    "oldEntryModelPreserved": true,
+    "reviewModelRoundtripAndDoubleMerge": {
+      "records": 57,
+      "variants": 5,
+      "errors": 0
+    },
+    "explicitClearsPreserved": true,
+    "rawIsoTimesAndSourcesPreserved": true
+  },
+  "sources": "../ict-entry-models.md",
+  "deployed": false
+}

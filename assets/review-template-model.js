@@ -4,12 +4,13 @@
   const TF = ['1W','1D','4H','1H','30m','15m','5m','1m'];
   const EVIDENCE = [['order','原始委托确认'],['before','事前文字确认'],['user','用户事后明确确认'],['estimate','图示估算']];
   const REASONS = ['原始SL','原始TP','分批止盈','反向力度防御','结构破位防御','反向信号后延迟退出','主动锁定利润','到达结构支撑或阻力','移动止损','心理因素','操作残余清理','其他'];
+  const ICT_SETUPS = [['HTF POI','高周期 POI · 自定义'],['LTF Confirmation','低周期确认 · 自定义'],['ICT 2022','2022 Model'],['OTE','OTE 回撤入场'],['Silver Bullet','Silver Bullet'],['Breaker','Breaker 回测'],['Unicorn','Unicorn · Breaker + FVG'],['Turtle Soup','Turtle Soup 假突破'],['MMXM','MMXM 买卖模型'],['Other','其他 / 自定义']];
   const PSYCHOLOGY = ['害怕利润回吐','害怕少赚','执着原始TP','害怕止损','急于回本','FOMO','退出犹豫','缺乏管理规则','无明显心理干扰'];
   const f = (name,label,type='text',options=null,extra={}) => ({name,label,type,options,...extra});
   const FIELDS = {
     basic: [f('tradeCategory','交易类别','select',['未分类','ICT/SMC主策略','PA尝试','消息驱动','其他']),f('tradeId','Trade ID','text',null,{readonly:true}),f('positionRemainder','剩余仓位性质','select',[['intentional','有意保留'],['residual','操作残余'],['none','已无剩余仓位']])],
     risk: [f('tpEvidence','原始 TP 依据','select',EVIDENCE),f('slType','止损类型','select',['Swing High/Low','Protected Structure','OB','IMB/FVG','信号K线','ATR','固定比例','其他']),f('movedSL','当前 / 移动后 SL','number'),f('stopFillPrice','实际止损成交价格','number'),f('atr','ATR 数值','number'),f('atrTF','ATR 周期','select',TF),f('atrPeriod','ATR 参数长度','number'),f('quantityEvidence','数量依据','select',[['fills','成交档案确认'],['order','原始订单确认'],['user','用户明确确认']]),f('pointValue','每单位数量 × 价格变动的 USDT 乘数','number'),f('contractEvidence','乘数依据','select',[['metadata','合约元数据确认'],['user','用户明确确认']]),f('contractType','合约计价','select',[['linear','线性 USDT 计价'],['inverse','反向 / 非线性（暂不自动算风险）']]),f('riskEvidenceNote','SL / TP / 乘数依据原文','textarea'),f('originalPlan','原始交易计划','textarea')],
-    logic: [f('entryModel','入场模型','select',['Direct POI Entry','Reaction + Pullback','Structure Confirmation','Breakout Entry','主动跟价入场','Other']),f('entryLocation','具体入场位置','multi',['OTE','OB','FVG','IMB','Breaker','信号K线最高点','信号K线最低点','信号K线50%','结构位','其他']),f('biasTF','方向分析周期','multi',TF),f('poiTF','POI 定位周期','multi',TF),f('executionTF','入场执行周期','multi',TF),f('poiAttention','当时是否关注回踩次数','select',['关注','未关注']),f('poiTouches','当时记录的回踩次数（旧记录）','select',['首次','第二次','第三次及以上','当时未关注']),f('poiFormedTime','POI 形成时间','datetime-local'),f('poiLow','POI 下沿','number'),f('poiHigh','POI 上沿','number'),f('poiRetestTime','实际回踩时间','datetime-local'),f('sameDisplacement','同向位移强度','select',['强','中','弱','未出现']),f('oppositeDisplacement','反向位移强度','select',['强','中','弱','未出现']),f('displacementTF','位移观察周期','select',TF),f('breakLevel','突破结构级别','select',['内部结构','关键短期结构','外部 / 受保护结构','未突破']),f('closeConfirmation','收盘确认方式','select',['盘中观察','实体收盘确认','连续收盘确认','未确认']),f('logicNotes','结构 / 确认补充','textarea')],
+    logic: [f('entryModel','进场方式','select',['Direct POI Entry','Reaction + Pullback','Structure Confirmation','Breakout Entry','主动跟价入场','Other']),f('entryLocation','具体入场位置','multi',['OTE','OB','FVG','IMB','Breaker','信号K线最高点','信号K线最低点','信号K线50%','结构位','其他']),f('biasTF','方向分析周期','multi',TF),f('poiTF','POI 定位周期','multi',TF),f('executionTF','入场执行周期','multi',TF),f('poiAttention','当时是否关注回踩次数','select',['关注','未关注']),f('poiTouches','当时记录的回踩次数（旧记录）','select',['首次','第二次','第三次及以上','当时未关注']),f('poiFormedTime','POI 形成时间','datetime-local'),f('poiLow','POI 下沿','number'),f('poiHigh','POI 上沿','number'),f('poiRetestTime','实际回踩时间','datetime-local'),f('sameDisplacement','同向位移强度','select',['强','中','弱','未出现']),f('oppositeDisplacement','反向位移强度','select',['强','中','弱','未出现']),f('displacementTF','位移观察周期','select',TF),f('breakLevel','突破结构级别','select',['内部结构','关键短期结构','外部 / 受保护结构','未突破']),f('closeConfirmation','收盘确认方式','select',['盘中观察','实体收盘确认','连续收盘确认','未确认']),f('logicNotes','结构 / 确认补充','textarea')],
     management: [f('exitReasons','退出原因','multi',REASONS)],
     result: [f('resultStatus','结果状态','select',['盈利','亏损','保本','成本未知','未结束','不适用']),f('grossPnl','实际毛盈亏 USDT','number'),f('costNotes','成本核实说明','textarea')],
     review: [f('psychology','心理研究标签','multi',PSYCHOLOGY),f('qualityBasis','评级依据','textarea'),f('qualityPending','待核实原因','textarea'),f('questions','待补充问题','textarea')]
@@ -28,6 +29,20 @@
   const str = x => x===null||x===undefined||x==='' ? '未记录' : Array.isArray(x) ? x.map(str).join(' + ')||'未记录' : typeof x==='object'?JSON.stringify(x):String(x);
   const fmt = x => n(x)===null?'未记录':Number(x).toLocaleString('en-US',{maximumFractionDigits:5});
   const priceText = x => n(x)===null?str(x):Number(x).toLocaleString('en-US',{maximumSignificantDigits:10});
+  // Compact UI formatting only; source values and the legacy formatters stay unchanged.
+  const displayNumber = x => n(x)===null?'未记录':(Math.abs(n(x))<.005?0:n(x)).toLocaleString('en-US',{maximumFractionDigits:2});
+  const rText = x => n(x)===null?'未记录':displayNumber(x)+'R';
+  // Input is already percentage points (e.g. 88.8889), not a fraction.
+  const percentText = x => n(x)===null?'未记录':displayNumber(x)+'%';
+  const priceDisplayText = x => n(x)===null?str(x):n(x).toLocaleString('en-US',Math.abs(n(x))>=1?{maximumFractionDigits:2}:{maximumSignificantDigits:6});
+  // Display only: keep ISO values in V2 JSON and datetime-local controls.
+  const displayTime = value => {
+    if(value===null||value===undefined||value==='')return '未知';
+    const text=typeof value==='number'?bjTime(value):String(value);
+    if(!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(text))return text;
+    const local=/[zZ]|[+-]\d\d:?\d\d$/.test(text)?localTime(text):text;
+    return (local||text).replace(/(\d{4}-\d{2}-\d{2})T(?=\d{2}:)/,'$1 ');
+  };
   const id = () => 'TR-'+(root.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
   const bjTime = x => {const t=typeof x==='number'?x:Date.parse(x);return Number.isFinite(t)?new Date(t+8*3600000).toISOString().slice(0,19):'';};
   const epoch = x => typeof x==='number'?x:typeof x==='string'&&x?Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(x)?x:x+'+08:00'):NaN;
@@ -111,7 +126,16 @@
   function metricText(m) {
     if(!m||m.state==='unknown')return '未知';
     if(m.state==='exact'&&n(m.value)!==null)return fmt(m.value)+'R';
-    return n(m.lower)!==null&&n(m.upper)!==null ? fmt(m.lower)+'–'+fmt(m.upper)+'R（区间）':'未知';
+    return n(m.lower)!==null&&n(m.upper)!==null ? n(m.lower)===n(m.upper)?fmt(m.lower)+'R':fmt(m.lower)+'–'+fmt(m.upper)+'R（区间）':'未知';
+  }
+  function metricDisplayText(m,unit='R') {
+    if(!m||m.state==='unknown')return '未知';
+    if(m.state==='exact'&&n(m.value)!==null)return displayNumber(m.value)+unit;
+    const lo=n(m.lower),hi=n(m.upper);
+    if(lo===null||hi===null)return '未知';
+    if(lo===hi)return displayNumber(lo)+unit;
+    const low=displayNumber(lo),high=displayNumber(hi);
+    return (low===high?low:low+'–'+high)+unit+'（区间）';
   }
   function normalize(input) {
     if(!input||typeof input!=='object'||Array.isArray(input))throw Error('记录必须是 JSON 对象。');
@@ -192,7 +216,7 @@
       const before=remaining,qty=n(e.quantity), executed=['exit','add'].includes(e.kind), t=epoch(e.executionTime);
       const orderKnown=!executed||(Number.isFinite(t)&&t>=last);if(executed&&Number.isFinite(t))last=t;
       const valid=executed&&qty!==null&&qty>0&&orderKnown&&remaining!==null&&(e.kind==='add'||qty<=remaining+1e-9);
-      if(valid)remaining=e.kind==='add'?remaining+qty:Math.max(0,remaining-qty);else if(executed)remaining=null;
+      if(valid){remaining=e.kind==='add'?remaining+qty:Math.max(0,remaining-qty);if(e.kind==='exit'&&Math.abs(remaining)<1e-9)remaining=0;}else if(executed)remaining=null;
       return {index,before,remaining,initialPercent:valid&&initial>0?qty/initial*100:null,remainingPercent:valid&&before>0?qty/before*100:null,valid,orderKnown};
     });
   }
@@ -241,7 +265,7 @@
     if(noFill(v)&&(positive(v.entry)||positive(v.quantity)||n(v.actualR)!==null||record.events.some(e=>['exit','add'].includes(e.kind))))warn('未成交 / 取消 / 失效状态与实际成交记录冲突，实际统计暂不使用。');
     if(v.entryTime&&v.exitTime&&epoch(v.exitTime)<epoch(v.entryTime))warn('最终清仓时间早于实际开仓时间。');
     const chosenSymbol=v.symbol==='other'?v.customSymbol:v.symbol;
-    if(chosenSymbol&&v.instrument&&v.instrument.replace('-USDT-SWAP','/USDT')!==chosenSymbol)warn('展示品种与导入成交合约不同，请保留原 Trade ID 对应交易，或新建一笔。');
+    if(chosenSymbol&&v.instrument&&normalizeInstrument(v.instrument)!==normalizeInstrument(chosenSymbol))warn('展示品种与导入成交合约不同，请保留原 Trade ID 对应交易，或新建一笔。');
     if(v.poiLow&&v.poiHigh&&n(v.poiLow)>n(v.poiHigh))warn('POI 下沿高于上沿。');
     const percentages=record.targets.map(t=>n(t.percent)).filter(x=>x!==null);
     if(percentages.some(x=>x<0||x>100)||percentages.reduce((a,b)=>a+b,0)>100.000001)warn('多档 TP 占初始仓位的比例之和不能超过 100%。');
@@ -263,7 +287,7 @@
     if(n(v.actualR)!==null&&computed!==null&&Math.abs(n(v.actualR)-computed)>0.005)warn('已记录实际 R 与成交和当前风险自动计算的 R 不一致；分别保留，请核对口径。');
     if(v.quality&&v.quality!=='N/A'&&!v.qualityBasis)warn('人工评级缺少依据；不会根据盈亏或心理标签自动判定 Good / Bad。');
     if(v.status!=='closed'&&v.quality&&v.quality!=='N/A')warn('交易尚未结束，人工评级保留为待核实。');
-    if(v.status==='closed'&&stats.length&&stats.at(-1).remaining>0)warn('状态为全部平仓，但事件仍有剩余仓位，请补全记录。');
+    if(v.status==='closed'&&stats.length&&stats.at(-1).remaining>1e-9)warn('状态为全部平仓，但事件仍有剩余仓位，请补全记录。');
     if((v.psychology||[]).includes('无明显心理干扰')&&(v.psychology||[]).length>1)warn('“无明显心理干扰”与其他心理标签冲突，请核对。');
     const researchId=record.research.tradeId;
     if(researchId&&researchId!==record.tradeId)warn('回算 Trade ID 不匹配，回算数据不可使用。');
@@ -296,11 +320,12 @@
     return {record:out,count};
   }
   function staleResearch(record) {
+    const v=record.values,symbol=v.symbol==='other'?v.customSymbol:v.symbol;
+    if(symbol&&v.instrument&&normalizeInstrument(v.instrument)!==normalizeInstrument(symbol))return true;
     const engine=typeof module==='object'&&module.exports?require('./review-template-engine.js'):root.ReviewEngine;
     if(engine&&record.research.dependencies)return Object.values(engine.windowStates(record)).some(x=>x.state!=='current');
     const b=record.research.basis;if(!b)return false;
-    const v=record.values,symbol=v.symbol==='other'?v.customSymbol:v.symbol;
-    return ['entry','initialSL','quantity','pointValue','fees','funding'].some(k=>Object.hasOwn(b,k)&&n(b[k])!==n(v[k]))||(symbol&&v.instrument&&v.instrument.replace('-USDT-SWAP','/USDT')!==symbol);
+    return ['entry','initialSL','quantity','pointValue','fees','funding'].some(k=>Object.hasOwn(b,k)&&n(b[k])!==n(v[k]));
   }
   function summary(record) {
     const v=record.values,r=risk(record),c=cost(record),validResearch=!record.research.tradeId||record.research.tradeId===record.tradeId;
@@ -312,11 +337,11 @@
     const v=record.values,s=summary(record),lines=['交易复盘 V2｜'+record.tradeId];
     const add=(k,v)=>{if(v!==undefined&&v!==null&&v!==''&&(!Array.isArray(v)||v.length))lines.push('【'+k+'】'+str(v));};
     const actualFields=['entry','exit','entryTime','exitTime','quantity','fees','funding','grossPnl','actualR','mfe','mae','equityPeakR','managementNotes','strategyExitTime','movedSL','stopFillPrice'];
-    for(const [k,value]of Object.entries(v))if(!noFill(v)||!actualFields.includes(k))add(labelMap[k]||k,value);
+    for(const [k,value]of Object.entries(v))if(!noFill(v)||!actualFields.includes(k))add(labelMap[k]||k,(k==='time'||/Time$/.test(k))&&value?displayTime(value):value);
     if(noFill(v)){const conflicts=Object.fromEntries(actualFields.filter(k=>v[k]!==undefined&&v[k]!==null&&v[k]!=='').map(k=>[k,v[k]]));if(Object.keys(conflicts).length)add('未成交状态冲突字段（不作为已成交事实）',JSON.stringify(conflicts));}
     record.targets.forEach((t,i)=>add('原始目标 '+(i+1),TARGET.filter(f=>t[f.name]!==''&&t[f.name]!==undefined).map(f=>f.label+'：'+str(t[f.name])).join('；')));
-    record.riskLegs.forEach((l,i)=>add('建仓风险 '+(i+1),LEG.filter(f=>l[f.name]!==''&&l[f.name]!==undefined).map(f=>f.label+'：'+str(l[f.name])).join('；')));
-    record.events.forEach((e,i)=>{const st=s.events[i];add('管理事件 '+(i+1),[...EVENT,...STRENGTH].filter(f=>e[f.name]!==''&&e[f.name]!==undefined).map(f=>f.label+'：'+str(e[f.name])).join('；'));if(st.valid)add('事件比例 '+(i+1),'占初始 '+fmt(st.initialPercent)+'%；占当时剩余 '+fmt(st.remainingPercent)+'%；推算剩余 '+fmt(st.remaining));if(e.reason==='反向力度防御')add('反向力度研究 '+(i+1),JSON.stringify(strength(e)));});
+    record.riskLegs.forEach((l,i)=>add('建仓风险 '+(i+1),LEG.filter(f=>l[f.name]!==''&&l[f.name]!==undefined).map(f=>f.label+'：'+(f.name==='time'&&l[f.name]?displayTime(l[f.name]):str(l[f.name]))).join('；')));
+    record.events.forEach((e,i)=>{const st=s.events[i];add('管理事件 '+(i+1),[...EVENT,...STRENGTH].filter(f=>e[f.name]!==''&&e[f.name]!==undefined).map(f=>f.label+'：'+(/Time$/.test(f.name)&&e[f.name]?displayTime(e[f.name]):str(e[f.name]))).join('；'));if(st.valid)add('事件比例 '+(i+1),'占初始 '+fmt(st.initialPercent)+'%；占当时剩余 '+fmt(st.remainingPercent)+'%；推算剩余 '+fmt(st.remaining));if(e.reason==='反向力度防御')add('反向力度研究 '+(i+1),JSON.stringify(strength(e)));});
     add('自动原始资金风险',s.risk.initialRisk===null?'未确认':fmt(s.risk.initialRisk)+' USDT');
     s.risk.targets.forEach((t,i)=>add('目标 RR '+(i+1),'计划入场 '+fmt(t.planned)+'R；实际入场 '+fmt(t.actual)+'R'));
     add('成本口径核验',s.cost.basis);add('自动扣成交费未含资金费 R',s.cost.beforeFunding);add('自动已核实净 R',s.cost.net);
@@ -328,6 +353,6 @@
     add('待核查',s.warnings);add('本表整理时间',stamp+'；不证明计划在开仓前制定');
     return lines.join('\n');
   }
-  const api={LEVELS,TF,EVIDENCE,REASONS,PSYCHOLOGY,FIELDS,TARGET,LEG,EVENT,STRENGTH,labelMap,n,fmt,priceText,str,id,bjTime,epoch,localTime,normalizeInstrument,noFill,metric,metricText,normalize,importRecords,sortRecords,rr,risk,eventStats,strength,fundingVerified,cost,validate,mergeResearch,applyCandles,staleResearch,summary,recordText};
+  const api={ICT_SETUPS,displayTime,LEVELS,TF,EVIDENCE,REASONS,PSYCHOLOGY,FIELDS,TARGET,LEG,EVENT,STRENGTH,labelMap,n,fmt,priceText,displayNumber,rText,percentText,priceDisplayText,metricDisplayText,str,id,bjTime,epoch,localTime,normalizeInstrument,noFill,metric,metricText,normalize,importRecords,sortRecords,rr,risk,eventStats,strength,fundingVerified,cost,validate,mergeResearch,applyCandles,staleResearch,summary,recordText};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.ReviewModel=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

@@ -1,0 +1,56 @@
+{
+  "schema": "review-template-ui-acceptance",
+  "version": "2.3",
+  "branch": "codex/review-v2-minimal",
+  "automatedTests": {
+    "node": 95,
+    "python": 99,
+    "isolatedResearchPython": 16,
+    "total": 210,
+    "failures": 0,
+    "existingTestsModified": false
+  },
+  "historyReplay": {
+    "uniqueTradeIds": 57,
+    "actualKnown": 25,
+    "simulationResolved": 15,
+    "netKnown": 24,
+    "calculationErrors": 0,
+    "changedCalculationWindows": 0
+  },
+  "browser": {
+    "tradeIds": 57,
+    "viewports": [
+      1280,
+      390
+    ],
+    "views": [
+      "simple",
+      "research",
+      "card",
+      "research-card"
+    ],
+    "layoutChecks": 456,
+    "horizontalOverflows": 0,
+    "consoleErrors": 0,
+    "details": "review-minimal-layout-checks.json"
+  },
+  "compatibilityChecks": [
+    "V1 actual UI autosave, migration and original V1 recovery",
+    "V2 JSON roundtrip: high precision raw values, provenance, extensions and unknown labels",
+    "invalid JSON rejected without replacing current record",
+    "immediate trade switching retains unsaved edits",
+    "restoring older same-ID history restores that version",
+    "history deduplicates to 40 snapshots with pre-limit backup",
+    "psychology None mutually exclusive including unknown imported tags",
+    "new blank record resets picker and accepts event without candle bundle",
+    "copy text through clipboard",
+    "mobile More menu and both cards",
+    "print button and pagination CSS; system PDF output not exercised"
+  ],
+  "deployment": {
+    "deployed": false,
+    "activeSyncSourcesModified": false,
+    "generatedDataIncluded": false
+  }
+}
