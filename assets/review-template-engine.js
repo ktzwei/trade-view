@@ -12,6 +12,8 @@
   const TIMEFRAMES={'1m':60000,'5m':300000,'15m':900000,'30m':1800000,'1H':3600000,'4H':14400000,'1D':86400000,'1W':604800000};
   const SUBJECTIVE=['initialSL','initialTP','slEvidence','tpEvidence','plannedEntry','planTiming','planNotes','originalPlan','tradeCategory','slType','reviewModel','confirmationMode','required','entryModel','entryLocation','biasTF','poiTF','executionTF','poiAttention','poi','atrTF','poiTouches','poiLow','poiHigh','poiFormedTime','poiRetestTime','htfBias','marketCondition','sameDisplacement','oppositeDisplacement','displacementTF','breakLevel','closeConfirmation','logicNotes','thesis','invalidation','trigger','sweep','displacement','structure','htfTF','ltfTF','psychology','quality','qualityBasis','qualityPending','questions','mistake','cause','didWell','nextAction','adherence','shouldTake','positionRemainder','strategyExitTime','managementNotes','exitReasons','management','reviewState','bias1W','bias1D','bias4H','bias1H'];
   const EVENT_NOTES=['reason','signalTime','signalTF','confirmation','signalRole','signalType','preplannedPercent','newSL','intentionalRemainder','note','forwardTime','reverseTime','candleTF','measure','denominator','referencePrice','structureBreak','strengthNote','candleBindings','candleHistory','signalCandle','forwardCandle','reverseCandle','structureMeaning','previousSL','residualKind','forwardPercent','reversePercent','estimateDenominator','forwardWaveStart','forwardWaveEnd','reverseWaveStart','reverseWaveEnd'];
+  const ENTRY_COMBINATIONS=['entryMethods','reviewModels','entryConditions'];
+  SUBJECTIVE.push(...ENTRY_COMBINATIONS,'entryRuleNotes');
   function tradeTime(record,key){
     const entered=ms(record.values[key]);if(!Number.isFinite(entered)||record.provenance.userEditedKeys?.includes(key))return entered;
     const fills=fillsOf(record),candidate=key==='entryTime'?fills.find(f=>f.kind==='entry')?.time:key==='exitTime'?fills.filter(f=>f.kind==='exit').at(-1)?.time:n(record.provenance.fieldSources?.strategyExitTime?.executionTimeMs);
@@ -25,7 +27,7 @@
     const incoming=M.normalize(newRecord);if(!oldRecord)return incoming;
     const prior=M.normalize(oldRecord);if(prior.tradeId!==incoming.tradeId)throw Error('不同 Trade ID 不能合并。');
     const out=clone(incoming),conflicts=[];
-    for(const key of SUBJECTIVE)if(prior.provenance.userEditedKeys?.includes(key)||val(prior.values[key])&&(!Array.isArray(prior.values[key])||prior.values[key].length)){
+    for(const key of SUBJECTIVE)if(prior.provenance.userEditedKeys?.includes(key)||ENTRY_COMBINATIONS.includes(key)&&Object.hasOwn(prior.values,key)||val(prior.values[key])&&(!Array.isArray(prior.values[key])||prior.values[key].length)){
       if(val(incoming.values[key])&&stable(incoming.values[key])!==stable(prior.values[key]))conflicts.push({field:key,existing:prior.values[key],incoming:incoming.values[key]});
       out.values[key]=clone(prior.values[key]);
     }

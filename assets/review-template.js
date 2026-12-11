@@ -36,7 +36,6 @@
     const precision=Math.min(10,Math.max(2,Math.ceil(-Math.log10(tick))));
     return number.toLocaleString('en-US',{maximumFractionDigits:precision});
   };
-  const strategySelect=byId('strategy-model');M.ICT_SETUPS.forEach(([value,title])=>strategySelect.append(new Option(title,value)));
   const time=M.displayTime;
   function notice(message,kind='info'){const n=byId('notice');n.textContent=message;n.hidden=!message;n.dataset.kind=kind;}
   function definitionField(def, row=false){
@@ -44,11 +43,11 @@
     label.append(el(choice?'legend':'span','',def.label));
     if(choice){
       const choices=el('div','choices'+(def.type==='multi'?'':' pills'));
-      for(const [value,title]of (def.type==='multi'?options(def.options):[['','未记录'],...options(def.options)])){const l=el('label'),c=el('input');c.type=def.type==='multi'?'checkbox':'radio';c.name=def.name;c.value=value;l.append(c,el('span','',title));choices.append(l);}label.append(choices);return label;
+      for(const [value,title]of options(def.options)){const l=el('label'),c=el('input');c.type='checkbox';c.name=def.name;c.value=value;const text=el('span','',M.ENTRY_LABELS[def.name]?.[value]||title),definition=def.name==='entryMethods'?M.ENTRY_METHODS.find(x=>x.value===value):def.name==='reviewModels'?M.PERSONAL_SETUPS.find(x=>x.value===value):null;if(definition){text.replaceChildren(el('strong','',definition.label),el('small','',definition.summary));}l.append(c,text);choices.append(l);}label.append(choices);return label;
     }
     const control=el(def.type==='select'?'select':def.type==='textarea'?'textarea':'input');
     if(row)control.dataset.rowField=def.name;else control.name=def.name;
-    if(def.type==='select'){control.append(new Option('未知 / 未记录',''));for(const [value,title]of options(def.options))control.append(new Option(title,value));}
+    if(def.type==='select'){control.append(new Option('未知 / 未记录',''));for(const [value,title]of options(def.options))control.append(new Option(M.ENTRY_LABELS[def.name]?.[value]||title,value));}
     else if(def.type==='textarea'){control.rows=2;control.maxLength=1600;}
     else{control.type=def.type;if(def.type==='number')control.step='any';if(def.type==='datetime-local')control.step='1';else if(def.type==='text')control.maxLength=400;}
     if(def.readonly)control.readOnly=true;control.dataset.label=def.label;label.append(control);return label;
@@ -57,15 +56,46 @@
   mount('plan-category',M.FIELDS.basic.filter(f=>f.name==='tradeCategory'));
   mount('basic-fields',M.FIELDS.basic.filter(f=>f.name!=='tradeCategory'));
   mount('risk-fields',M.FIELDS.risk);
-  mount('logic-basic-fields',M.FIELDS.logic.filter(f=>f.name==='entryModel'));
+  mount('logic-basic-fields',M.FIELDS.logic.filter(f=>f.name==='entryMethods'));
+  mount('strategy-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,options:M.PERSONAL_SETUPS.map(x=>[x.value,x.label])})));
+  mount('reference-model-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'通用模型与位置标签 · 可多选',options:f.options.filter(([key])=>key!=='LTF Confirmation'&&!M.PERSONAL_SETUPS.some(x=>x.value===key))})));
+  mount('entry-condition-fields',M.FIELDS.logic.filter(f=>f.name==='entryConditions'));
+  mount('legacy-entry-fields',M.FIELDS.logic.filter(f=>f.name==='entryModel'));
   mount('timeframe-fields',M.FIELDS.logic.filter(f=>['biasTF','poiTF','executionTF'].includes(f.name)));
-  mount('logic-advanced-fields',M.FIELDS.logic.filter(f=>!['entryModel','biasTF','poiTF','executionTF'].includes(f.name)));
+  mount('logic-advanced-fields',M.FIELDS.logic.filter(f=>!['entryModel','entryMethods','reviewModels','entryConditions','biasTF','poiTF','executionTF'].includes(f.name)));
   mount('management-fields',M.FIELDS.management);
   mount('result-basic-fields',M.FIELDS.result.filter(f=>f.name!=='costNotes'));
   mount('result-advanced-fields',M.FIELDS.result.filter(f=>f.name==='costNotes'));
   mount('review-fields',M.FIELDS.review);
+  for(const control of flatControls()){
+    const labels=M.ENTRY_LABELS[control.name];if(!labels)continue;
+    if(control.tagName==='SELECT')for(const option of control.options)if(labels[option.value])option.textContent=labels[option.value];
+    if(control.type==='checkbox'||control.type==='radio'){const text=control.closest('label')?.querySelector('span');if(text&&labels[control.value])text.textContent=labels[control.value];}
+  }
+  function renderEntryGuide(){
+    const personal=byId('personal-guide-content');personal.append(el('p','hint','以下来自《交易复盘》的已写明流程。HTF = 高周期，LTF = 低周期，POI = 计划关注区；流程可因分笔执行而组合，条件仍按本笔事前约定。'));
+    for(const setup of M.PERSONAL_SETUPS){
+      const d=el('details','guide-item'),dl=el('dl','setup-rules');d.append(el('summary','',setup.label+' · '+setup.status));
+      for(const [label,text]of [['前提与步骤',setup.conditions],['实际触发',setup.trigger],['失效与止损','必须记录本笔原计划的结构失效点；Swing 高低点与 OB 边界是不同止损模型，不事后放宽止损维持原仓位。'],['目标与风险','目标对应流动性、Swing、IMB 或高周期目标；最低 RR 按当时生效规则。'],['适用边界',setup.boundary],['原文例子',setup.examples]]){const row=el('div');row.append(el('dt','',label),el('dd','',text));dl.append(row);}d.append(dl);personal.append(d);
+    }
+    personal.append(el('p','hint','最近的 CL 12/7 是“信号阳线反应 → 等回调 → 参考该信号 K 高点附近入场”的单笔实例；原文明确位置灵活，不固定为阳线 50%、IMB 或 OTE，也不推广为所有交易的规则。'));
+    personal.append(el('p','hint','文档 11/1 补充的当前 RR 筛选为严格 > 1.5R；10/19 BTC 的历史门槛为 > 1R。开头助手约定另有“达到阈值”的措辞，等号边界需保留这处差异，实际复盘依本笔事前明确规则。'));
+    const source=el('a','guide-source','查看 Google《交易复盘》原文 ↗');source.href=M.MODEL_DOC_URL;source.target='_blank';source.rel='noopener noreferrer';personal.append(source);
+    const target=byId('entry-guide-content');target.append(el('h3','','进场方式 · 本项目定义'));
+    for(const method of M.ENTRY_METHODS){const d=el('details','guide-item');d.append(el('summary','',method.label+' · '+method.value),el('p','',method.detail));target.append(d);}
+    target.append(el('h3','','策略与框架 · 核心识别要点'));
+    for(const [key,title]of M.ICT_SETUPS.filter(([key])=>!['HTF POI','LTF Confirmation'].includes(key))){const guide=M.SETUP_GUIDES[key],d=el('details','guide-item');d.append(el('summary','',title+' · '+key),el('p','',guide.conditions),el('p','guide-boundary','边界：'+guide.boundary));if(guide.source){const a=el('a','guide-source',guide.sourceLabel+' ↗');a.href=guide.source;a.target='_blank';a.rel='noopener noreferrer';d.append(a);}target.append(d);}
+  }
+  renderEntryGuide();
+  function updateEntrySelection(r){
+    const methods=M.entrySelections(r,'entryMethods'),models=M.entrySelections(r,'reviewModels'),conditions=M.entrySelections(r,'entryConditions'),reference=models.filter(key=>!M.PERSONAL_SETUPS.some(x=>x.value===key));
+    byId('entry-combination').textContent=models.length?'本笔已记录：'+M.entryChoiceText('reviewModels',models):'本笔流程尚未确认，可先留空；不会从旧进场方式自动推断。';
+    byId('method-selection').textContent=methods.length?M.entryChoiceText('entryMethods',methods):'未记录';
+    byId('strategy-selection').textContent=reference.length?M.entryChoiceText('reviewModels',reference):'未添加';
+    byId('condition-selection').textContent=conditions.length?'已选 '+conditions.length+' 项':'未记录';
+  }
   form.querySelectorAll('[type="datetime-local"]').forEach(c=>c.step='1');
-  const OBJECTIVE=['symbol','customSymbol','exchange','instrumentType','status','direction','entryTime','exitTime','entry','exit','quantity','entryComposition','quantityUnit','riskAmount','quantityEvidence','pointValue','contractEvidence','contractType','actualR','rBasis','fees','funding','grossPnl','atr','atrPeriod','mfe','mae','equityPeakR','movedSL','stopFillPrice','poiTouches','poiLow','poiHigh','poiFormedTime','poiRetestTime','tradeId','slEvidence','tpEvidence','orderType','strategyExitTime','resultStatus','costNotes'];
+  const OBJECTIVE=['symbol','customSymbol','exchange','instrumentType','status','direction','entryTime','exitTime','entry','exit','quantity','entryComposition','quantityUnit','riskAmount','quantityEvidence','pointValue','contractEvidence','contractType','actualR','rBasis','fees','funding','grossPnl','atr','atrPeriod','mfe','mae','equityPeakR','movedSL','stopFillPrice','poiTouches','poiLow','poiHigh','poiFormedTime','poiRetestTime','tradeId','slEvidence','tpEvidence','orderType','strategyExitTime','resultStatus','costNotes','entryModel','reviewModel'];
   const NUMERIC_OUTPUTS=new Set(['actualR','entry','exit','quantity','riskAmount','pointValue','fees','funding','grossPnl','atr','atrPeriod','mfe','mae','equityPeakR','movedSL','stopFillPrice','poiLow','poiHigh','price','recordedRemaining','newSL']);
   function readonlyField(control){
     if(control.dataset.autoLocked)return;control.dataset.autoLocked='true';control.hidden=true;control.disabled=true;
@@ -194,7 +224,8 @@
       const group=controls.filter(c=>c.name===name);
       if(group[0].type==='checkbox'){
         const known=new Set(group.map(c=>c.value)),previous=Array.isArray(v[name])?v[name]:v[name]?[v[name]]:[];
-        v[name]=[...group.filter(c=>c.checked).map(c=>c.value),...previous.filter(x=>!known.has(x))];
+        const selected=[...group.filter(c=>c.checked).map(c=>c.value),...previous.filter(x=>!known.has(x))];
+        if(!['entryMethods','reviewModels','entryConditions'].includes(name)||E.stable(selected)!==E.stable(M.entrySelections(record,name)))v[name]=selected;
       }else v[name]=group[0].type==='radio'?(group.find(c=>c.checked)?.value||''):group[0].value;
     }
     const next={...record,values:v,tradeId:v.tradeId||record.tradeId};
@@ -223,11 +254,12 @@
       const value=asValue(record.values[name]),controls=flatControls().filter(c=>c.name===name);
       if(value&&controls.some(c=>c.type==='radio')&&!controls.some(c=>c.value===value)){const l=el('label'),c=el('input');c.type='radio';c.name=name;c.value=value;l.append(c,el('span','',value+'（导入原值）'));controls[0].closest('fieldset').querySelector('.choices').append(l);}
     }
-    for(const [name,values]of Object.entries(record.values))if(Array.isArray(values)){
+    const viewValues={...record.values,...Object.fromEntries(['entryMethods','reviewModels','entryConditions'].map(key=>[key,M.entrySelections(record,key)]))};
+    for(const [name,values]of Object.entries(viewValues))if(Array.isArray(values)){
       const controls=flatControls().filter(c=>c.name===name&&c.type==='checkbox');if(!controls.length)continue;
-      for(const value of values)if(!controls.some(c=>c.value===value)){const l=el('label'),c=el('input');c.type='checkbox';c.name=name;c.value=value;l.append(c,el('span','',value+'（导入原值）'));controls[0].closest('fieldset').querySelector('.choices').append(l);}
+      for(const value of values)if(!controls.some(c=>c.value===value)){const l=el('label'),c=el('input');c.type='checkbox';c.name=name;c.value=value;l.append(c,el('span','',M.entryChoiceText(name,value)+'（导入原值）'));controls[0].closest('fieldset').querySelector('.choices').append(l);}
     }
-    flatControls().forEach(c=>setControl(c,record.values[c.name]));renderRows();update();
+    flatControls().forEach(c=>setControl(c,viewValues[c.name]));renderRows();update();
     if(expandedTradeId!==record.tradeId){expandedTradeId=record.tradeId;setResearchMode(researchMode);}
     byId('history-select').value=catalogIndex.has(record.tradeId)?String(catalogIndex.get(record.tradeId)):'';queueRecalc();
   }
@@ -304,7 +336,8 @@
   }
   function displayValue(name,value){
     if((name==='time'||/(?:Time|FormedTime|RetestTime)$/.test(name))&&value)return time(value);
-    if(name==='reviewModel')return M.ICT_SETUPS.find(([key])=>key===value)?.[1]||M.str(value);
+    if(['entryModel','reviewModel','entryMethods','reviewModels','entryConditions'].includes(name)&&value!==null&&value!==undefined&&value!=='')return M.entryChoiceText(name,value);
+    if(M.ENTRY_LABELS[name]?.[value])return M.ENTRY_LABELS[name][value];
     if(Array.isArray(value))return value.map(v=>displayValue(name,v)).join(' + ');
     if(value===null||value===undefined||value==='')return '未记录';
     const radio=flatControls().find(c=>c.name===name&&c.type==='radio'&&c.value===String(value));if(radio)return radio.closest('label').querySelector('span')?.textContent||String(value);
@@ -340,6 +373,7 @@
     const raw=el('details','extras');raw.append(el('summary','','查看导入的完整回算结构与来源'));const pre=el('pre','json-preview',JSON.stringify(research,null,2));raw.append(pre);detail.append(raw);
   }
   function update(){
+    updateEntrySelection(read());
     const r=read(),v=r.values,s=M.summary(r),risk=s.risk;
     byId('custom-symbol-field').hidden=v.symbol!=='other';byId('risk-legs-panel').hidden=v.entryComposition!=='multiple';byId('add-leg').hidden=true;
     const auto=s.research.automatic||{},target=risk.targets[0];byId('planned-r').textContent=target?.planned===null||!target?'待确认':fmt(target.planned)+'R';byId('target-r').textContent=target?.actual===null||!target?'待确认':fmt(target.actual)+'R';byId('computed-risk').textContent=risk.initialRisk===null?'待确认':price(risk.initialRisk)+' USDT';
@@ -379,7 +413,7 @@
     const prices=el('div','card-price-grid');for(const [label,value]of [['实际 Entry',M.noFill(v)?null:v.entry],['原始 SL',v.initialSL],['原始 TP',v.initialTP],['实际退出',M.noFill(v)?null:v.exit]]){const div=el('div','price-item');div.append(el('span','',label),el('b',value===null||value===''?'unrecorded':'',price(value)));prices.append(div);}card.append(prices);
     const meta=el('div','card-meta');meta.append(el('span','','SL：'+displayValue('slEvidence',v.slEvidence)),el('span','','首单数量：'+M.str(M.noFill(v)?null:v.quantity)),el('span','','原始风险：'+(s.risk.initialRisk===null?'未确认':price(s.risk.initialRisk)+' USDT')));card.append(meta);
     if(!fullCard){renderCompactCard(r,card,s);return;}
-    const grid=el('div','card-plan-grid');appendFacts(grid,'PLAN / 市场与入场',[['交易类别',v.tradeCategory],['策略模型',v.reviewModel?displayValue('reviewModel',v.reviewModel):''],['进场方式',v.entryModel],['入场位置',v.entryLocation],['方向 / POI / 执行周期',[v.biasTF?.join('+'),v.poiTF?.join('+'),v.executionTF?.join('+')].filter(Boolean).join(' / ')],['POI 回踩',v.poiTouches],['实际下单',M.noFill(v)?'未成交':v.orderType],['交易逻辑',v.thesis]]);
+    const grid=el('div','card-plan-grid');appendFacts(grid,'PLAN / 市场与入场',[['交易类别',v.tradeCategory],['策略 / 框架',M.entryChoiceText('reviewModels',M.entrySelections(r,'reviewModels'))],['进场方式组合',M.entryChoiceText('entryMethods',M.entrySelections(r,'entryMethods'))],['入场条件',M.entryChoiceText('entryConditions',M.entrySelections(r,'entryConditions'))],['具体规则与顺序',v.entryRuleNotes],['入场位置',displayValue('entryLocation',v.entryLocation)],['方向 / POI / 执行周期',[v.biasTF?.join('+'),v.poiTF?.join('+'),v.executionTF?.join('+')].filter(Boolean).join(' / ')],['POI 回踩',v.poiTouches],['实际下单',M.noFill(v)?'未成交':displayValue('orderType',v.orderType)],['交易逻辑',v.thesis]]);
     const optionalNames=['plannedEntry','tpEvidence','slType','movedSL','stopFillPrice','atr','atrTF','atrPeriod','riskEvidenceNote','poiFormedTime','poiTouches','poiLow','poiHigh','poiRetestTime','sameDisplacement','oppositeDisplacement','displacementTF','breakLevel','closeConfirmation','logicNotes','positionRemainder'];appendFacts(grid,'CONTEXT / 已填写补充',optionalNames.filter(k=>v[k]!==''&&v[k]!==null&&v[k]!==undefined).map(k=>[M.labelMap[k]||k,displayValue(k,v[k])]));card.append(grid);
     if(r.targets.length)appendFacts(card,'原始目标',r.targets.map((t,i)=>['TP'+(i+1),price(t.price)+(t.percent?' · '+fmt(t.percent)+'%':'')+' · '+displayValue('tpEvidence',t.evidence)]));
     if(r.riskLegs.length)appendFacts(card,'逐腿建仓',r.riskLegs.map((l,i)=>['建仓 '+(i+1),time(l.time)+' · Entry '+price(l.entry)+' · SL '+price(l.sl)+' · 数量 '+qty(l.quantity)]));
@@ -417,7 +451,7 @@
   }
   function renderCompactCard(r,card,s){
     const v=r.values,a=s.research.actual||{},c=s.research.account||{},actual=c.netR??c.afterFeesR??s.cost.net??s.cost.beforeFunding;
-    appendFacts(card,'入场计划与判断',[['策略模型',[v.tradeCategory,displayValue('reviewModel',v.reviewModel)].filter(x=>x&&x!=='未记录').join(' · ')],['进场方式',v.entryModel],['多周期判断',['1W','1D','4H','1H'].filter(tf=>v['bias'+tf]).map(tf=>tf+' '+v['bias'+tf]).join(' / ')],['原始计划',v.originalPlan],['入场理由',v.thesis]]);
+    appendFacts(card,'入场计划与判断',[['策略 / 框架',[v.tradeCategory,M.entryChoiceText('reviewModels',M.entrySelections(r,'reviewModels'))].filter(Boolean).join(' · ')],['进场方式组合',M.entryChoiceText('entryMethods',M.entrySelections(r,'entryMethods'))],['入场条件',M.entryChoiceText('entryConditions',M.entrySelections(r,'entryConditions'))],['具体规则与顺序',v.entryRuleNotes],['多周期判断',['1W','1D','4H','1H'].filter(tf=>v['bias'+tf]).map(tf=>tf+' '+v['bias'+tf]).join(' / ')],['原始计划',v.originalPlan],['入场理由',v.thesis]]);
     if(r.events.length)appendFacts(card,'真实管理时间轴',r.events.map(e=>[e.executionTime?e.executionTime.slice(5,16).replace('T',' '):'风险警告',[e.kind==='add'?'加仓':e.kind==='warning'?'观察':e.kind==='adjust'?'调整止损':'减仓 / 退出',e.quantity?fmt(e.quantity)+' @ '+fmt(e.price):'',e.reason,e.note,e.intentionalRemainder==='yes'?'有意保留余仓':e.intentionalRemainder==='no'?'操作残余':''].filter(Boolean).join(' · ')]));
     const results=el('div','card-result-grid');for(const [label,value]of [[(c.netR??s.cost.net)!==null&&(c.netR??s.cost.net)!==undefined?'已核实净 R':'扣成交费未含资金费 R',actual===null?'未知':fmt(actual)+'R'],['持仓 MFE / MAE',metric(a.mfe)+' / '+metric(a.mae)],['收益峰值 / 回吐',metric(c.peak)+' / '+metric(c.giveback)],['人工评级',displayValue('quality',v.quality)]]){const item=el('div','result-item');item.append(el('span','',label),el('b','',value));results.append(item);}card.append(results);
     appendFacts(card,'复盘结论',[['管理补充',v.managementNotes],['心理研究',v.psychology],['规则问题',[v.mistake,v.cause].filter(Boolean).join(' · ')],['评级依据',v.qualityBasis],['做得好的',v.didWell],['下次改进',v.nextAction],['待核实',v.qualityPending],['待补充',v.questions]]);

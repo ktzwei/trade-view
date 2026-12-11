@@ -4,7 +4,35 @@
   const TF = ['1W','1D','4H','1H','30m','15m','5m','1m'];
   const EVIDENCE = [['order','原始委托确认'],['before','事前文字确认'],['user','用户事后明确确认'],['estimate','图示估算']];
   const REASONS = ['原始SL','原始TP','分批止盈','反向力度防御','结构破位防御','反向信号后延迟退出','主动锁定利润','到达结构支撑或阻力','移动止损','心理因素','操作残余清理','其他'];
-  const ICT_SETUPS = [['HTF POI','高周期 POI · 自定义'],['LTF Confirmation','低周期确认 · 自定义'],['ICT 2022','2022 Model'],['OTE','OTE 回撤入场'],['Silver Bullet','Silver Bullet'],['Breaker','Breaker 回测'],['Unicorn','Unicorn · Breaker + FVG'],['Turtle Soup','Turtle Soup 假突破'],['MMXM','MMXM 买卖模型'],['Other','其他 / 自定义']];
+  const ICT_SETUPS = [['HTF POI','高周期关注区 · 自定义'],['LTF Confirmation','低周期确认 · 自定义'],['ICT 2022','2022 流动性反转'],['OTE','OTE 深度回撤'],['Silver Bullet','Silver Bullet 银子弹'],['Breaker','Breaker 破坏块回踩'],['Unicorn','Unicorn · 破坏块与缺口重叠'],['Turtle Soup','Turtle Soup 假突破反转'],['MMXM','MMXM 做市商买卖框架'],['Other','其他 / 自定义']];
+  const ENTRY_METHODS = [
+    {value:'Direct POI Entry',label:'到位直接入场',summary:'到计划关注区即执行',detail:'价格到达事先选定的关注区（POI）便执行，没有额外等待反应或结构确认。若分批建仓用了其他方式，请在理由中说明各笔先后。'},
+    {value:'Reaction + Pullback',label:'反应后回踩',summary:'先看反应，再等回踩',detail:'先观察关注区出现拒绝或顺向反应，再等待后续回踩入场；写清反应是什么、回踩哪个位置。回踩位置不必固定为 FVG。'},
+    {value:'Structure Confirmation',label:'结构确认后入场',summary:'等指定结构条件成立',detail:'等待事先指定的结构突破或转移条件成立，再执行。注明周期、被突破的摆点，以及盘中还是收盘确认；可以在确认后继续等回踩。'},
+    {value:'Breakout Entry',label:'突破时跟进',summary:'突破指定价位时执行',detail:'以突破事先指定的价位或区间作为直接触发。突破后等待回踩可另外选择“反应后回踩”，并记录执行顺序。'},
+    {value:'主动跟价入场',label:'主动跟价入场',summary:'价格已走开，主动跟进',detail:'价格已经向预期方向移动，主动追随当前价格执行。记录与原计划位置的距离和跟进原因；该标签本身不等于违规或 FOMO。'},
+    {value:'Other',label:'其他方式',summary:'在入场理由中说明',detail:'上述方式无法准确表达时，保留自己的执行步骤与判断标准。'}
+  ];
+  const ENTRY_CONDITIONS = [['HTF Bias','高周期方向一致'],['POI','到达计划关注区'],['Sweep','扫过旧高 / 旧低'],['Reaction','出现拒绝 / 顺向反应'],['Displacement','出现明显方向位移'],['Structure','指定结构得到确认'],['Retest','回踩计划位置'],['Time Window','符合计划交易时段'],['Target Space','有明确目标与风险空间']];
+  const SETUP_GUIDES = {
+    'HTF POI':{conditions:'记录高周期关注区域及其依据；这是一种自定义背景分类。',boundary:'只标出一个区域，不代表任何具名 ICT 模型完整成立。'},
+    'LTF Confirmation':{conditions:'记录低周期上等待的具体确认：周期、摆点、触发和收盘标准。',boundary:'低周期确认是一种流程描述，不自动等于 2022 模型。'},
+    'ICT 2022':{conditions:'明确流动性目标 → 扫流动性 → 反向有力位移突破短期结构 → 该位移内的 FVG 回撤机会。',boundary:'只有一次结构突破或任意 FVG，不足以确认整套模型。',source:'https://www.youtube.com/watch?v=Bkt8B3kLATQ',sourceLabel:'ICT 2022 · Episode 6'},
+    OTE:{conditions:'先明确方向和测量的推动段，再观察其深度回撤；原课常用 62%–79%，70.5% 为参考。',boundary:'必须说明测量哪一段；单纯落在斐波那契区间不代表成立。可叠加结构确认或其他模型。',source:'https://www.youtube.com/watch?v=Cg0-CFJOJvg',sourceLabel:'ICT · OTE Primer'},
+    'Silver Bullet':{conditions:'原课窗口为纽约当地 03:00–04:00、10:00–11:00、14:00–15:00；在所采用窗口内结合流动性目标与相应 FVG 寻找设置与入场，持仓可延续至窗外。',boundary:'需要按纽约夏令时换算，不能全年固定北京时间；不是到点就下单。可与 OTE、2022 条件组合。',source:'https://www.youtube.com/watch?v=tRq1hyGGtl4',sourceLabel:'ICT · Silver Bullet'},
+    Breaker:{conditions:'扫旧高 / 低流动性 → 反向突破中间短期摆点 → 回测相关破坏块区域，并明确下一流动性目标。',boundary:'任意失效 OB 或支撑阻力翻转，不足以自动归类。',source:'https://www.youtube.com/watch?v=yFpHbBnsK_c',sourceLabel:'ICT 2022 · Episode 39'},
+    Unicorn:{conditions:'常见组合定义：有效 Breaker 与同向 FVG 在价格区域重叠，观察两者交集。',boundary:'不是任意 OB + FVG，也不是同方向但互不重叠。名称与完整清单存在社区用法，这里只记录组合。',source:'https://www.youtube.com/watch?v=HuZurY0ghDI',sourceLabel:'ICT Episode 37 · Breaker/FVG 实例'},
+    'Turtle Soup':{conditions:'旧高 / 低假突破或流动性运行后出现拒绝，研究反向机会；另记具体触发与拒绝证据。',boundary:'新高 / 低或一根影线本身不够；不统一要求 2022 的完整确认链。',source:'https://www.youtube.com/watch?v=oALYX0HCSYw',sourceLabel:'ICT · Rejection Block'},
+    MMXM:{conditions:'做市商买入 / 卖出的大框架：交代整理、流动性运行、反转、再积累 / 再分配等阶段，并标记本笔所处位置。',boundary:'单个结构转移或 FVG 不代表整个框架。框架内可再使用 2022、OTE 或 Breaker 入场。',source:'https://www.youtube.com/watch?v=iKsIbUblSWM',sourceLabel:'ICT · Market Maker Models'},
+    Other:{conditions:'在入场理由中记录自己的模型名称、执行顺序和具体标准。',boundary:'保留未确认状态，不根据最终盈亏倒推模型成立。'}
+  };
+  const PERSONAL_SETUPS = [
+    {value:'HTF POI',label:'高周期到区执行',summary:'在计划 POI 触价入场',status:'文档多笔使用',conditions:'先判断本笔采用的高周期背景与方向，标出带周期的关注区 → 到达该区按计划执行。已明确采用此流程的交易，不额外强制 1H、15m 或 5m 确认。',trigger:'计划区域触价；多笔用预挂限价单，但订单类型仍单独记录。',boundary:'“不等额外确认”必须有本笔事前约定，未知不能当作不需要。OTE、OB、IMB 是可叠加的位置标签；高周期先转强也是背景条件。',examples:'JP225 10/9、BTC 10/8、XAU 10/14；HYPE 10/2 是 4H 结构转强后回调至 1H POI 的变体。'},
+    {value:'Strict LTF Pullback',label:'正式结构确认',summary:'等本笔要求的结构条件',status:'历史严格确认流程',conditions:'高周期关注区到达 → 在原计划选定的低周期等待结构确认 → 再考虑回调入场。Sweep、Displacement、关键结构、触发中哪些必需，逐笔以事前要求为准。',trigger:'指定周期和摆点的确认成立后，在计划回调位置执行。',boundary:'Internal MSB 不自动等于关键结构突破；只检查本笔要求的条件。后来的宽松确认不能追溯替代早期严格标准。',examples:'明确 HTF → LTF 确认：CL 10/20、ETH 10/29、HYPE 11/4、CL 11/18。QQQ 10/2 则明确记载未等必要确认属于该笔偏差。'},
+    {value:'Reaction Pullback',label:'反应后等待回调',summary:'先看反应 / 位移，再等回调',status:'含不同确认强度的流程',conditions:'先出现本笔要求的价格反应或方向位移 → 等待回调到计划有效 POI → 再执行。不能仅凭反应就立即入场，也不把每种反应都命名为正式 MSB。',trigger:'本笔所需反应已出现，再回到计划位置。强 K + HH 的宽松多单要求强阳之后确立更高高点，再回调 POI；不是只有强 K 就买。',boundary:'HYPE 11/10 的强 K + HH 是已确认多单子例；空单不能未经说明自动镜像。ZEC 11/6 的要求是 Bearish MSB 或强阴线，不能改成两者必须同时。CL 12/7 的回调参考灵活，不固定信号 K 的 50%。',examples:'位移 / 强 K 后回调：BTC 10/19、ZEC 11/6、ZHONGJI 11/11、ETH 11/17；强阳 + HH：HYPE 11/10；信号 K 高点参考：CL 12/7（计划与成交关联仍为候选）。'}
+  ];
+  const MODEL_OPTIONS = [...PERSONAL_SETUPS.map(x=>[x.value,x.label]),...ICT_SETUPS.filter(([key])=>!PERSONAL_SETUPS.some(x=>x.value===key))];
+  const MODEL_DOC_URL='https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU';
   const PSYCHOLOGY = ['害怕利润回吐','害怕少赚','执着原始TP','害怕止损','急于回本','FOMO','退出犹豫','缺乏管理规则','无明显心理干扰'];
   const f = (name,label,type='text',options=null,extra={}) => ({name,label,type,options,...extra});
   const FIELDS = {
@@ -16,11 +44,36 @@
     review: [f('psychology','心理研究标签','multi',PSYCHOLOGY),f('qualityBasis','评级依据','textarea'),f('qualityPending','待核实原因','textarea'),f('questions','待补充问题','textarea')]
   };
   for(const tf of ['1W','1D','4H','1H'])FIELDS.logic.push(f('bias'+tf,tf+' 方向判断','select',['看多','看空','震荡']));
+  FIELDS.logic.push(f('entryMethods','细分进场方式 · 可多选','multi',ENTRY_METHODS.map(x=>[x.value,x.label])),f('reviewModels','本笔采用的流程 · 可多选','multi',MODEL_OPTIONS),f('entryConditions','当时采用的入场条件 · 可多选','multi',ENTRY_CONDITIONS));
   const TARGET = [f('price','原始 TP 价格','number'),f('percent','占初始仓位 %','number'),f('evidence','TP 证据','select',EVIDENCE),f('note','目标说明')];
   const LEG = [f('time','建仓执行时间','datetime-local'),f('entry','该腿实际 Entry','number'),f('sl','该腿原始 SL','number'),f('quantity','数量','number'),f('pointValue','USDT 乘数','number'),f('evidence','原始 SL 依据','select',EVIDENCE),f('quantityEvidence','数量依据','select',[['fills','成交档案确认'],['user','用户明确确认']]),f('contractEvidence','乘数依据','select',[['metadata','合约元数据确认'],['user','用户明确确认']]),f('note','风险预算 / 依据')];
   const EVENT = [f('kind','事件动作','select',[['warning','仅风险警告'],['exit','减仓 / 退出'],['adjust','只调整止损'],['add','加仓'],['note','观察备注']]),f('reason','减仓 / 管理原因','select',REASONS),f('signalTime','风险信号出现时间','datetime-local'),f('executionTime','实际执行时间','datetime-local'),f('signalTF','信号周期','select',TF),f('confirmation','信号确认方式','select',['盘中','收盘确认','未确认']),f('signalRole','信号作用','select',['风险警告','实际退出信号','待核实']),f('signalType','信号类型','select',['反向强势K线','结构破位','原始SL触发','原始TP触发','移动SL触发','支撑 / 阻力','其他']),f('price','执行成交价','number'),f('quantity','退出 / 加仓数量','number'),f('recordedRemaining','记录的实际剩余数量','number'),f('preplannedPercent','比例是否事前制定','select',[['yes','事前制定'],['no','主观 / 临场决定']]),f('newSL','调整后 SL','number'),f('intentionalRemainder','是否有意保留剩余仓位','select',[['yes','是，有意保留'],['no','否，操作残余'],['na','已无剩余仓位']]),f('note','管理原因 / 依据','textarea')];
   const STRENGTH = [f('forwardTime','同向参考K线开盘时间','datetime-local'),f('reverseTime','反向信号K线开盘时间','datetime-local'),f('candleTF','K线周期','select',TF),f('measure','幅度计算口径','select',[['range','High-Low（含影线区间）'],['body','Open-Close（实体）'],['wave','推动波段（端点）']]),f('denominator','百分比归一化分母','select',[['open','各自开盘价'],['low','各自最低价'],['reference','同一参考价格']]),f('referencePrice','归一化参考价格','number'),...['forward','reverse'].flatMap(p=>['Open','High','Low','Close'].map(k=>f(p+k,(p==='forward'?'同向':'反向')+' '+k,'number'))),f('forwardWaveStart','同向波段起点','number'),f('forwardWaveEnd','同向波段终点','number'),f('reverseWaveStart','反向波段起点','number'),f('reverseWaveEnd','反向波段终点','number'),f('forwardPercent','同向幅度估算 %','number'),f('reversePercent','反向幅度估算 %','number'),f('estimateDenominator','估算百分比分母说明'),f('structureBreak','是否同时突破结构','select',['是','否','未核实']),f('candleSource','OHLC 来源'),f('strengthNote','研究说明 / 原始观察','textarea')];
   const labelMap = Object.fromEntries(Object.values(FIELDS).flat().concat(TARGET,LEG,EVENT,STRENGTH).map(x=>[x.name,x.label]));
+  labelMap.entryRuleNotes='本笔规则与先后顺序';
+  labelMap.reviewModels='入场流程与参考标签';
+  const ENTRY_LABELS = {
+    entryModel:Object.fromEntries(ENTRY_METHODS.map(x=>[x.value,x.label])),
+    reviewModel:Object.fromEntries(MODEL_OPTIONS),
+    poi:{OB:'订单块 OB',FVG:'公允价值缺口 FVG',IMB:'失衡区 IMB',Breaker:'破坏块 Breaker',Discount:'折价区 Discount',Premium:'溢价区 Premium'},
+    entryLocation:{OTE:'深度回撤区 OTE',OB:'订单块 OB',FVG:'公允价值缺口 FVG',IMB:'失衡区 IMB',Breaker:'破坏块 Breaker'},
+    trigger:{'POI Touch':'到达关注区','FVG Retest':'回踩公允价值缺口 FVG','OB Retest':'回踩订单块 OB','Breaker Retest':'回测破坏块 Breaker','First Retracement':'首次回撤',MSB:'结构突破 MSB',MSS:'结构转移 MSS',BOS:'结构突破 BOS',Rejection:'拒绝 / 反弹反应'},
+    required:{None:'无需以下确认',Sweep:'扫流动性',Displacement:'明显方向位移','Key Structure':'关键结构确认','Entry Trigger':'明确入场触发'},
+    structure:{None:'未出现以上结构变化',MSB:'结构突破 MSB',MSS:'结构转移 MSS',BOS:'结构突破 BOS',CHOCH:'特征变化 CHOCH'},
+    invalidation:{'Sweep Low':'被扫低点失守','Sweep High':'被扫高点被突破','Protected Low':'受保护低点失守','Protected High':'受保护高点被突破','OB Invalidated':'订单块失效','Structure Invalidated':'结构失效','HTF Bias Invalidated':'高周期方向判断失效'},
+    quality:{'Good Win':'好交易 · 盈利','Good Loss':'好交易 · 亏损','Bad Win':'坏交易 · 盈利','Bad Loss':'坏交易 · 亏损','N/A':'不适用'}
+  };
+  function entrySelections(record,key) {
+    const values=record.values||{},legacy={entryMethods:'entryModel',reviewModels:'reviewModel'}[key];
+    const value=Object.hasOwn(values,key)?values[key]:legacy?values[legacy]:undefined;
+    return Array.isArray(value)?[...value]:typeof value==='string'&&value?[value]:[];
+  }
+  function entryChoiceText(name,value) {
+    if(Array.isArray(value))return value.map(v=>entryChoiceText(name,v)).join(' + ');
+    const key={entryMethods:'entryModel',reviewModels:'reviewModel'}[name]||name;
+    if(key==='entryConditions')return ENTRY_CONDITIONS.find(([k])=>k===value)?.[1]||str(value);
+    return ENTRY_LABELS[key]?.[value]||str(value);
+  }
   const clone = x => JSON.parse(JSON.stringify(x));
   const n = x => (typeof x==='number'||typeof x==='string'&&x.trim()!=='') && Number.isFinite(Number(x)) ? Number(x) : null;
   const positive = x => n(x)!==null && n(x)>0;
@@ -337,7 +390,7 @@
     const v=record.values,s=summary(record),lines=['交易复盘 V2｜'+record.tradeId];
     const add=(k,v)=>{if(v!==undefined&&v!==null&&v!==''&&(!Array.isArray(v)||v.length))lines.push('【'+k+'】'+str(v));};
     const actualFields=['entry','exit','entryTime','exitTime','quantity','fees','funding','grossPnl','actualR','mfe','mae','equityPeakR','managementNotes','strategyExitTime','movedSL','stopFillPrice'];
-    for(const [k,value]of Object.entries(v))if(!noFill(v)||!actualFields.includes(k))add(labelMap[k]||k,(k==='time'||/Time$/.test(k))&&value?displayTime(value):value);
+    for(const [k,value]of Object.entries(v))if(!noFill(v)||!actualFields.includes(k))add(labelMap[k]||k,(k==='time'||/Time$/.test(k))&&value?displayTime(value):value!==null&&value!==undefined&&value!==''&&['entryModel','reviewModel','entryMethods','reviewModels','entryConditions'].includes(k)?entryChoiceText(k,value):value);
     if(noFill(v)){const conflicts=Object.fromEntries(actualFields.filter(k=>v[k]!==undefined&&v[k]!==null&&v[k]!=='').map(k=>[k,v[k]]));if(Object.keys(conflicts).length)add('未成交状态冲突字段（不作为已成交事实）',JSON.stringify(conflicts));}
     record.targets.forEach((t,i)=>add('原始目标 '+(i+1),TARGET.filter(f=>t[f.name]!==''&&t[f.name]!==undefined).map(f=>f.label+'：'+str(t[f.name])).join('；')));
     record.riskLegs.forEach((l,i)=>add('建仓风险 '+(i+1),LEG.filter(f=>l[f.name]!==''&&l[f.name]!==undefined).map(f=>f.label+'：'+(f.name==='time'&&l[f.name]?displayTime(l[f.name]):str(l[f.name]))).join('；')));
@@ -353,6 +406,6 @@
     add('待核查',s.warnings);add('本表整理时间',stamp+'；不证明计划在开仓前制定');
     return lines.join('\n');
   }
-  const api={ICT_SETUPS,displayTime,LEVELS,TF,EVIDENCE,REASONS,PSYCHOLOGY,FIELDS,TARGET,LEG,EVENT,STRENGTH,labelMap,n,fmt,priceText,displayNumber,rText,percentText,priceDisplayText,metricDisplayText,str,id,bjTime,epoch,localTime,normalizeInstrument,noFill,metric,metricText,normalize,importRecords,sortRecords,rr,risk,eventStats,strength,fundingVerified,cost,validate,mergeResearch,applyCandles,staleResearch,summary,recordText};
+  const api={ICT_SETUPS,PERSONAL_SETUPS,MODEL_OPTIONS,MODEL_DOC_URL,ENTRY_METHODS,ENTRY_CONDITIONS,SETUP_GUIDES,ENTRY_LABELS,entrySelections,entryChoiceText,displayTime,LEVELS,TF,EVIDENCE,REASONS,PSYCHOLOGY,FIELDS,TARGET,LEG,EVENT,STRENGTH,labelMap,n,fmt,priceText,displayNumber,rText,percentText,priceDisplayText,metricDisplayText,str,id,bjTime,epoch,localTime,normalizeInstrument,noFill,metric,metricText,normalize,importRecords,sortRecords,rr,risk,eventStats,strength,fundingVerified,cost,validate,mergeResearch,applyCandles,staleResearch,summary,recordText};
   if(typeof module==='object'&&module.exports)module.exports=api;else root.ReviewModel=api;
 })(typeof globalThis!=='undefined'?globalThis:window);

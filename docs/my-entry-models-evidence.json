@@ -1,0 +1,2099 @@
+{
+  "documentId": "16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+  "revisionId": "AHj4eMS7k-tfIScIVxO7ROYq9fX4vYHTU2SbUzY74HESXuUd20UHYK-wK9hwIw2fc1HOSM_i3RnyAPPQf37fmCQ0tZd3S8MJqSfvKQGI2zI",
+  "modified_time": "2026-12-10T15:22:11.097Z",
+  "snapshot_sha256": "38224e8ec4ee6c8c9a6b873e5e08b8016a25651861b156bb2caffc305ea55b99",
+  "source_scope": {
+    "assistant_agreement": [
+      2,
+      110
+    ],
+    "real_trade_body": [
+      114,
+      889
+    ],
+    "unified_rules": [
+      890,
+      910
+    ],
+    "later_research_report": [
+      911,
+      1534
+    ]
+  },
+  "method": "人工逐笔阅读核心背景/确认/入场/失效/目标/订正；频次是原文时序叙述，不是有效模型或合规率。各标签维度可以交叉。",
+  "inventory": {
+    "entries": 37,
+    "pending": 1,
+    "closed": 36,
+    "excluded_from_main_strategy": 2,
+    "main_strategy_closed": 34,
+    "entry_unknown_within_main": 2
+  },
+  "observed_flow_counts": {
+    "poi_limit_recorded": 13,
+    "structure_then_pullback_tf_unknown": 2,
+    "plan_deviation_front_run": 1,
+    "internal_structure_attempt": 1,
+    "entry_unknown": 2,
+    "plan_deviation_missing_ltf": 1,
+    "pending_structure_plan": 1,
+    "momentum_then_poi": 4,
+    "htf_then_ltf_formal_structure": 4,
+    "poi_follow_price_order_unknown": 1,
+    "signal_candle_breakout": 1,
+    "htf_reaction_then_poi_order_unknown": 1,
+    "relaxed_bullish_candle_hh_pullback": 1,
+    "ote_only_confirmation_unknown": 1,
+    "reaction_candle_flexible_pullback": 1,
+    "excluded_pa_attempt": 1,
+    "excluded_event_driven": 1
+  },
+  "ote_context_entries": {
+    "count": 17,
+    "title_paragraph_indices": [
+      421,
+      443,
+      490,
+      514,
+      540,
+      565,
+      588,
+      613,
+      639,
+      663,
+      688,
+      708,
+      728,
+      746,
+      764,
+      837,
+      854
+    ],
+    "note": "17笔明确将OTE用于背景或执行，包括允许深于OTE的实例；不等于17笔严格在OTE区间成交。另QQQ10/15只明示Fib0.8，不为计数将其自动命名OTE。"
+  },
+  "named_model_mentions": {
+    "Silver Bullet": [],
+    "Unicorn": [],
+    "MMXM": [],
+    "ICT 2022": [],
+    "Turtle Soup": [],
+    "Breaker": []
+  },
+  "bb_as_poi": [
+    {
+      "paragraph_index": 126,
+      "startIndex": 9655,
+      "endIndex": 9820,
+      "text": "【③ HTF Liquidity & POI】Liquidity：1H SSL；Sweep：Yes；Sweep Quality：未单独记录。HTF POI：1H IMB + BB + OB；位置：Deep Discount，约 0.7–0.8 回撤。POI Confluence：IMB + BB + OB + Discount。"
+    },
+    {
+      "paragraph_index": 172,
+      "startIndex": 15504,
+      "endIndex": 15614,
+      "text": "【③ HTF Liquidity & POI】Liquidity：4H SSL；Sweep：Yes；HTF POI：1H IMB + BB；计划 POI 约 705。POI Confluence：1H IMB + BB。"
+    }
+  ],
+  "current_rule_evidence": [
+    {
+      "paragraph_index": 13,
+      "startIndex": 905,
+      "endIndex": 1040,
+      "text": "- HTF POI：计划确认方式为 POI Touch。只检查该笔交易前明确约定的条件，不默认强制 Sweep 或全部 LTF 确认；明确无需这些条件时 Required Confirmations 写 None。要求未记录时保持未知，不能自动当作 None 或不适用。"
+    },
+    {
+      "paragraph_index": 14,
+      "startIndex": 1041,
+      "endIndex": 1180,
+      "text": "- LTF Confirmation：计划确认方式为 LTF Confirmation。必须明确原计划要求的 Sweep、Displacement、Key Structure、Entry Trigger 中哪些条件。要求未记录时先追问，不把 None 当作本模型的有效确认要求。"
+    },
+    {
+      "paragraph_index": 15,
+      "startIndex": 1181,
+      "endIndex": 1272,
+      "text": "- None 不能与其他确认条件并列。模型、确认方式与必需条件相互冲突时先澄清；无法确认真实记录时保留冲突说明与未记录，不替我选一个。若已确认原计划本身存在冲突，按核心清单记录违反。"
+    },
+    {
+      "paragraph_index": 16,
+      "startIndex": 1273,
+      "endIndex": 1340,
+      "text": "- 确认方式与下单方式独立，允许等 LTF 确认后使用 Limit。不能把 Limit 当作“不等确认”，也不能从事后图形反推原模型。"
+    },
+    {
+      "paragraph_index": 17,
+      "startIndex": 1341,
+      "endIndex": 1422,
+      "text": "- Bias 与多空方向要明确；是否允许逆势由原计划约定，不把方向与 Bias 不同自动判错。最低 RR 同样来自交易前约定，不自行设成 2R、3R 或其他标准。"
+    },
+    {
+      "paragraph_index": 19,
+      "startIndex": 1441,
+      "endIndex": 1539,
+      "text": "- 核心记录：交易前模型、计划时点、HTF Bias 与交易方向、HTF POI 与周期、失效依据及计划 Entry/SL、计划 RR 与原最低 RR、模型与确认要求的一致性、实际是否按计划执行。"
+    },
+    {
+      "paragraph_index": 21,
+      "startIndex": 1647,
+      "endIndex": 1696,
+      "text": "- RR 只按明确记录的计划 RR 与交易前最低 RR 比较，达到阈值算符合。缺任一项保持未记录。"
+    },
+    {
+      "paragraph_index": 22,
+      "startIndex": 1697,
+      "endIndex": 1789,
+      "text": "- 只有原计划要求的确认项才检查：Sweep 记录 Yes / Partial 算通过，No 算未通过；Displacement 必须明确 Yes，不能用 Strong 替代是否出现。"
+    },
+    {
+      "paragraph_index": 23,
+      "startIndex": 1790,
+      "endIndex": 1968,
+      "text": "- 要求 Key Structure 时，仅 Internal LH / Internal HL 不算满足，需有 Key LH / Key HL / Key Structure / Protected High / Protected Low / External Structure 的明确记录。要求 Entry Trigger 时，需记录实际触发条件。"
+    },
+    {
+      "paragraph_index": 24,
+      "startIndex": 1969,
+      "endIndex": 2011,
+      "text": "- 未要求的确认项标不适用。要求了但不知道是否出现，标未记录并提问，不能直接算违反。"
+    },
+    {
+      "paragraph_index": 25,
+      "startIndex": 2012,
+      "endIndex": 2152,
+      "text": "- FOMO、Weak MSB / Internal MSB Only、Poor RR、Chase Price / Late Entry 的明确违规记录进入 Avoid 检查；仅有疑似观察先问，不从截图结果或情绪猜测出这些标签。只有原计划要求未满足或明确违背原计划，才据此判违规。"
+    },
+    {
+      "paragraph_index": 891,
+      "startIndex": 153020,
+      "endIndex": 153179,
+      "text": "规则一｜先做 HTF Context：固定按 1D → 4H → 1H 分析 Bias、Market Condition、Major Structure、Liquidity、POI、Premium/Discount 与 HTF Target。HTF 负责回答“市场在哪里、方向是什么、主要流动性/POI/目标在哪里”。"
+    },
+    {
+      "paragraph_index": 892,
+      "startIndex": 153180,
+      "endIndex": 153573,
+      "text": "规则二｜LTF Confirmation须按下单时选定的模型记录，不强制所有交易都经过15m/5m MSB。历史严格确认模型（原规则）：在HTF POI到达后，等待低时间周期出现明确MSB/MSS/BOS等结构确认，再考虑回踩入场；当时错过无回调强势行情的机会也要记录。用户在2026-11-15进一步说明策略演进：部分新单采用宽松确认模型（尤其4H OTE背景下，使用1H或选定低级别），先观察强势看涨K线，随后价格确立Higher High（HH），等价格回调至预先确定的有效POI再挂Limit Long；这种模式不强制额外正式MSB，但绝非仅出现强K就立即买入。对于空单应分别确认原计划，不能未经用户说明自行等同镜像规则。入场模型及生效日期逐笔注明，不以新规则追溯重判早期严格模型。Internal MSB不自动等于主要趋势反转，HH也不自动等于关键级别Bullish MSB。"
+    },
+    {
+      "paragraph_index": 893,
+      "startIndex": 153574,
+      "endIndex": 153761,
+      "text": "规则三｜POI 必须分层记录：HTF POI 与 LTF Entry POI 分开。POI 必须带 Timeframe；允许 OB、FVG、IMB、Breaker、Mitigation Block、Support/Resistance、Premium/Discount、OTE、Supply/Demand 等。多重 POI 记录为 Confluence，但不为了记录而记录。"
+    },
+    {
+      "paragraph_index": 894,
+      "startIndex": 153762,
+      "endIndex": 154271,
+      "text": "规则四｜Entry、Invalidation、Target 必须成对：Entry Reason 与 Entry Trigger 分开；SL 对应明确的结构失效；TP 对应 Liquidity / Swing / IMB / HTF Target。下单前记录Planned Entry、Initial SL、Original TP和Planned RR。用户在2026-11-01补充当前最低筛选规则：事前Planned RR严格高于1.5R（不接受≤1.5R），根据真实成交Entry和事前SL/TP进行计算；若RR不达标，应在入场前跳过。重要历史适用例外（已由用户明确确认）：2026-10-19 BTC/USDT Short开仓时最低RR规则是严格>1R，该笔Planned RR≈1.20R合格，正式Good Loss，不得用后来>1.5R要求追溯改判。其他早期交易仍按其各自当时真实生效的规则复盘，不自动假设所有历史单适用相同起始日期。截图绘图价格仅作结构与计划示意；实际成交、数量、费用、盈亏以交易网页为准；若网页无原始委托SL/TP字段，可记录用户明确确认数值并保留来源说明，不以截图示意价格充当真实成交。"
+    },
+    {
+      "paragraph_index": 895,
+      "startIndex": 154272,
+      "endIndex": 154623,
+      "text": "规则五｜复盘区分执行质量与交易结果：完全符合交易前适用规则的亏损记为 Good Loss，只表示执行合规，不能据单笔止损认定策略失效。提前进场、未到 POI、未等 Sweep/Displacement、弱结构突破、FOMO、RR 不合格、SL 放错、逆 HTF Bias 等，须结合本笔交易前约定与明确证据判定；HTF POI 不默认要求全部 LTF 条件，逆势是否允许也以原计划为准。Execution Adherence 只作汇总，具体确认项失败记 Minor，具体核心/Avoid 失败记 Major；只有 Deviation 而没有具体证据时保持未判。盈利不证明执行正确，亏损不证明执行违规。缺少可靠记录保持未记录，不反推、不补造；原文标注与清单冲突时保留双方依据，订正前质量暂不计入已判统计。"
+    },
+    {
+      "paragraph_index": 896,
+      "startIndex": 154624,
+      "endIndex": 155131,
+      "text": "规则五补充｜评级闭环（2026-12-08 用户要求）：已平仓的主策略交易原则上完成Good Win、Good Loss、Bad Win或Bad Loss评级，依据交易当时适用的核心规则和可靠证据，不以字段齐全或盈亏大小为标准。确有影响评级的关键证据缺失时，必须逐项写明未评级原因、缺失事实、对应规则及对Good/Bad判断的影响，并在对话中主动提出明确、可回答的补充问题，一次优先确认一个关键问题；收到回答即更新文档并重新判断，未解决前不得无说明地结束复盘或跳到下一笔。非关键字段缺失、近似价格误差且不影响RR门槛、非强制的研究标签或尚未建立的持仓管理规则，不得单独成为搁置评级的理由；主动防御性退出本身不自动认定违规。先区分已确认合规项、已确认违规项与关键未知项；有足够证据即完成评级，不能用缺少违规证据代替合规证据，也不为强行评级补造事实。用户明确记不清或无法取得关键资料时，保留未评级及具体原因，不重复追问，并注明统计口径。未成交、未平仓、用户明确跳过的消息驱动交易及未建立适用规则的独立尝试性交易分别标记状态或不适用原因，不强行纳入主策略评级。历史待评级交易在继续复盘时按本流程补齐，不追溯新增交易限制。"
+    },
+    {
+      "paragraph_index": 897,
+      "startIndex": 155132,
+      "endIndex": 155920,
+      "text": "规则六｜持仓管理研究（2026-10-18 起作为待验证方案，不倒改历史交易的事前规则）：分为A固定管理基准组（按原始SL/TP执行，除特殊风险事件不干预）和B结构防御组（仅在预先明确定义的结构恶化条件成立时主动减仓或退出；条件未定义则标记Discretionary Reduction而非机械规则信号）。两组先在同笔历史/未来交易数据上平行复盘或模拟，不必同时开两笔真实仓位，也不要事后挑最优平仓点。记录每组的假设触发、可执行价格及费用、Gross/Net R、MAE/MFE；当未建立稳定管理标准时，已发生的主动减仓先记录为研究行为，不自动判违反。入场模型（HTF Limit/HTF+LTF）与止损模型（Swing/OB）另行分组，避免混杂。2026-12-10用户明确目前提前平仓尚未形成成熟规则：区分反向力度收盘后主动减仓、结构破位退出、反向警告后延迟至接近保本退出、固定SL/TP及操作残余清理；分别记录风险信号与实际执行触发、时间差、当时R和比例。未定义的触发条件只记录酌情行为，不作为机械规则或强制历史评级标准。 2026-12-10用户进一步明确：此前交易的提前平仓没有指定规则，从后续新交易开始详细统计持仓管理。停止逐笔追问历史提前平仓、分批止盈及防御减仓的细节；历史已有记录（含CL、ZEC、EWY）保留为探索性案例，不作为已建立规则的执行样本，不纳入新阶段正式持仓管理规则执行率统计，也不以未来规则追溯评级。历史成交、净R、MFE/MAE、R触达及入场/止损等统计照常，历史行情可用于明确标注的反事实模拟；不得将模拟或未知行为冒充实际规则执行。后续新交易开始记录实际管理信号、确认周期/时点、减仓比例及原因、事前计划与实际执行区别；尚未制定的规则仍标为酌情管理，正式规则生效日以用户明确确认为准。统计分开标注历史探索样本和本次约定后新增的前瞻记录样本。"
+    }
+  ],
+  "document_url": "https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU",
+  "index_note": "paragraph_index is zero-based in the retrieved snapshot; startIndex/endIndex are native Google Docs UTF-16 indices for this revision only.",
+  "trades": [
+    {
+      "title_paragraph_index": 114,
+      "title_startIndex": 8095,
+      "paragraph_range": [
+        114,
+        136
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "HTF结构/位移先形成；1H POI触价限价；无额外LTF触发",
+      "title": "1｜ETH/USDT Long｜2026年9月13日–9月15日",
+      "evidence": [
+        {
+          "paragraph_index": 126,
+          "startIndex": 9655,
+          "endIndex": 9820,
+          "text": "【③ HTF Liquidity & POI】Liquidity：1H SSL；Sweep：Yes；Sweep Quality：未单独记录。HTF POI：1H IMB + BB + OB；位置：Deep Discount，约 0.7–0.8 回撤。POI Confluence：IMB + BB + OB + Discount。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 128,
+          "startIndex": 9890,
+          "endIndex": 10019,
+          "text": "【⑤ LTF Confirmation】Sweep / Displacement / MSB-MSS-BOS（15min/5min）：未记录；Broken Structure：未记录。本笔属于不等待 LTF Confirmation 的 HTF Limit。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 129,
+          "startIndex": 10020,
+          "endIndex": 10227,
+          "text": "【⑥ Entry】Setup Flow：1H SSL Sweep → Strong Bullish Displacement → Structure Break → Deep Discount 1H POI → HTF Limit Long。Entry Reason：流动性事件 + 强位移 + 1H POI 共振。Entry Trigger：价格回撤进入预设 HTF POI；未等待额外 LTF Trigger。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 131,
+          "startIndex": 10400,
+          "endIndex": 10514,
+          "text": "【⑦ Invalidation & SL】SL 2434.00。具体 Protected Low / Swing 失效点未记录；当前只能确认止损应对应 POI / 关键结构失效，而不能仅以 Fib 0.7–0.8 作为失效依据。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 132,
+          "startIndex": 10515,
+          "endIndex": 10658,
+          "text": "【⑧ Target & Risk Check】Target：上方 1H IMB / Internal Liquidity；实际 Exit 2598.26。Planned RR：未单独记录；Actual R：+2.30R。是否追价：No（按记录为等待深度回撤）；是否偏离 POI：未发现。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 137,
+      "title_startIndex": 11132,
+      "paragraph_range": [
+        137,
+        159
+      ],
+      "observed_flow": "structure_then_pullback_tf_unknown",
+      "interpretation": "弱MSB后等BOS再回踩；具体结构周期未明",
+      "title": "2｜ETH/USDT Long｜2026年9月18日",
+      "evidence": [
+        {
+          "paragraph_index": 150,
+          "startIndex": 12764,
+          "endIndex": 12847,
+          "text": "【④ LTF Reaction】首次 Bullish MSB 的位移偏弱；Reaction Quality：Weak。对应具体 15min / 5min 周期未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 151,
+          "startIndex": 12848,
+          "endIndex": 12968,
+          "text": "【⑤ LTF Confirmation】Structure Shift：Bullish MSB → 后续 BOS；Displacement：首次 MSB 对应位移偏弱；Broken Structure：未明确记录。没有记录额外更低周期确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 152,
+          "startIndex": 12969,
+          "endIndex": 13140,
+          "text": "【⑥ Entry】Setup Flow：SSL Sweep → Weak Bullish MSB → BOS → Pullback into Bullish OB/IMB → Long。Entry Reason：后续 BOS 提高结构可信度 + 回踩 POI。Entry Trigger：回踩 OB/IMB；实际 Entry 2441.57。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 154,
+          "startIndex": 13313,
+          "endIndex": 13379,
+          "text": "【⑦ Invalidation & SL】SL 2414.00，位于回踩结构失效区域下方；对应 Protected Low 未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 155,
+          "startIndex": 13380,
+          "endIndex": 13512,
+          "text": "【⑧ Target & Risk Check】Target Logic：上方 1H IMB + Dealing Range 50% EQ；Planned R 约 1.5R；Actual R +1.26R。50% EQ 仅作为潜在 Magnet，不作为“必到”条件。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 160,
+      "title_startIndex": 13939,
+      "paragraph_range": [
+        160,
+        183
+      ],
+      "observed_flow": "plan_deviation_front_run",
+      "interpretation": "原计划POI限价；实际未到POI提前市价，不作成功的POI直入样本",
+      "title": "3｜QQQ/USDT Long｜2026年9月15日–9月19日",
+      "evidence": [
+        {
+          "paragraph_index": 171,
+          "startIndex": 15370,
+          "endIndex": 15503,
+          "text": "【② HTF Context】4H 下方 SSL 被 Sweep 后出现 Strong Bullish Displacement，卖方延续失败并向上重新定价。1D Bias / 1H Major Structure / Market Condition：未完整记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 172,
+          "startIndex": 15504,
+          "endIndex": 15614,
+          "text": "【③ HTF Liquidity & POI】Liquidity：4H SSL；Sweep：Yes；HTF POI：1H IMB + BB；计划 POI 约 705。POI Confluence：1H IMB + BB。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 175,
+          "startIndex": 15782,
+          "endIndex": 15927,
+          "text": "【⑥ Entry】Setup Flow：4H SSL Sweep → Strong Bullish Displacement → 1H IMB + BB POI → 原计划等待 POI Limit Long。实际执行：价格尚未到约 705 的计划 POI，即在 707.02 市价提前做多。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 179,
+          "startIndex": 16262,
+          "endIndex": 16416,
+          "text": "【⑩ Result & Review】Win，但由于明确 Front-run POI，按当前规则归类为 Bad Win / Execution Issue。做得好的：HTF Context 清楚，Sweep + Strong Displacement + POI Confluence 明确，并采用分批止盈。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 180,
+          "startIndex": 16417,
+          "endIndex": 16535,
+          "text": "【Rule Violation / 改进】Rule Violation：Front-run POI；Actual Entry 与 Planned Entry 不一致；缺少准确 SL。核心问题属于执行，而不是结果。MAE/MFE：未记录。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 184,
+      "title_startIndex": 16752,
+      "paragraph_range": [
+        184,
+        206
+      ],
+      "observed_flow": "internal_structure_attempt",
+      "interpretation": "15m内部MSB；HTF缺失，不能视为完整严格确认",
+      "title": "1｜XAU/USDT Long｜2026年9月21日–9月22日",
+      "evidence": [
+        {
+          "paragraph_index": 196,
+          "startIndex": 18266,
+          "endIndex": 18385,
+          "text": "【③ HTF Liquidity & POI】HTF Liquidity / HTF POI：未记录。已记录的是 15min 下方 SSL 被 Sweep，以及上方 4388–4390 BSL / Liquidity Pool 作为目标。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 198,
+          "startIndex": 18524,
+          "endIndex": 18663,
+          "text": "【⑤ LTF Confirmation】15min Internal Bullish MSB；Broken Structure：Internal LH。Displacement Quality：未明确记录。该 MSB 只代表内部结构转强，不等于 15min 主要下跌结构已反转。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 199,
+          "startIndex": 18664,
+          "endIndex": 18893,
+          "text": "【⑥ Entry】Setup Flow：15min SSL Sweep → Bullish Reaction → Internal LH Break / Internal Bullish MSB → Liquidity-to-Liquidity Long → Target 4388–4390 BSL。Entry Reason：下方流动性被取 + 内部结构转强 + 上方存在明确 BSL。Entry Trigger：Internal Bullish MSB。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 200,
+          "startIndex": 18894,
+          "endIndex": 19019,
+          "text": "【⑦ Invalidation & SL】SL 4305.20。具体 Protected Low / Swing 失效点未记录；当前最大问题是 Entry 基于较小级别 Internal Structure，而 SL 使用更大的结构范围，级别不匹配。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 201,
+          "startIndex": 19020,
+          "endIndex": 19173,
+          "text": "【⑧ Target & Risk Check】Target：4388–4390 BSL / External Liquidity；Risk 约 47.57 点；Reward 约 35.23–37.23 点；Planned RR 约 0.74–0.78R。Risk Check：RR 未达到当前最低质量标准。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 207,
+      "title_startIndex": 19740,
+      "paragraph_range": [
+        207,
+        221
+      ],
+      "observed_flow": "entry_unknown",
+      "interpretation": "入场原因/触发/模式缺失",
+      "title": "2｜XAU/USDT Short｜上一周未完成；2026年9月28日完成",
+      "evidence": [
+        {
+          "paragraph_index": 210,
+          "startIndex": 20095,
+          "endIndex": 20165,
+          "text": "【② HTF Context】1D / 4H / 1H Bias、Market Condition、Major Structure：未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 214,
+          "startIndex": 20374,
+          "endIndex": 20470,
+          "text": "【⑥ Entry】Actual Entry 4334.9；Entry Reason、Entry Trigger、Entry Mode：未记录。已确认该持仓跨周并于 2026-09-28 完成。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 215,
+          "startIndex": 20471,
+          "endIndex": 20555,
+          "text": "【⑦ Invalidation & SL】只确认总风险金额 0.4 = 1R；具体 SL 价格、Protected High、Swing / POI 失效逻辑：未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 216,
+          "startIndex": 20556,
+          "endIndex": 20675,
+          "text": "【⑧ Target & Risk Check】Target Logic、Planned TP、具体 Planned RR：未记录；只确认初始总风险金额 0.4 = 1R。当前无法判断是否追价、是否偏离 POI 或是否逆 HTF Bias。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 222,
+      "title_startIndex": 21333,
+      "paragraph_range": [
+        222,
+        243
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "限价行为已记录；免确认条件未完整记录，不等于允许None",
+      "title": "1｜HYPE/USDT Long｜2026年9月28日",
+      "evidence": [
+        {
+          "paragraph_index": 235,
+          "startIndex": 22971,
+          "endIndex": 23138,
+          "text": "【③ HTF Liquidity & POI】Liquidity：EQL（Equal Low，属于下方 Sell-side Liquidity）；POI：1H IMB。是否已 Sweep EQL、Sweep Quality：入场前未明确记录。POI Confluence：EQL 附近 + 1H IMB，但 EQL 本身不能等同支撑。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 237,
+          "startIndex": 23182,
+          "endIndex": 23284,
+          "text": "【⑤ LTF Confirmation】LTF Sweep / Displacement / MSB-MSS-BOS：未记录。本笔属于 HTF Limit，没有等待额外 LTF Confirmation。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 238,
+          "startIndex": 23285,
+          "endIndex": 23425,
+          "text": "【⑥ Entry】Setup Flow：EQL 附近 + 1H IMB → HTF Limit Long。Entry Reason：位置共振。Entry Trigger：价格触及预挂 Limit；为什么允许不等待 LTF Confirmation 的更强 HTF 条件未完整记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 240,
+          "startIndex": 23535,
+          "endIndex": 23724,
+          "text": "【⑧ Target & Risk Check】Target 约 91.802；初始价格风险约 1.26，计划 Reward 约 2.22，按图约 1.76R。Risk Check：EQL 更应视为 Liquidity，而不是直接支撑；缺少明确 Sweep 后 Displacement / Structure Confirmation；HTF Limit 的免确认条件记录不足。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 242,
+          "startIndex": 23824,
+          "endIndex": 23970,
+          "text": "【⑩ Result & Review】Loss，Actual R -1R（实际损失 -0.07）。按当前规则归类为 Bad Loss / Execution Issue：主要问题是把 EQL 附近作为偏支撑式入场依据、HTF Limit 缺少明确免确认条件，以及移动 SL 没有结构触发记录。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 244,
+      "title_startIndex": 24268,
+      "paragraph_range": [
+        244,
+        266
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "4H结构信号→1H POI触价；不是1H额外MSB确认",
+      "title": "2｜HYPE/USDT Long｜2026年10月2日–10月5日",
+      "evidence": [
+        {
+          "paragraph_index": 255,
+          "startIndex": 25761,
+          "endIndex": 26029,
+          "text": "【② HTF Context｜原始判断已更正】用户明确说明：10月1日前后，4H 已向上突破所标注的关键短期高点，出现 4H Bullish MSB / 关键结构改变。4H 看多并等待回调，是本笔交易的主分析依据；不是等 1H MSB 再确认 4H 方向。入场前价格位于关注的 Discount 区域。4H 这次突破属于关键短期结构的转强，尚不能仅凭该突破认定整个 4H 下跌结构的 Protected High 已失守、外部趋势已完全反转。结合后来提供的 4H 图，约93–94 的高点仍属于较大级别结构参考；1D Bias 未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 256,
+          "startIndex": 26030,
+          "endIndex": 26218,
+          "text": "【③ HTF Liquidity & POI】4H：突破前方关键短期高点（4H Bullish MSB）后，等待回调。1H：在 Discount 区寻找 OB + IMB 重叠 POI，直接 Limit Long。1H 低点附近另可观察到内部 SSL Sweep 候选，但这是复盘时对截图的附加判断，并非用户本单明确的入场必要条件；不能把它混为 4H 外部流动性 Sweep。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 258,
+          "startIndex": 26292,
+          "endIndex": 26521,
+          "text": "【⑤ LTF Confirmation】主结构信号来自 4H：突破关键短期高点并形成用户标注的 Bullish MSB。1H 用于等待回调与寻找 OB + IMB 入场 POI，而不是此次交易的主要 MSB 确认周期。15min / 5min 额外确认：未等待、未记录。4H MSB 究竟突破 Key LH 还是 Protected High，需要依据其后是否曾推动重要 LL 再分级；暂记录为 4H 关键短期结构突破，不直接升级为 4H 外部趋势完全反转。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 259,
+          "startIndex": 26522,
+          "endIndex": 26751,
+          "text": "【⑥ Entry｜最终确认的 Setup】4H 向上突破前方关键短期高点（4H Bullish MSB）→ 等待价格回调 → 切换 1H → 回撤到 Discount 内的 1H OB + IMB 重叠区 → 预设 Limit Long，实际 Entry 86.44。Entry Reason：4H 结构转强，预期回调后延续上涨；1H POI 提供入场位置。Entry Trigger：触及已挂的 1H 限价区域；不等待额外 15min / 5min 确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 260,
+          "startIndex": 26752,
+          "endIndex": 26876,
+          "text": "【⑦ Invalidation & SL】用户确认止损逻辑是放在结构低点下方。图上仓位工具约在 84.065 标示止损参考价，但不能确认这是交易所实际初始 SL；精确初始 SL 价格待核对。用户明确给出的初始账户风险金额为 0.300 U（1R）。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 261,
+          "startIndex": 26877,
+          "endIndex": 27057,
+          "text": "【⑧ Target & Risk Check】用户原目标为上方等高点约 93，计划略低于该水平离场；具体原计划挂出的 TP 价格未单独记录。分批实际退出：TP1 89.475（1 张）、TP2 92.56（1 张）。Planned RR：因精确原始 SL 与 Planned TP 尚未确认，不以截图图形工具替代真实订单来计算；Actual R +3.00R。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 267,
+      "title_startIndex": 28194,
+      "paragraph_range": [
+        267,
+        288
+      ],
+      "observed_flow": "plan_deviation_missing_ltf",
+      "interpretation": "弱4H结构逆势，原规则要求的LTF确认未等",
+      "title": "3｜QQQ/USDT Short｜2026年10月2日–10月6日",
+      "evidence": [
+        {
+          "paragraph_index": 278,
+          "startIndex": 29725,
+          "endIndex": 29946,
+          "text": "【② HTF Context】4H：前期价格经历强势上涨，用户明确知道此次 Short 属于逆势尝试，故主动缩小单笔风险。用户当时看到前期长上影线、较好的 Bearish Pin Bar，伴随后续一段强势下跌 K 线；下跌破了较短期低点，出现用户自评较弱的 Bearish MSB。这些价格行为构成寻找做空机会的原因，但不能直接证明 4H External Protected Low 失守。1D Bias、1H Structure 未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 281,
+          "startIndex": 30289,
+          "endIndex": 30470,
+          "text": "【⑤ LTF Confirmation】用户明确承认本笔违反交易规则：没有在 15min / 5min 等待确认；而 4H Bearish MSB 本身又属于弱突破，较可能仅打破内部短期低点，未确认已跌破主要 Protected Low。Weak MSB + 逆势使进一步 LTF Bearish Displacement / MSS / 回踩确认的重要性更高。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 282,
+          "startIndex": 30471,
+          "endIndex": 30752,
+          "text": "【⑥ Entry】原始 Setup Flow：4H 前高附近长上影线 + Bearish Pin Bar → 强势下跌 K 线 → 跌破短期低点、形成较弱 Bearish MSB → 在 Premium / 溢价区预挂 Limit Short → 期待回到下方 EQL。Entry Reason：4H 反转 K 线特征、随后有较强看跌动能，但整体属于逆势。Entry Trigger：价格回到提前计划的限价 747.69 成交。用户确认按计划价格挂单，没有追价；真正的违规是缺少 LTF Confirmation、且明知结构突破偏弱仍执行，而不是入场价偏离计划。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 287,
+          "startIndex": 31544,
+          "endIndex": 31839,
+          "text": "【Rule Check / Next Rule】Rule Violation：用户明确自评“有违规”：逆势且 4H 突破较弱时，未等待 LTF Confirmation。下次遇到 4H Bearish Pin Bar + 强下跌 K 线，可以形成看空候选，但若只是 Weak/Internal MSB，必须先等待 15min/5min Bearish Displacement + MSS/BOS + 首次回踩再考虑 Short，或者按既定策略要求跳过。缩小仓位属于风险预算控制，不能豁免入场确认；4H Protected Low、BSL Sweep 是否有效应独立验证，不用最终输赢反推。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 289,
+      "title_startIndex": 32009,
+      "paragraph_range": [
+        289,
+        305
+      ],
+      "observed_flow": "pending_structure_plan",
+      "interpretation": "未成交挂单，单列不纳入实际频次",
+      "title": "挂单｜BTC/USDT Long｜2026年9月28日",
+      "evidence": [
+        {
+          "paragraph_index": 293,
+          "startIndex": 32482,
+          "endIndex": 32600,
+          "text": "【③ HTF Liquidity & POI】下方 Liquidity 已被 Sweep（按截图备注）；HTF POI：1H IMB + Discount。Sweep Quality：未明确记录。HTF Target 类型：未明确标注。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 295,
+          "startIndex": 32693,
+          "endIndex": 32859,
+          "text": "【⑤ LTF Confirmation】15min MSB 已出现，并留下 15min IMB；Broken Structure 的具体级别（Internal LH / Key LH / Protected High 等）未明确记录。5min Confirmation：未记录。Displacement Quality：未单独评级。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 296,
+          "startIndex": 32860,
+          "endIndex": 33087,
+          "text": "【⑥ Entry】Setup Flow：1H Discount + 1H IMB + Lower Liquidity Sweep → 15min MSB → 15min IMB / Discount Pullback → Limit Long。Entry Reason：HTF Discount + 1H IMB + 已出现 15min 结构改变。Entry Trigger：价格回撤至约 82,950 的预设 LTF Entry POI；当前尚未成交。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 297,
+          "startIndex": 33088,
+          "endIndex": 33222,
+          "text": "【⑦ Invalidation & SL】Planned SL 约 82,348.7，位于计划 POI 下方。具体对应的 Protected Low / Swing / POI 失效定义未明确记录，因此目前属于价格级 Invalidation，成交前仍需确认结构依据。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 298,
+          "startIndex": 33223,
+          "endIndex": 33383,
+          "text": "【⑧ Target & Risk Check】Planned Entry 约 82,953.7；SL 约 82,348.7；Risk 约 605.0 点；TP 约 84,924.1；Reward 约 1,970.4 点；Planned RR 约 3.26R。是否追价：No；是否偏离计划 POI：当前 No（尚未成交）。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 306,
+      "title_startIndex": 34260,
+      "paragraph_range": [
+        306,
+        327
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "4H有效摆点+1H POI直接限价；当时RR规则未确认",
+      "title": "1｜JP225/USDT Long｜2026年10月9日–10月13日",
+      "evidence": [
+        {
+          "paragraph_index": 317,
+          "startIndex": 35794,
+          "endIndex": 35973,
+          "text": "【② HTF Context】主分析周期 4H。用户原始逻辑：4H 价格未跌破其认定的重要低点，因此偏向看多；当价格回到 Dealing Range Discount（折价区），寻找回调做多。1D Bias、具体 4H Protected Low 的位置与判断级别尚未记录。图形表现为前段上涨后快速回落，需继续区分 4H 大结构未失效和短期卖压尚存两个层次。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 318,
+          "startIndex": 35974,
+          "endIndex": 36129,
+          "text": "【③ HTF Liquidity & POI】用户依据 4H Discount 定位方向，再用 1H OB 与 1H IMB（不平衡区）重叠位置作为限价 Long 的 POI。图上分别标注 IMB 1H 与 OB。是否存在下方 SSL Sweep、具体流动性高低点：原始说明未明确，不能自动补记为 Sweep。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 319,
+          "startIndex": 36130,
+          "endIndex": 36262,
+          "text": "【④ LTF Reaction】本笔执行为 HTF Limit：用户明确没有等待 15min / 5min Reaction，也没有将 LTF Sweep、Displacement 或 MSB/MSS/BOS 作为成交前提。未观察到的低周期信号不根据后来走势补写。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 320,
+          "startIndex": 36263,
+          "endIndex": 36435,
+          "text": "【⑤ LTF Confirmation】已确认入场模型为“4H Context + 1H OB/IMB POI 直接 Limit Long”，未等待 15min / 5min Sweep、Displacement 或 MSB/MSS/BOS 确认。是否违规不能仅凭未使用 LTF 下结论，须依据本单事前适用的 HTF Limit 模型规则核对。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 321,
+          "startIndex": 36436,
+          "endIndex": 36697,
+          "text": "【⑥ Entry】原始 Setup Flow：4H Swing Low 仍有效 → 保留 4H 看多预期 → 价格回到 Discount → 1H OB + IMB Confluence → 在 1H POI 预挂 Limit Long。Entry Reason：4H 结构尚未失效 + Discount + 1H OB/IMB 重叠区域。Entry Trigger：直接在 1H POI 挂限价单成交，不等待 15min/5min Confirmation。实际 Entry 68,442.25；数量 0.0004 张。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 322,
+          "startIndex": 36698,
+          "endIndex": 36907,
+          "text": "【⑦ Invalidation & SL】用户明确确认：初始 SL = 67,388，止损放在 4H Swing Low 下方，属于 4H 结构级失效位，而不是仅以 1H OB 下沿作止损。实际 Entry 68,442.25，价格风险距离 1,054.25 点。该 4H Swing Low 本身的精确点位、是否也是 Protected Low 尚未进一步标注；记录为“4H Swing Low 失效”，不自动升级。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 323,
+          "startIndex": 36908,
+          "endIndex": 37167,
+          "text": "【⑧ Target & Risk Check】用户原计划：Entry 68,442.25；初始 SL 67,388；TP 69,999；0.0004 张；1R=0.42 U。价格风险1,054.25点，奖励空间1,556.75点，Planned RR≈1.48R（未含费）；当时缺少强势看多K线，用户有意选择上方阻力 OB 附近较保守目标。实际 Exit 67,833，低于 Entry 但高于初始 SL 67,388；实际净亏损 -0.271 U，Actual R≈-0.65R。原始 RR 下限规则仍留待后续评估。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 328,
+      "title_startIndex": 38177,
+      "paragraph_range": [
+        328,
+        352
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "直接预挂；合适入场K定义未知，LTF并非实际触发",
+      "title": "2｜BTC/USDT Long｜2026年10月8日–10月14日",
+      "evidence": [
+        {
+          "paragraph_index": 339,
+          "startIndex": 39717,
+          "endIndex": 39906,
+          "text": "【② HTF Context】用户原图写明“大框架偏向做多”，分析周期 4H；所选 Dealing Range 价格回调到 50% 以下的 Discount（折价区）。4H 近期出现快速下跌，是否已恢复结构性看涨、1D Bias / 1H Structure 尚未记录。大级别看多预期与当前是否已经出现 Bullish MSB/Protected High Break 需区分。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 340,
+          "startIndex": 39907,
+          "endIndex": 40117,
+          "text": "【③ HTF Liquidity & POI】用户原图给出：①价格回调至 50% 以下；②前期做多被止损，出现 Liquidity Sweep（用户对下方扫止损的原始判断）；③价格已进入 4H IMB 内部。图上另标有 Discount/Gold Zone 区域。这里将“扫过多头止损”作为用户原始分析，而非已独立确认的有效 Sweep + Displacement；4H IMB 为高周期 POI，具体边界未单独记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 341,
+          "startIndex": 40118,
+          "endIndex": 40213,
+          "text": "【④ LTF Reaction】用户截图明确注明“直接挂的限价单，没有等低小时级别入场”。15min / 5min 反应形态、Sweep、首次回踩均没有作为实际入场条件；不根据事后走势补造。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 342,
+          "startIndex": 40214,
+          "endIndex": 40406,
+          "text": "【⑤ LTF Confirmation】当前确认方式是 4H 折价 / 4H IMB / 下方扫流动性候选 + 适当入场 K 线，再直接 Limit。用户图注“找到好的入场 K”，但尚不清楚具体 K 线周期以及 Pin Bar、吞没或 Displacement 等形态定义。未等待 15min/5min MSB/MSS/BOS；本笔是否符合当时 HTF Limit 规则，先不判违规。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 343,
+          "startIndex": 40407,
+          "endIndex": 40643,
+          "text": "【⑥ Entry】原始 Setup Flow：4H Bullish Bias → Discount（50% 以下）→ 下方被止损多单导致的 Liq Sweep 候选 → 进入 4H IMB → 寻找适合的入场 K → Limit Long。Entry Reason 是 4H 折价与流动性/IMB 共振；Entry Trigger 是已提前挂好的限价单触发，不是 15min/5min 结构确认。用户已确认实际成交价 81,714.6，仓位 0.04 张，且与周报同一笔。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 344,
+          "startIndex": 40644,
+          "endIndex": 40821,
+          "text": "【⑦ Invalidation & SL】用户已确认实际初始止损 SL = 79,926.6，与截图标注一致。实际 Entry = 81,714.6，价格风险距离 1,788.0 点。该 SL 对应 4H Swing Low、Protected Low 或 IMB / POI 失效中的哪一种具体结构依据尚待用户说明；不能仅凭截图位置自动认定其结构级别。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 345,
+          "startIndex": 40822,
+          "endIndex": 41117,
+          "text": "【⑧ Target & Risk Check】用户已确认原始计划：Entry=81,714.6，SL=79,926.6，计划TP1=84,737.9，0.04张，1R=0.54 U。价格Risk=1,788.0点，目标Reward=3,023.3点，Planned RR≈1.69R（未含费用）；这不是最终成交结果。最新面板显示实际先在83,806平0.02张，后在81,720.4平0.02张，均非原始计划TP1=84,737.9；是否原本就打算分批及原因尚未核实。总毛+0.419 U、手续费-0.0329 U、净+0.387 U，Actual R=0.387÷0.54≈+0.72R。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 353,
+      "title_startIndex": 42691,
+      "paragraph_range": [
+        353,
+        374
+      ],
+      "observed_flow": "entry_unknown",
+      "interpretation": "无入场逻辑资料",
+      "title": "1｜CL/USDT Long｜2026年10月12日–10月14日",
+      "evidence": [
+        {
+          "paragraph_index": 364,
+          "startIndex": 44106,
+          "endIndex": 44187,
+          "text": "【② HTF Context】未提供此 CL 多单的 1D / 4H / 1H Bias、结构、Premium/Discount、流动性背景；不能凭最终盈利补造。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 365,
+          "startIndex": 44188,
+          "endIndex": 44265,
+          "text": "【③ HTF Liquidity & POI】未提供原始关注的 HTF POI / Liquidity Sweep、OB/IMB/FVG、供需或目标逻辑。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 367,
+          "startIndex": 44306,
+          "endIndex": 44368,
+          "text": "【⑤ LTF Confirmation】是否有 LTF MSS/MSB/BOS、Displacement、首次回踩：未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 368,
+          "startIndex": 44369,
+          "endIndex": 44463,
+          "text": "【⑥ Entry】已核实实际成交均价 89.69、3 张、10月12日09:00；原始 Limit / Market 方式与 Entry Reason、Entry Trigger 未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 369,
+          "startIndex": 44464,
+          "endIndex": 44533,
+          "text": "【⑦ Invalidation & SL】原始 SL 和 Invalidation 结构依据未记录，因此无法反推原始价格风险或本金 1R。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 370,
+          "startIndex": 44534,
+          "endIndex": 44614,
+          "text": "【⑧ Target & Risk Check】原始 TP / Planned RR 未提供；实际分批平仓价不代表下单前预设 TP；Actual R 暂无法计算。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 375,
+      "title_startIndex": 45059,
+      "paragraph_range": [
+        375,
+        396
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "4H-only测试；撤销未看1H即违规的旧判定；OB止损候选",
+      "title": "2｜XAU/USDT Long｜2026年10月14日",
+      "evidence": [
+        {
+          "paragraph_index": 386,
+          "startIndex": 46746,
+          "endIndex": 47021,
+          "text": "【② HTF Context】用户最新明确：本笔测试中的实际计划就是分析4H，在4H找到合适POI后直接提前挂Limit；1H并非本笔入场前必需检查项，不可将未看1H视为已确认违规。1D Bias及1H结构未单独记录，属于额外上下文缺失，不当作该测试模型要求失败。4H图左侧仍有较大的下降结构，底部Sweep及后续Bullish MSB暂按Internal MSB候选，不等于主要Protected High突破或4H完整趋势反转。通用复盘分析顺序1D→4H→1H与本次明确采用的4H-only测试入场模型应分别记录，今后可比较两者信息充分性及表现。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 387,
+          "startIndex": 47022,
+          "endIndex": 47217,
+          "text": "【③ HTF Liquidity & POI】用户原始交易理由：“基于4h，在底部流动性被清扫后，出现msb，因此在回调到50%下方入场做多。”下方 SSL Sweep 属于用户原图标注，具体扫掉哪个历史低点及收回待核对。关注的入场区域是所选 4H dealing range 的 50% 以下（Discount），靠近图上 0.7/0.8 深折价带与灰色反应区；精确 POI 边界未记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 388,
+          "startIndex": 47218,
+          "endIndex": 47352,
+          "text": "【④ LTF Reaction】本笔已明确采用4H-only HTF Limit / POI Touch模型：先分析4H，在合适位置预挂限价单成交。事前不要求15min/5min Reaction，按此模型该项不适用；未等LTF不算执行违规，不补造事后低周期反应信号。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 389,
+          "startIndex": 47353,
+          "endIndex": 47598,
+          "text": "【⑤ LTF Confirmation】已确定交易前采用4H-only HTF Limit / POI Touch：4H确认大级别位置后，在POI直接预挂Limit，不要求额外1H结构审核，也不要求15min/5min MSS/MSB/BOS、Displacement或First Retracement。实际未等待低周期确认符合该测试入场模型，而非遗漏必需条件。模型整体胜率/合理性尚未验证；4H MSB突破的是Internal LH还是Key/Protected High仍需结构核实。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 390,
+          "startIndex": 47599,
+          "endIndex": 47883,
+          "text": "【⑥ Entry】本笔计划与实际一致的入场方式：分析4H → 根据图上4H下方Sweep候选、Bullish MSB及回调到Dealing Range 50%下方Discount/OB，选择合适POI → 直接预挂Limit Long → POI触及成交。用户确认图上4134.48为标注误差，真实Entry=4134.8（2026-10-14 20:30，北京时间），24张。Entry Reason为4H Sweep/MSB/Discount-OB；Entry Trigger为限价触发。测试模型事前不要求额外1H、15min/5min确认；模型合理性待样本检验。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 391,
+          "startIndex": 47884,
+          "endIndex": 48230,
+          "text": "【⑦ Invalidation & SL】用户进一步确认：过去通常把止损放在 Swing Low / Swing High 之外，现在为了试验 ICT OB 止损，选择将本笔 SL=4108 放在 OB 下沿附近；其位置是近似标注，并未精确对齐OB边界。因此不能声称4108已证实处于OB失效下方，也不能只因被止损就判设置错误。实际 Entry=4134.8，SL/Exit=4108，价格风险26.8点。图上此前约4080附近 Sweep Low 低于4108，代表 OB 止损与整个4H Sweep Low 失效止损是两种不同模型；不能事后随意移到更远低点而维持原仓位/1R。后续需保存 OB 精确上下沿、OB 周期、边缘缓冲、真正 Invalidation，并与Swing止损分组比较。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 392,
+          "startIndex": 48231,
+          "endIndex": 48515,
+          "text": "【⑧ Target & Risk Check】用户补充原始计划目标为2R，Planned RR=2R；准确的实际预设TP委托价格未提供。以真实 Entry=4134.8、SL=4108、价格风险26.8点计算，若纯按2倍价格风险设固定TP，则理论 TP=4188.4（推算参考，非已证实委托价）。仓位24张；事前资金1R=0.643 U，毛损失-0.643 U≈-1.00R，手续费-0.0989 U≈-0.15R，净损失-0.742 U，Actual R≈-1.15R。OB附近SL是否在结构失效处需进一步核对；不预设所有4H多单必须把SL放到Sweep Low下。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 394,
+          "startIndex": 48681,
+          "endIndex": 49079,
+          "text": "【⑩ Result & Review】Result：Loss。2026-10-14 20:30以4134.8成交，20:41在4108退出；24张；毛-0.643 U、费-0.0989 U、净-0.742 U；事前1R=0.643 U，Actual R≈-1.15R。原计划目标2R。本次已进一步确认入场模型为4H-only HTF Limit：4H分析找到适当POI便提前挂Limit，1H及15min/5min确认都不是该入场模型的前置要求。因此撤销此前因不看1H而判Major Violation/Bad Loss的结论，入场方式按本单测试模型视为符合。SL=4108在OB下沿附近（近似），OB区间及有效失效点尚未精确确认；Trade Quality目前仍为待判定、Good Loss候选，而非已确认Fully Compliant。模型有效性需通过后续样本验证，不能根据本次亏损断言无效。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 395,
+          "startIndex": 49080,
+          "endIndex": 49405,
+          "text": "【Rule Check / Next Rule】用户明确确认事前测试方案：仅看4H，在合适POI直接预挂Limit；并不要求1H或15min/5min额外确认。所以本单“未看1H、未等LTF”均不构成已确认的入场规则违反；此前据通用1D→4H→1H流程评定Major Violation/Bad Loss的依据撤销。继续保留：HTF Limit方案测试中、未经验证；OB止损也是相较既往Swing Low/High之外的新实验，4108仅约在OB下沿附近，OB确切边界与失效缓冲未知。执行质量暂未判定（Good Loss候选），不加入已判定合规率或Good/Bad统计。之后分别记录并对照入场模型与止损模型，避免将模型有效性和是否依计划执行混为一谈。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 397,
+      "title_startIndex": 49706,
+      "paragraph_range": [
+        397,
+        420
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "0.8限价实际明确；是否原计划免额外确认尚未单独确认",
+      "title": "3｜QQQ/USDT Long｜2026年10月15日–10月17日",
+      "evidence": [
+        {
+          "paragraph_index": 408,
+          "startIndex": 51184,
+          "endIndex": 51430,
+          "text": "【② HTF Context】用户提供2026-10-18 12:14（UTC+8）的4H原图。图上以此前约720附近低点与约762附近高点构成的整段上涨波段为Dealing Range，随后价格自高位显著回落，入场前最近4H呈现快速下跌动量。本次计划是押注上涨波段深回调后在折价位反弹，而非已确认的4H看涨结构重建。4H Protected Low、是否已发生有效结构破坏、1D/1H独立Bias尚未记录；不能只因最终亏损认定用户违反逆势规则，也不能只因位于0.8认定更高级别涨势一定保留。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 409,
+          "startIndex": 51431,
+          "endIndex": 51646,
+          "text": "【③ HTF Liquidity & POI】用户4H原图明确文字标注：‘4h级别，在整个波段回调0.8位置附近，挂限价多单’。0.8深回撤/Discount即该笔HTF Entry POI；图上0.7与0.8水平线约位于732与728附近。另有下方约715–718灰色价格区，但图中并未明确把该区域标为OB、FVG或Sweep，不要自行加上POI类别。尚未确认事前是否核验4H结构保护低点或扫流动性，不能从后来跌破图示区域倒推。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 410,
+          "startIndex": 51647,
+          "endIndex": 51773,
+          "text": "【④ LTF Reaction】该4H截图未展示15min/5min入场前Reaction；用户图中文字表明直接在4H深回调位挂Limit。是否曾观察但不要求LTF确认尚未得到此单的单独回答。不要补造低周期扫流动性、Displacement或反应K线。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 411,
+          "startIndex": 51774,
+          "endIndex": 51961,
+          "text": "【⑤ LTF Confirmation】截图明确展示基于4H Fibonacci 0.8附近预挂限价做多（4H HTF Limit）。但该笔交易是否事前明确不要求额外1H/15min/5min确认，尚未由用户针对QQQ独立确认；也不可把对XAU实验模型的说明未经核对就自动套到QQQ。未提供真实LTF MSB/MSS/BOS或Displacement证据，执行合规暂不判定。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 412,
+          "startIndex": 51962,
+          "endIndex": 52159,
+          "text": "【⑥ Entry】实际交易面板确认2026-10-15 06:19（北京时间）Entry=727，0.06张Long。用户截图说明入场理由：4H整段上涨波段回撤到Fibonacci 0.8附近，提前挂限价多单，等待反弹；Entry Trigger为Limit触价，不是图中已确认的LTF MSB。仓位工具在图上约727.75的参考线不等于真实成交价，实际统计统一使用727，不预设标注差异原因。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 413,
+          "startIndex": 52160,
+          "endIndex": 52420,
+          "text": "【⑦ Invalidation & SL】用户明确确认实际原始SL=715，设置依据为“结构低点位置”；该低点的具体周期、是否属于Protected Low、是否留有缓冲尚未进一步确认。原图上‘sl’约718、仓位工具下沿约715.68是截图标注参考，不代表真实订单初始SL；实际应以用户确认的715为准。第2批0.03张由止损触发，2026-10-17 01:03实际Exit=715.85，高于原始SL=715；执行细节及是否有移动止损的订单记录未提供，不能据差值武断归因。实际Entry=727、风险距离=12点。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 414,
+          "startIndex": 52421,
+          "endIndex": 52753,
+          "text": "【⑧ Target & Risk Check】用户已确认真实原始计划：Entry=727，SL=715（结构低点），TP=745，仓位=0.06张；价格风险12点，目标空间18点，因此Planned RR=18÷12=1.50R（不含费用）。用户说事前预设风险预算“在1 U左右”；但按订单实际仓位和价格距离，初始毛风险=0.06×12=0.72 U，交易面板分批毛PnL也验证该合约的数量/盈亏对应关系。因此将“约1 U”为粗略风险预算，实际用于计算R的该笔原始仓位毛风险为0.72 U；含费Actual R≈-0.526÷0.72=-0.73R。若以后确认原始1R另有不同统一计量，应保留原数据并重新校核。截图参考TP744.86并非用户确认的实际TP745。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 421,
+      "title_startIndex": 54751,
+      "paragraph_range": [
+        421,
+        442
+      ],
+      "observed_flow": "momentum_then_poi",
+      "interpretation": "1H强看跌位移形成IMB后挂Limit；当时RR>1R历史例外",
+      "title": "1｜BTC/USDT Short｜2026年10月19日–10月20日",
+      "evidence": [
+        {
+          "paragraph_index": 432,
+          "startIndex": 56327,
+          "endIndex": 56504,
+          "text": "【② HTF Context】图中用户明确写‘4H周期看空，价格跌破低点，价格收在低点下方’，作为当时看空Bias的叙述。截图本身为1H级别，未单独展示当时完整4H结构和被突破低点的位置；需将该声明记录为用户的4H背景分析，不自行升级为已核实的4H Protected Low破位。该图右侧10月21–22日价格后续急涨属于事后路径，不能倒推入场时已知。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 434,
+          "startIndex": 56736,
+          "endIndex": 56840,
+          "text": "【④ LTF Reaction】1H二次进入OTE后用户标记出现较强阴线、向下位移（Bearish Displacement），并留下较小的1H失衡区。15min/5min反应尚未提供，也不自动视为本单必需。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 435,
+          "startIndex": 56841,
+          "endIndex": 57026,
+          "text": "【⑤ LTF Confirmation】用户明确确认本笔依照4H看空背景→1H OTE反弹→等待1H强势向下位移并形成IMB/FVG→在该1H IMB内挂限价空单的顺序执行；1H Bearish Displacement和IMB均先于挂单出现，不属于先挂单、后找确认。该模式的已确认入场信号是1H，无需凭空添加15min/5min条件；若事前另有额外确认条款则另行核实。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 436,
+          "startIndex": 57027,
+          "endIndex": 57318,
+          "text": "【⑥ Entry】实际Short Entry=82,258.7，2026-10-19 22:15，数量0.07张。用户2026-10-28明确确认：先等待1H强势向下位移形成小型IMB，再在该IMB内挂限价空单，最终按82,258.7成交。Entry Mode=1H IMB Limit（信号形成后限价挂单）；Entry Reason=4H Bearish Bias+1H OTE二次反弹+1H Bearish Displacement/IMB。入场时序及实际限价成交位于计划IMB均已由用户本人确认，不再列为待核实；独立逐K线验证与订单类型截图不是此次用户陈述所能提供的额外证据。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 437,
+          "startIndex": 57319,
+          "endIndex": 57632,
+          "text": "【⑦ Invalidation & SL】用户确认原始Initial SL=83,470，放在1H关键摆动高点（1H Key Swing High）上方，作为空单的事前结构失效位置，而非IMB/OB边界随意止损。实际Short Entry=82,258.7，原始价格风险距离1,211.3点；资金1R约0.85 U。用户之后因另一次1H关键摆动高点被看涨突破并伴随强势向上位移而主动止损，分批在83,155.1、83,241成交，均未等到初始SL=83,470自动触发。Current/Adjusted SL是否曾移动仍未记录，不能将实际平仓价作为移动后的止损价；原始SL到1H高点的具体缓冲点数未单列，但SL结构依据已确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 438,
+          "startIndex": 57633,
+          "endIndex": 57995,
+          "text": "【⑧ Target & Risk Check】用户确认本笔入场前计划Initial SL=83,470、Planned TP=80,800，且原始资金风险1R约为0.85 U。实际Short Entry=82,258.7，初始风险距离1,211.3点，计划盈利空间1,458.7点，Planned RR=1,458.7÷1,211.3≈1.20R（已确认，不含费）。原始0.07张的毛风险依交易面板隐含合约计价估算约0.848 U，与用户确认的约0.85 U吻合；最终净亏-0.694 U，按用户确认的约0.85 U计，Net Actual R≈-0.694÷0.85≈-0.82R（含费）。因用户确认的是约数，Actual R仍保留两位近似值；无须再问资金风险是否约0.85 U。主动止损/提前分批退出不改变原始1R基准。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 440,
+          "startIndex": 58555,
+          "endIndex": 59001,
+          "text": "【⑩ Result & Review】正式归类Good Loss，净亏-0.694 U，事前1R约0.85 U，Net Actual R≈-0.82R。用户最新明确确认：2026-10-19入场当时的最低Planned RR规则是严格大于1R，不是后来补充的>1.5R。实际Short Entry82,258.7，Initial SL83,470位于1H关键摆动高点上方，原TP80,800，Planned RR≈1.20R，因此符合当时>1R门槛，不存在最低RR违规。按计划入场逻辑为4H Bearish Bias→1H OTE回撤→Bearish Displacement形成IMB后在IMB内挂Limit成交。持仓后1H关键摆动高点向上突破伴随强看涨位移，按当时允许的结构防御理由主动分批止损，并未等待Original SL自动成交。以当时有效规则衡量，这是一笔有明确入场、结构止损和主动防御逻辑的Good Loss；盈利能力和B管理优劣还需长期样本验证，分批平仓细节可继续作为研究项。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 441,
+          "startIndex": 59002,
+          "endIndex": 59337,
+          "text": "【Rule Check / Next Rule】已解除RR规则冲突：用户确认这笔2026-10-19 BTC空单当时执行的RR最低要求为严格>1R，事前Planned RR≈1.20R，因此达标；后来明确的>1.5R门槛不能追溯应用于本单。其他已确认条件：4H看空+1H OTE+看跌位移形成IMB后限价成交；Initial SL83,470在1H关键摆动高点上方；持仓后1H关键摆动高点被反向看涨突破并伴Strong Bullish Displacement，用户主动分批提前平仓，净Actual R≈-0.82R。交易质量正式Good Loss，无需再追问该笔最低RR规则。后续管理研究可对照A固定止损方案与B结构防御提前退出，统计费用、可执行价格、MAE/MFE。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 443,
+      "title_startIndex": 59685,
+      "paragraph_range": [
+        443,
+        466
+      ],
+      "observed_flow": "htf_then_ltf_formal_structure",
+      "interpretation": "4H OTE后可更深有效OB；1H强位移MSB后入场，委托类型未知",
+      "title": "2｜CL/USDT Long｜2026年10月20日–10月21日",
+      "evidence": [
+        {
+          "paragraph_index": 454,
+          "startIndex": 61150,
+          "endIndex": 61366,
+          "text": "【② HTF Context】4H回撤曾进入OTE，后来实际开仓时价格已经跌至OTE下方。用户2026-11-01明确解释：根据其当时就适用的入场规则，OTE并非唯一有效POI；如果OTE下方仍存在有效OB区域，可以在该OB结合结构条件继续考虑做多。本笔原计划允许该入场选择，用户明确说‘没有破例’，故不能将跌出OTE直接视为违反原有入场规则。图示为1H分析，4H背景仍按用户标注记录，具体4H结构与OB边界可在后续样本研究中细化。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 455,
+          "startIndex": 61367,
+          "endIndex": 61600,
+          "text": "【③ HTF Liquidity & POI】图示4H OTE区在约97附近，实际Entry95.91已处于其下方；但下方仍存在用户事前识别并允许交易的OB区域，截图灰色OB约95.37–95.96，实际Entry处于该示意范围上部。用户已确认即使价格跌破OTE，只要下方OB仍是有效POI，按其当时规则可以继续寻找多单；这次没有放宽规则或临场破例。入场结合1H强势看涨位移、MSB及关键低点止损，不将高RR作为独立入场信号。OB边界为截图近似，真实成交以面板为准。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 457,
+          "startIndex": 61728,
+          "endIndex": 61982,
+          "text": "【⑤ LTF Confirmation】图中标注1H强势看涨K线及1H MSB。用户进一步解释：一个重要低点形成后，行情从该低点强势向上拉升，并推动1H市场结构突破（Bullish MSB）；这既是入场方向确认，也是下方结构止损的参考。记录为‘1H Strong Bullish Displacement from Key Swing Low → Bullish MSB’，但具体突破的是哪一个1H高点、是否达到更高层级的Protected Structure Shift未单独核实，不能自动等同HTF反转。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 458,
+          "startIndex": 61983,
+          "endIndex": 62313,
+          "text": "【⑥ Entry】真实Entry=95.91（2026-10-20 22:29），Long 6张，以实际成交为准。用户认为进场‘偏晚’，因价格已经跌至原先4H OTE下方，但仍存在有效OB区域；用户明确确认‘允许，因为还存在一个OB区域’‘没有破例’，意味着按当时交易模型这是事前认可的替代POI，而非因RR优势临时放宽必需条件。触发逻辑为1H重要低点后强势向上位移产生MSB，结合下方有效OB及低点失效SL；靠近止损、RR较高是风险收益层面的入场加分项而非替代Setup。截图OB约95.37–95.96，实际95.91位于其上部（近似）；图中标注Entry不代替实际成交。Limit还是Market尚无单独委托类型证据，不用于否定已确认的Setup合规性。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 459,
+          "startIndex": 62314,
+          "endIndex": 62650,
+          "text": "【⑦ Invalidation & SL】用户确认入场前Initial SL=95.00，放在重要结构低点下方。其具体逻辑：该重要低点形成后，价格出现一波强势看涨拉升（Bullish Displacement），并产生1H MSB，因此用户以‘推动此次看涨MSB的起涨重要低点’作为多头Setup的结构失效依据；若价格有效跌破这一低点，基于该起涨结构的做多理由受到否定，而非只按任意点数设置SL。实际Entry95.91，价差风险0.91点。图示为1H周期，低点的精确Swing层级、是否符合Protected Low定义以及止损缓冲尚未单独确定，不据此升级为‘已确认Protected Low’。盈利退出没有触发Initial SL；Current SL是否曾改变未知。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 460,
+          "startIndex": 62651,
+          "endIndex": 63186,
+          "text": "【⑧ Target & Risk Check】用户明确确认本单事前Initial SL=95.00，TP1=98.50与TP2=98.99均为开仓前预设的两档止盈，每档实际各平3张（初始6张，50%/50%）；真实Entry=95.91，不能使用截图标注的非成交Entry计算RR。单笔价格风险距离95.91−95.00=0.91；TP1价格收益2.59点/0.91≈2.85R；TP2价格收益3.08点/0.91≈3.38R。按两档各50%加权，完整初始仓位Planned RR=[0.5×(98.50−95.91)+0.5×(98.99−95.91)]/0.91≈3.12R（不含费），达到用户最低严格高于1.5R的筛选规则。用户此前亦曾确认图示99.34属于事前计划标注，对该价格在实际两档全部离场计划中的用途尚未单独说明；保留其为‘图示额外目标/参考值待澄清’，不得用单目标99.34算出的3.77R代替此单实际预设两档计划RR。成交面板隐含合约盈亏约0.1 U/(点×张)，原始6张风险约0.91×6×0.1=0.546 U，实际毛盈+1.701 U≈+3.12R；净盈+1.651 U≈+3.02R（含费）。资金1R为面板计价推导，用户尚未另行独立确认金额。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 463,
+          "startIndex": 64017,
+          "endIndex": 64373,
+          "text": "【Rule Check / Next Rule】复核完毕：用户确认在该笔2026-10-20 CL多单原先的规则中，4H OTE不是唯一可交易区域，OTE下方如果还有有效OB且看涨1H位移/MSB确认、起涨重要低点作为失效依据，允许做多；‘没有破例’。实际Entry95.91、Initial SL95.00、预设TP1 98.50/TP2 98.99各50%，计划加权RR≈3.12R，净Actual R≈+3.02R。不存在已确认的POI或RR违纪，退出亦符合预设两档目标，故正式判Good Win。继续保持先核验POI有效性与结构失效点、再核算RR的顺序；单纯高RR不是新交易入场信号。OB边界、委托类型、Current SL及MAE/MFE仅留作后续优化，不再为这笔交易保留‘OTE外是否违规’待核实项。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 467,
+      "title_startIndex": 64941,
+      "paragraph_range": [
+        467,
+        489
+      ],
+      "observed_flow": "poi_follow_price_order_unknown",
+      "interpretation": "4H OB到位直接跟价；不把跟价自动翻译为市价或FOMO",
+      "title": "3｜HYPE/USDT Long｜2026年10月22日–10月23日",
+      "evidence": [
+        {
+          "paragraph_index": 478,
+          "startIndex": 66432,
+          "endIndex": 66609,
+          "text": "【② HTF Context】截图明确标注‘4H级别价格回落到OB区域内，直接跟价做多’，因此该笔的主要入场依据是价格回到4H OB，用户当时直接执行多单。图为1H截图，无法独立完整验证4H主趋势或4H OB形成时间，不额外推定4H已经正式MSB/BOS；截图左侧绘制的Fibonacci/结构线属于行情背景，不代表这次必须在0.7–0.8 OTE成交。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 479,
+          "startIndex": 66610,
+          "endIndex": 66770,
+          "text": "【③ Liquidity & POI】图中在接近78价位的低位绘制OB/关键低点区域；入场箭头约位于10月22日价格回落低位附近。此OB具体上下边界、是否首次回踩，以及当时是否已有1H看涨位移的独立确认仍未记录。截图以‘4H OB内直接跟价做多’作为用户实际入场逻辑；不可把该笔改写成已等待1H MSB确认后才限价做多。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 481,
+          "startIndex": 66875,
+          "endIndex": 67032,
+          "text": "【⑤ LTF Confirmation】图文字说明为‘直接跟价做多’，而非‘已等1H确认再做多’；具体Entry Trigger是触及4H OB即执行。是否符合当时原有HTF OB直入模型要与该笔事前允许规则核对，不能强制把15m/5m入场确认为必选。用户未在本张图明确报告入场前另有1H Bullish MSB。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 482,
+          "startIndex": 67033,
+          "endIndex": 67170,
+          "text": "【⑥ Entry】2026-10-22 16:20真实成交Entry=78.184、6张Long。‘跟价做多’是用户在图中的文字，不能据此确认订单实际是市价单还是追价限价单；真实Order Type未单独提供。图示入场基于4H OB区域，而不是因后续价格反弹而追认模型成功。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 483,
+          "startIndex": 67171,
+          "endIndex": 67569,
+          "text": "【⑦ Invalidation & SL】事前Initial SL=75.80，用户图上标注‘止损放在重要低点下方’，作为原始多头结构失效保护。真实Entry78.184，初始价差风险2.384。用户2026-11-01进一步明确：后来触发提前退出的‘跌破重要低点’是另一个1H低点，并不是原始SL=75.80所参考的那个重要低点。因此必须将‘初始止损依托低点’和‘持仓防御退出所观察的另一1H低点’分开记录；不能把另一1H低点的失守等同于Initial SL本身已失效或已被打到。用户仅确认‘另一个1H低点’，未确认是否为较高低点、Internal Swing Low、Key Swing Low或Protected Low，也未提供该低点的精确价格。Current/Adjusted SL是否曾修改未知；Actual Exit78.114不能替代Initial SL或Adjusted SL。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 484,
+          "startIndex": 67570,
+          "endIndex": 68002,
+          "text": "【⑧ Target & Risk】用户2026-11-01确认事前Initial SL=75.80、Original TP=82.40，实际Entry=78.184；初始风险距离=2.384，预设目标空间=4.216，Planned RR=(82.40−78.184)/(78.184−75.80)=4.216/2.384≈1.77R，满足用户明确的入场最低RR严格>1.5R要求。依据面板Gross PnL约-0.042 U、价格变动-0.070、数量6张，隐含合约盈亏约0.1U/(价格点×张)，所以原始资金1R≈2.384×6×0.1=1.4304 U（估算值，用户尚未独立确认风险预算）。面板实际净损益约-0.075 U（费用约-0.0328U），Net Actual R≈-0.075/1.4304≈-0.0524R，保留约-0.05R；毛R约-0.029R。净亏远小于事前原始风险，只说明提前退出减少了本笔已实现损失，不单独证明B持仓管理方案长期优越。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 490,
+      "title_startIndex": 69465,
+      "paragraph_range": [
+        490,
+        513
+      ],
+      "observed_flow": "signal_candle_breakout",
+      "interpretation": "15m OTE+扫高拒绝+信号K下破挂突破空单",
+      "title": "4｜HYPE/USDT Short｜2026年10月24日",
+      "evidence": [
+        {
+          "paragraph_index": 502,
+          "startIndex": 71096,
+          "endIndex": 71335,
+          "text": "【③ POI & Liquidity】图中用户文字明确：‘15min级别，价格在OTE内部，价格在超过前高后立刻下跌。’该交易的POI为15m上涨回撤（空头回补）OTE 0.7–0.8一带，局部前高被短暂突破又快速回落，属于15m Buy-Side Liquidity Sweep / Rejection候选。图中Fib 0.7/0.8标线为示意，所扫前高具体价及是否为Internal/Key High未另外确认。不能把‘超过前高后立刻下跌’未经逐K确认便说成更高级别MSB。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 503,
+          "startIndex": 71336,
+          "endIndex": 71421,
+          "text": "【④ LTF Reaction】15m先对前高进行上刺，随后较快出现下压。该短周期反应增强了做空信号的可观察性；单独扫高不必然立即反转，还需信号K线或向下成交触发来区分。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 504,
+          "startIndex": 71422,
+          "endIndex": 71664,
+          "text": "【⑤ LTF Confirmation】用户原图注明‘在这个好的信号K下方挂突破单做空’，并进一步明确确认本次真实Entry78.60确由该15m看跌信号K线下方的突破空单触发成交。进场确认顺序：15m OTE区域回撤→短暂突破前高后迅速回落→看跌信号K形成→在信号K下方挂突破空单→价格下破触发Short成交。故本笔不属于仅触碰OTE就直接Market Short或先入场后补确认。具体信号K线最低点、订单触发价与滑点尚未独立取得逐K/订单记录，但用户已确认入场模式与真实成交对应。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 505,
+          "startIndex": 71665,
+          "endIndex": 71875,
+          "text": "【⑥ Entry】真实Short Entry=78.60、6张，2026-10-24 00:06（北京时间），来自交易网页。用户确认这笔空单就是在15m看跌信号K下方挂突破单（Sell Stop型触发）并实际成交78.60。图示OTE+扫前高回落+信号K下破构成完整触发链；截图中的78.207仅为绘图辅助线，不作为成交价，原始SL78.932及TP77.413由用户明确确认，交易网页的周面板未显示这两个原始委托字段。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 506,
+          "startIndex": 71876,
+          "endIndex": 72102,
+          "text": "【⑦ Invalidation & SL】用户明确确认本笔原始Initial SL=78.932。交易网页能核对实际Entry78.60与Exit77.40，但当前周面板不单列原始SL/TP委托字段，因此78.932的直接依据为用户确认，而不是网页检索结果。Short原始价格风险距离=78.932−78.60=0.332。止损对应的被扫高点或信号K上方结构仍可在后续复核，Current SL有无调整未知。不得用截图示意入场价代替网页真实78.60。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 507,
+          "startIndex": 72103,
+          "endIndex": 72445,
+          "text": "【⑧ Target & RR】用户确认原始TP=77.413，Initial SL=78.932；实际Entry=78.60来自网页。Short初始价格风险=78.932−78.60=0.332，计划目标空间=78.60−77.413=1.187，Planned RR≈1.187/0.332≈3.58R，满足用户最低严格>1.5R。网页实盘为6张，毛盈+0.720U、费-0.0187U、净盈+0.701U。按该合约实盘每张每点约0.1U推算，原始1R≈0.332×6×0.1=0.1992U，Net Actual R≈0.701/0.1992≈+3.52R（估算，含费）。原始SL/TP是用户确认值，当前网页未显示对应原始委托字段；用户若之后提供委托历史，优先以实际委托记录校验。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 514,
+      "title_startIndex": 73913,
+      "paragraph_range": [
+        514,
+        539
+      ],
+      "observed_flow": "structure_then_pullback_tf_unknown",
+      "interpretation": "1H MSB强K→1H OTE；未明HTF，不列HTF→LTF四例",
+      "title": "5｜QQQ/USDT Long｜2026年10月24日–10月29日",
+      "evidence": [
+        {
+          "paragraph_index": 525,
+          "startIndex": 75510,
+          "endIndex": 75718,
+          "text": "【② HTF Context】提供的是1H截图，只能确定图上1H下跌后出现局部扫低、MSB和强看涨K线；用户尚未报告4H/1D偏见及其与此单一致性，不能据1H MSB直接写成4H趋势已转多或1D支持Long。截图从10月21显示一段下跌，后续至10月28反弹、10月29–31大幅下跌均是这张11月1日回顾图包含的历史路径；评估当时入场质量时只能用10月24下单前已有的价格行为，不拿后续上涨/下跌事后证明入场合规。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 526,
+          "startIndex": 75719,
+          "endIndex": 75965,
+          "text": "【③ Liquidity & POI】1H图示10月23–24日低位的liq sweep，属于下方SSL Sweep候选；此后1H出现Bullish MSB与强势看涨K线。用户2026-11-01明确补充：实际是在该1H结构确认后，等价格回调至1H OTE位置做多。因此POI已由用户确认是1H OTE，不再列作未知OB/IMB。具体OTE锚点与0.7/0.8上下沿没有交易网页委托字段或足够明确的原始画线依据，不擅自填写数值。截图只用于结构分析，不以图上示意入场价取代实际成交705.98。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 528,
+          "startIndex": 76143,
+          "endIndex": 76329,
+          "text": "【⑤ LTF Confirmation】用户明确确认本笔1H入场模型：先观察到Bullish MSB与强势看涨K线，确认看涨结构/位移，再等待价格回调至1H OTE位置买入，不是突破后立即追多。截图在低位另有liq sweep标注，可作为流动性背景；目前没有用户确认独立15m/5m触发，不能无依据追加为必需。具体下单Market/Limit类别与OTE锚点尚未独立核实。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 529,
+          "startIndex": 76330,
+          "endIndex": 76545,
+          "text": "【⑥ Entry】交易网页真实Long Entry705.98、数量0.07张、开仓2026-10-24 03:26（北京时间）。用户明确：1H Bullish MSB与强势看涨K线先形成，随后价格回调至1H OTE区域才买入705.98；不是强势K线突破即时追多。1H OTE为用户确认的POI，具体Fib端点尚未提供；交易网页实际Entry=705.98，而非图上705.51示意数。Limit还是Market委托类型未核实。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 530,
+          "startIndex": 76546,
+          "endIndex": 76852,
+          "text": "【⑦ Initial SL & Invalidation】用户2026-11-01补充确认原始Initial SL=700.00。真实Entry=705.98来自交易网页，初始价格风险=705.98−700.00=5.98。以该网页本笔盈亏与数量的计价推算，0.07张原始毛资金风险约5.98×0.07=0.4186U，即事前1R估算约0.4186U。SL700的数值来自用户明确确认；目前周交易网页没有展示原始止损委托字段，因此不要谎称独立从网页查到SL，亦不使用截图视觉标签700.22。SL究竟位于哪个1H Swing Low或扫低结构失效点下方未由用户进一步指明，Current SL是否后来调整也未知。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 531,
+          "startIndex": 76853,
+          "endIndex": 77318,
+          "text": "【⑧ Original TP & Risk】用户2026-11-01确认原始目标TP=725.00，并说明‘然后分批止盈’；真实Entry705.98、0.07张来自交易网页。按唯一已确认的原始目标价725计算，风险距离5.98、目标空间725−705.98=19.02，单目标Planned RR≈19.02/5.98≈3.18R，满足用户后来明确的RR>1.5R筛选（亦满足更低的>1R）。网页记录分批实际退出价715.85、721.77、726.22、716.14；用户确认采取了分批止盈管理，但未说明所有分批档位及对应数量是否下单前预设，不能将3.18R表述为事前七笔加权目标RR。网页毛盈利约1.022U、手续费约0.0499U、净盈利约0.973U，以原始风险0.4186U估算Gross Actual R≈+2.44R，Net Actual R≈+2.32R（含费）。SL700/TP725来源为用户确认，周交易网页并无独立原始委托字段；截图上700.22/730.09仍只为画图参考，绝不替代用户明确确认的计划价。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 540,
+      "title_startIndex": 79441,
+      "paragraph_range": [
+        540,
+        564
+      ],
+      "observed_flow": "htf_then_ltf_formal_structure",
+      "interpretation": "4H看跌→1H扫高MSB强阴→1H OTE回抽",
+      "title": "1｜ETH/USDT Short｜2026年10月29日–10月30日",
+      "evidence": [
+        {
+          "paragraph_index": 551,
+          "startIndex": 80966,
+          "endIndex": 81181,
+          "text": "【② Context】用户确认本笔先从4H分析，再切换1H寻找回调空单；新增1H截图清楚标注‘4h级别，价格出现msb’，作为用户判断4H看跌结构的依据。新增图还标注上方流动性被扫、好的Pin Bar、价格回到OTE、1H在OTE位置出现MSB并做空。4H结构判断属于用户当时的交易依据，但第二张截图本身也是1H图表，未提供单独4H K线，因此不将截图标注误写成独立4H图验证。后续10/30大跌不用于事后倒推10/29入场正确。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 553,
+          "startIndex": 81294,
+          "endIndex": 81425,
+          "text": "【④ Structure & Displacement】图注‘2 1H级别有一个MSB，同时伴随强大空头K线’，即扫高后观察Bearish MSB与强看跌位移，再考虑顺着结构下压做空。MSB是否突破Internal Low或Key Swing Low未独立核实。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 554,
+          "startIndex": 81426,
+          "endIndex": 81661,
+          "text": "【⑤ POI & Trigger】用户已明确确认实际执行流程：先看4H市场结构，再在1H等价格回调至OTE区域，于1H OTE位置做空。首张1H截图图注为LIQ SWEEP→1H Bearish MSB+强空头K线→价格回到OTE→下方EQL→限价单做空；新增第二张1H图标出4H看跌MSB的参考、扫上方流动性Pin Bar、回到OTE及1H看跌MSB。入场POI已确定为1H OTE，不必再询问；限价单是图中标注的计划方式，原始真实委托类型尚未从网页订单详情独立核实。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 555,
+          "startIndex": 81662,
+          "endIndex": 81837,
+          "text": "【⑥ Entry】真实Short Entry2361.99、0.19张、2026-10-29 23:10北京时间，以交易网页为准。用户确认先从4H判断看跌结构，再等待价格回到1H OTE位置做空。1H图上注明限价单做空，属于图中事前计划模型；Limit委托类型未从周面板独立核实。图中2361.79仅为示意价，不替换网页真实Entry2361.99。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 556,
+          "startIndex": 81838,
+          "endIndex": 82122,
+          "text": "【⑦ Invalidation & Initial SL】用户已明确确认本笔原始Initial SL=2395，来源为用户确认而非交易周面板订单字段。网页真实Entry2361.99，空单初始风险距离=2395−2361.99=33.01。根据网页毛盈+1.235U、真实入场2361.99与平仓2297、数量0.19张，对应每张每价格单位约0.1U，估算原始毛资金风险1R=33.01×0.19×0.1≈0.62719U。图上2395.52是绘图参考，不能替代原始SL2395。SL作为扫高结构上方失效点的精确归属仍需进一步研究，Current SL是否改动未确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 557,
+          "startIndex": 82123,
+          "endIndex": 82503,
+          "text": "【⑧ Target & RR】用户已确认本笔事前Original TP=2295，Initial SL=2395；真实空单Entry2361.99、数量0.19张来自交易网页。原始价格风险=2395−2361.99=33.01；计划盈利空间=2361.99−2295=66.99；Planned RR≈66.99/33.01≈2.03R，超过最低>1.5R门槛。估算原始风险≈0.62719U；网页Gross PnL+1.235U约+1.97R，Net PnL+1.191U约+1.90R（含费）。目标逻辑是图中下方Equal Lows（EQL/SSL），但真实Exit=2297.00并非原定TP2295.00；只记录两个不同价位，不能单凭相近断定是自动TP或手动提前平仓。用户确认SL/TP，但周交易面板未展示对应委托字段，图示2296.99不代表原TP。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 560,
+          "startIndex": 83165,
+          "endIndex": 83495,
+          "text": "【Rule Check】以交易网页为准：Entry2361.99、Exit2297、Qty0.19、毛利+1.235U、手续费-0.0443U、净利+1.191U。用户确认Initial SL2395与Original TP2295；计划RR≈2.03R、净实际≈+1.90R，满足最低RR>1.5R。执行模型由用户确认：先审视4H Bearish MSB/偏见，再于1H确认扫高、MSB与看跌位移，等待价格回调到1H OTE做空；最后预设止盈自动触发，实际Exit2297与Original TP2295分开记录。本笔核心规则达标，正式Good Win。委托Limit类型、精确4H与1H信号K线时序及原TP触发机制可作为研究项，不拿截图画线价冒充实盘委托。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 565,
+      "title_startIndex": 84216,
+      "paragraph_range": [
+        565,
+        587
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "4H强K/MSB先形成→4H OTE/允许深POI限价；不要求额外1H MSB",
+      "title": "2｜XAU/USDT Long｜2026年10月30日",
+      "evidence": [
+        {
+          "paragraph_index": 576,
+          "startIndex": 85781,
+          "endIndex": 85938,
+          "text": "【② HTF Context】用户入场时的背景判断：4H出现Bullish MSB并伴随强势看涨K线，因此产生做多方向。当前只收到1H截图（其中标注4H观点），不能独立从这张图确认4H所破究竟为Internal还是Key Swing High，也不能以事后下跌推断开仓时4H看涨理由必然错误。未提供1D Bias。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 577,
+          "startIndex": 85939,
+          "endIndex": 86176,
+          "text": "【③ Liquidity & HTF POI】用户以4H看涨MSB及强势看涨K线确定做多方向，4H OTE为计划中的回调入场POI；截图1H所画0.7/0.8参考位大致在4027/4018附近，网页实际Entry4014.10看似低于0.8线。用户最新明确确认：该笔当时规则允许价格深入0.8以下的有效POI继续做多，因此不能将这次入场因为低于图上0.8线判为破例；深回撤被当作允许的POI执行。OTE精确Fib锚点和其他结构重叠可用于研究，不改变此笔对规则允许范围的确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 579,
+          "startIndex": 86349,
+          "endIndex": 86551,
+          "text": "【⑤ Confirmation & Model】本笔交易模式按用户标注为：4H Bullish MSB+强势上涨K线→设定4H OTE买入区域→切换1H观察价格到达→在4H OTE使用Limit Long；并非明确要求先等待1H/15m看涨MSB再买入。应据本笔开仓当时允许的HTF Limit规则评判，而非事后施加另一套LTF确认条件。限价单属于原图陈述的入场计划，当前周交易网页没有原始委托类型字段。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 580,
+          "startIndex": 86552,
+          "endIndex": 86759,
+          "text": "【⑥ Entry】交易网页真实Long Entry4014.10、数量19张、2026-10-30 02:26北京时间。用户计划是4H Bullish MSB与强势看涨K后，切换1H在4H OTE/允许的深回撤有效POI区挂Limit Long。用户已确认当时允许超过0.8的更深有效POI入场，故真实4014.10虽在图示0.8线下方，不构成已证实的入场违规。图中约4014.9为绘图参考，不能代替网页实际成交。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 581,
+          "startIndex": 86760,
+          "endIndex": 87045,
+          "text": "【⑦ Invalidation & Initial SL】用户明确补充‘就是实际止损’，确认2026-10-30这笔XAU Long最终系原始止损出场，并非移动止损或主动提前平仓。网页真实Exit3986.30是止损实际成交价格，不能与未取得的原始SL委托触发价混为一谈；当前未独立取得原始订单委托价，因此保留‘原始止损订单设置价格待核’，不凭截图约3987.1当作官方SL。若暂按真实止损成交距离计算，4014.10−3986.30=27.80，毛亏0.528U约为1R（估算），含手续费净亏0.604U约-1.14R。SL对应何种4H结构失效点/OTE下沿尚待记录。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 582,
+          "startIndex": 87046,
+          "endIndex": 87444,
+          "text": "【⑧ Target & RR】用户明确确认本笔事前Original TP=4066.00，来源为用户确认而非周交易网页原始委托字段。网页真实Long Entry4014.10，计划到目标的价格空间=4066−4014.10=51.90。用户已确认本笔按原始止损出场，网页实际止损成交Exit3986.30；按这一成交价格暂代风险基准，则初始风险距离≈4014.10−3986.30=27.80、估算Planned RR≈51.90/27.80≈1.87R，超过用户最低>1.5R；毛资金风险≈0.528U，净结果-0.604U≈-1.14R（含费用）。但尚未取得原始SL委托设置价，故计划RR≈1.87R与净R≈-1.14R均明确标记‘以实际止损成交价暂估’，并非独立验证的原始委托RR。截图绿色工具上沿约4067.9只为绘图参考，不当作真实Original TP；正确目标是用户确认的4066。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 585,
+          "startIndex": 88119,
+          "endIndex": 88436,
+          "text": "【Rule Check / Next Rule】本笔当前已核实的原始执行规则：4H Bullish MSB及强势上涨K后使用4H OTE/允许的深回撤有效POI限价入场；用户明确当时允许价格深入0.8以下继续在有效POI做多，故实际Entry4014.10未违反OTE边界。用户确认最终触发原始止损，网页实际Exit3986.30、净-0.604U；事前TP4066。以实际止损成交价代替尚未独立取得的原始SL挂单价暂算计划RR≈1.87R、净R≈-1.14R，数值标为估算，RR筛选按已知数据符合>1.5R。已正式定为Good Loss，后续原始SL委托价、POI边界、MAE/MFE等为研究和精算字段，不再追问是否允许超出0.8。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 588,
+      "title_startIndex": 88811,
+      "paragraph_range": [
+        588,
+        612
+      ],
+      "observed_flow": "htf_reaction_then_poi_order_unknown",
+      "interpretation": "4H Pin Bar背景→1H OTE/更深有效POI；不等于趋势反转",
+      "title": "3｜BTC/USDT Long｜2026年10月31日",
+      "evidence": [
+        {
+          "paragraph_index": 599,
+          "startIndex": 90339,
+          "endIndex": 90543,
+          "text": "【② HTF Context】用户当时以4H图上的‘好的Pin Bar’作为初始Bullish Reaction看多依据。当前上传图片的图表周期是1H，虽标注4H Pin Bar，但没有独立4H原图或确切K线位置，无法据此断言4H趋势已经Bullish或确证更高级别MSB。图示价格此前有显著看跌位移，用户意在下跌后做反弹Long；需区分4H看涨反应与4H趋势反转，不因结果亏损就否定Pin Bar当时存在。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 600,
+          "startIndex": 90544,
+          "endIndex": 90846,
+          "text": "【③ HTF Liquidity & POI】用户以4H看涨Pin Bar作为初始反应判断，再在1H选OTE作为做多参考；上方前高为目标BSL/Swing High。截图画出的Fib 0.7–0.8参考带位于约78000以上，而交易网页实际Entry=76925.5明显更低。用户2026-11-01进一步明确确认：本笔当时的原始规则允许价格超过1H OTE的0.8深回撤线，并继续在更深的有效POI区域买多，与此前XAU Long同类的允许条件一致。因此不能仅因真实Entry低于0.8线认定违规，也不宣称真实Entry恰好位于图中0.7–0.8范围内。精确Fib锚点/有效POI边界可作为独立研究项。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 601,
+          "startIndex": 90847,
+          "endIndex": 90989,
+          "text": "【④ 1H Reaction】图面急跌后在10/30前后出现反弹与随后的再下跌，用户标注4H Pin Bar与1H OTE；未独立标注入场前1H Bullish MSB或独立15m/5m确认。本笔可按用户选择的4H反应+1H OTE回调模型评判，不无端引入其他交易模型的额外确认要求。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 602,
+          "startIndex": 90990,
+          "endIndex": 91222,
+          "text": "【⑤ Entry Setup & Trigger】本笔用户确认的原始Setup：4H出现较好的看涨Pin Bar→切换1H寻找OTE回撤→允许价格超过OTE 0.8线、深入更深有效POI后买多→目标为前高。实际Long Entry76925.5来自交易网页，虽然低于截图标注0.7–0.8区，用户已明确此种更深有效POI入场符合其当时规则，不属于临时突破纪律。真实委托是Limit还是Market，网页周成交页未给原始委托字段，留待研究；不将截图价线替代真实成交。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 604,
+          "startIndex": 91362,
+          "endIndex": 91639,
+          "text": "【⑦ Initial SL & Invalidation】用户已明确提供这笔BTC Long原始Initial SL=76456，并确认是原始止损单自动触发成交。交易网页Long Entry76925.5、实际止损Exit Fill76456、0.06张；价格风险=76925.5−76456=469.5。原始SL与最终成交价本笔恰好相同，仍分别记录设置价（用户确认）和真实成交价（网页），不将截图76455.8绘图当成原始委托依据。原始风险以网页隐含每张每点约0.01U估算≈0.2817U。SL对应4H Pin Bar低点还是1H结构失效点尚不明确。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 605,
+          "startIndex": 91640,
+          "endIndex": 91961,
+          "text": "【⑧ Original TP & RR】用户确认这笔Long原始TP=78634、原始SL=76456。网页真实Entry76925.5、Qty0.06。风险距离=76925.5−76456=469.5，目标空间=78634−76925.5=1708.5；原始Planned RR≈1708.5/469.5≈3.64R，满足最低>1.5R。原始资金风险≈0.2817U（按网页毛盈亏隐含合约计价）；网页毛亏-0.282U、手续费-0.0460U、净亏-0.328U，Net Actual R≈-0.328/0.2817≈-1.16R（含费）。目标为上方前高流动性；图上78759.6只是绘图参考，真实事前TP78634来自用户确认，不能混用。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 613,
+      "title_startIndex": 93688,
+      "paragraph_range": [
+        613,
+        638
+      ],
+      "observed_flow": "htf_then_ltf_formal_structure",
+      "interpretation": "4H POI→1H扫低MSB强K→1H OTE",
+      "title": "1｜HYPE/USDT Long｜2026年11月4日–11月5日",
+      "evidence": [
+        {
+          "paragraph_index": 624,
+          "startIndex": 95362,
+          "endIndex": 95646,
+          "text": "【② HTF Context】用户新提交的HYPEUSDT 1H TradingView图明确标注‘4h级别价格回落到POI区域内’，灰色横带写‘POI 4H’，作为做多前的高周期区域背景；在1H图中另标注‘下方流动性清扫’、‘1h级别，出现MSB，出现强势的k线，等价格回落到OTE位置做多’。据此记录用户原Setup：4H POI到达→1H扫下方流动性→1H Bullish MSB和强势K线→等1H OTE回调做多。该图为1H周期并非独立4H K线，不擅自补写4H MSB或1D方向；图中多组Fib不强行指定精确OTE端点，真实Entry以网页83.981为准。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 626,
+          "startIndex": 95930,
+          "endIndex": 96229,
+          "text": "【④ Original TP & Initial SL】用户2026-11-04提供OKX手机截图并要求记录这笔初始止盈止损：卖出/逐仓3x的原始止盈触发价‘最新90’，止损触发价‘最新80.7’，两者按市价委托，原截图数量33.59 USDT，创建时间11/04 08:23:11。Original TP=90.00、Initial SL=80.70的证据来自OKX截图，不是交易周面板原始委托字段；原始SL与后续图中‘上移止损’方案不能混淆。最终第二批实际Exit=81.505（网页），高于初始SL80.7，证明未在原始SL价格成交，但仅凭周面板不能确定最后是移动止损单自动触发还是手动平仓。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 627,
+          "startIndex": 96230,
+          "endIndex": 96533,
+          "text": "【⑤ RR Check】真实Long Entry83.981，初始TP90与SL80.7来自OKX原委托截图：原始风险价格距离3.281、目标距离6.019；Planned RR≈6.019/3.281≈1.83R，满足最低严格>1.5R。最初4张对应合约数量约0.4 HYPE，初始毛资金风险1R估算≈3.281×0.4≈1.3124USDT。全笔加权Exit84.0385，毛盈约+0.023U、手续费-0.0284U、净亏约-0.005U，Net Actual R≈-0.005/1.3124≈-0.004R（按网页展示金额四舍五入）；最终近似净保本、非盈利单，不可只按第一笔+0.498U结算整笔。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 630,
+          "startIndex": 97240,
+          "endIndex": 97676,
+          "text": "【⑧ Result & Review】本笔已CLOSED：2026-11-04 Long Entry83.981共4张，11/04于86.572止盈2张，11/05于81.505平余下2张（用户明确确认系上移SL后自动触发），加权Exit84.0385；网页Gross+0.023U、Fees-0.0284U、Net≈-0.005U，Net Actual R≈-0.004R，为极接近净保本的微亏，不应计成Win。初始OKX截图TP90、SL80.7，Planned RR≈1.83R达标；新1H图结构为4H POI→下方流动性清扫→1H Bullish MSB和强势K→回调OTE买多。第一批已实现部分盈利，第二批改用上移止损自动保护退出；原始SL80.7与上移保护止损、实际填单价81.505分开处理。用户已确认分批止盈与上移止损均为当时允许的管理规则，因此本笔正式判为Good Loss。图中‘长上影应全平’属于事后改进建议，除非原计划有该条件，不认定未全平即违规。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 639,
+      "title_startIndex": 99841,
+      "paragraph_range": [
+        639,
+        662
+      ],
+      "observed_flow": "momentum_then_poi",
+      "interpretation": "空单独立规则B：1H MSB或强阴线后再回调，不强加HH多单镜像",
+      "title": "2｜ZEC/USDT Short｜2026年11月6日",
+      "evidence": [
+        {
+          "paragraph_index": 650,
+          "startIndex": 101451,
+          "endIndex": 101661,
+          "text": "【② HTF Context】两张图均为1H TradingView截图，其中用户标注‘4h 在OTE附近做空’，远端历史Fib画出4H回撤背景；灰色价格区间约在1293–1340附近，图上可见0.62/0.79等标尺与上方宽灰色区域。可据此记用户的高周期做空区域设想为4H OTE附近，但不能因为是1H截图就宣称已经独立验证4H Bearish MSB/Bias，也不能擅自将图上的任一Fib价写成唯一有效OTE锚点。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 651,
+          "startIndex": 101662,
+          "endIndex": 102071,
+          "text": "【③ 1H POI & Entry Setup】用户确认本笔为规则B：4H OTE附近建立做空Bias，1H价格进入POI后，必须先出现1H Bearish MSB或强势看跌K线，待反弹/回调POI再做空。复核两张用户提交的ZECUSDT 1H图后，修正先前误读：纽约时间11月5日12:00之前可见连续较大看跌实体K线，出现明显Bearish Displacement，下破此前局部1H低点，是潜在Bearish MSB/BOS背景；此看跌确认早于网页真实Short Entry1306.97（纽约11月6日07:20 EST）。随后价格自低位反弹重新回到灰色1H POI/4H OTE相关区域，用户在其标注位置计划回调做空。故不能再称‘入场前未出现任何1H看跌确认’或将本笔等同只碰POI就直接短空。具体MSB锚点、确认K精确收盘时刻仍可研究，但B规则允许‘强势看跌K线或MSB’，在图中已有事前强阴线的可见依据。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 652,
+          "startIndex": 102072,
+          "endIndex": 102465,
+          "text": "【④ Timing & Structure Check】更正：用户指出并经重新检查1H图确认，纽约时间2026-11-05 12:00前有数根大阴线，形成明显向下位移并跌过局部低点；纽约时间11/05 12:00相当北京时间11/06 01:00。实际网页Short Entry1306.97在纽约11/06 07:20（北京时间11/06 20:20），晚于该组看跌K线约19小时以上。价格随后从低点反弹至灰色POI区域，符合用户规则B中的‘先有1H空头确认→等回调做空’时间顺序。应区分早先的Bearish Displacement与后续回抽期间的强反弹：回抽较强不意味着之前从未出现确认。是否构成严格Internal/External MSB可精细标注被跌破Swing Low，但不影响已可见强看跌K线条件。原先因漏看11/05大阴线而判定入场确认不足，属于复盘观察错误，已纠正。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 653,
+          "startIndex": 102466,
+          "endIndex": 102775,
+          "text": "【⑤ Initial SL & Invalidation】用户确认本笔事前Initial SL=1362.26，并进一步明确2026-11-06实盘1362.26平仓是原始止损单自动触发成交，并非手动平空或移动止损。真实Entry1306.97、数量2张、实际Exit Fill1362.26来自交易网页；原始SL设置价1362.26及自动触发机制来自用户确认，网页周面板未展示原始订单字段。价格风险距离=1362.26−1306.97=55.29，按交易网页毛亏和价格差隐含计价估算初始资金风险1R≈1.1058U；图上1361.19仅为绘图参考，不用作真实SL。原始SL对应哪一1H/4H上方摆动高点尚属研究细节。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 654,
+          "startIndex": 102776,
+          "endIndex": 103128,
+          "text": "【⑥ Original TP & Target】用户明确确认事前Original TP=1127.00，来自用户确认而非周网页的原始止盈委托字段。网页实际Short Entry1306.97、Initial SL1362.26；目标价格空间=1306.97−1127=179.97，初始风险距离=1362.26−1306.97=55.29，因此原始Planned RR≈179.97/55.29≈3.26R，达到当时最低严格>1.5R。对应2张原始毛资金风险≈1.1058U，网页净亏-1.132U，实际净R≈-1.02R（含费）。图中短仓工具绿色下沿约1127.67是画图参考；实际Original TP=1127来自用户明确确认。目标所在的下方流动性/HTF结构层次尚未独立验证，不能从图上直接指定。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 656,
+          "startIndex": 103406,
+          "endIndex": 103876,
+          "text": "【⑧ Result & Review】修正并正式归类Good Loss。用户确认入场模型B：4H OTE确定空头候选位置，1H先出现Bearish MSB或强势看跌K，随后等价格回调至1H POI做空。重新检查两张1H图可见纽约11/05 12:00之前连续较大看跌K线/明显Bearish Displacement并下破局部低点，早于实际入场纽约11/06 07:20；其后价格反弹进入POI，满足先确认后回调的核心顺序。之前暂判Bad Loss是因我漏看该组阴线，并非用户已证实违背规则。网页实际Short Entry1306.97、Exit1362.26、Qty2、Net=-1.132U；用户确认Original SL1362.26、Original TP1127与原始SL自动触发，Planned RR≈3.26R（超过>1.5R），Net Actual R≈-1.02R。入场规则、RR筛选、止损纪律均有依据，故正式Good Loss；更精确的MSB枢轴、Fib锚点、回抽POI边界仍可作为研究字段，不再以早先错误观察列为违规。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 663,
+      "title_startIndex": 104890,
+      "paragraph_range": [
+        663,
+        687
+      ],
+      "observed_flow": "relaxed_bullish_candle_hh_pullback",
+      "interpretation": "强阳→HH→POI Limit；11/15说明当时已用，不推为11/15才生效",
+      "title": "1｜HYPE/USDT Long｜2026年11月10日",
+      "evidence": [
+        {
+          "paragraph_index": 674,
+          "startIndex": 106467,
+          "endIndex": 106648,
+          "text": "【② HTF Context】用户图注‘4H级别价格进入OTE’，灰色横向价格区域覆盖约69–74附近，是其开多的高周期回撤背景。截图周期为1H，并非独立4H图，因此只能将‘4H已到OTE’记录为用户当时的结构判断，不能自行证明4H Bullish MSB、日线偏见或4H看涨趋势已成立。图示在此前数日有明显下行序列，须区分HTF顺势回调与下跌趋势中的反弹尝试。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 675,
+          "startIndex": 106649,
+          "endIndex": 106846,
+          "text": "【③ HTF POI / Liquidity】截图左侧绘有较高波段Fib及灰色4H OTE区；图中真实网页Entry73.504位于灰色区域上方/内部附近。具体Fib 0/1锚点、OTE比例线及该价格所在OB边界未经精确交易前委托资料核实，不凭视觉断言已完全符合某个固定0.7–0.8区间。用户图中以‘1H OB块’作为更细的入场位置，需单独标注HTF OTE与LTF OB两个不同级别POI。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 676,
+          "startIndex": 106847,
+          "endIndex": 107263,
+          "text": "【④ 1H Reaction & Confirmation｜修正后的事前模型与变更原因】用户2026-11-15补充策略演变背景：旧方法是HTF POI后再等更低级别正式MSB，才考虑做多；实盘观察到不少强势上涨在低周期突破MSB后直接单边延续、不给理想回调Limit机会，因此放宽低级别确认门槛，避免完全依赖正式MSB确认。现这笔HYPE Long采用新B型：4H OTE提供区域，低级别（本图为1H）出现强势看涨K，之后价格必须形成HH（比可比较先前局部高点更高的高点），再等待价格回调至有效POI挂限价做多。这里减少了正式MSB硬条件，不取消强势位移/HH/回踩的步骤，也不意味着允许无回调时追价。用户提供的是观察与策略调整理由，尚未通过对照统计证明新规则在胜率、平均R、错过率上优于旧规则。OB为本单图上回调POI，不自动设为所有交易唯一入场POI。需核对强K、HH、回调成交三者均发生于网页真实Entry73.504之前。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 677,
+          "startIndex": 107264,
+          "endIndex": 107660,
+          "text": "【⑤ Entry Setup / Trigger｜补充第三张HH标注图】用户确认本单采用：4H OTE区域→低级别强势看涨K线→价格形成相对近端局部高点的Higher High（HH）→回调有效POI→Limit Long，不强制另外出现1H正式Bullish MSB。最新第三张局部截图红色矩形专门框出强势看涨K线与其后突破附近较小级别反弹高点的过程，蓝色圈点及右侧文字展示回调至1H OB区域做多的逻辑。结合此前第二图，可见局部内部HH与后续回调，弥补先前‘没有指出具体HH’的缺口；它并不证明较大一级的1H下跌趋势已反转或完成外部MSB。真实网页Entry73.504，北京11/10 21:15（纽约08:15 EST），图中仓位工具位于红框之后的回调区域，支持强K→内部HH→回调的交易顺序；仍未凭交易网页直接得到Limit委托类型或HH精确K线时间，保留为可细化资料而非凭空补造。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 678,
+          "startIndex": 107661,
+          "endIndex": 108137,
+          "text": "【⑥ Initial SL / Invalidation｜2026-11-15新增1H前低点依据】用户新提交2026-11-14 21:40纽约EST的HYPEUSDT 1H局部放大图，并明确解释：原始SL71.500设置在1H前低点72.480下方。真实网页Entry73.504、初始SL71.500、Qty6、Exit71.500；用户确认原始止损单自动触发。SL低于确认的1H前低点0.980 USDT（约1.36%相对于72.480），初始价格风险2.004，毛资金风险1R≈1.2024U。故此前怀疑该SL可能仅因过紧而缺乏结构依据，现在已找到明确的1H结构依据，不得再将SL置于4H灰色区内单独当作止损违规证据。不过仍需区分：1H前低点失守使1H入场Setup失效，不必然使整个4H OTE区域失效；需确认72.480属于入场前实际被保护的那个Swing Low，并核查开仓之前其有效性。新局部图多仓工具红色下沿约71.492，与真实SL71.500数值接近但仍以用户确认/网页数据为准；较早总览图中的66.738绘图价不可替代真实SL。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 679,
+          "startIndex": 108138,
+          "endIndex": 108559,
+          "text": "【⑦ Original TP & Planned RR】用户明确确认这笔HYPE Long原始Original TP=89.000，来源为用户确认而不是交易周面板的原始委托字段。原始Initial SL=71.500也由用户确认，网页真实Long Entry=73.504。因此风险距离=73.504−71.500=2.004，目标距离=89−73.504=15.496，事前Planned RR=15.496/2.004≈7.73R，超过严格>1.5R的风险收益筛选。原始6张按每张0.1HYPE估算初始毛风险1R≈1.2024U，网页净亏-1.246U，实际净R≈-1.04R（含费）。图示上沿89.045是参考画线并非用户确认的原始TP89；图示下沿66.738不是初始SL71.500。目标89虽然形式上给出较高RR，仍要检查在入场时间它是否对应真实可见的前高/流动性和价格到达路径，不能仅凭RR高自动认定入场符合规则或具备长期优势。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 688,
+      "title_startIndex": 110758,
+      "paragraph_range": [
+        688,
+        707
+      ],
+      "observed_flow": "momentum_then_poi",
+      "interpretation": "4H看跌→低级别向下推动→该段OTE反弹；不要求已证实正式MSB",
+      "title": "2｜ZHONGJI/USDT Short｜2026年11月11日",
+      "evidence": [
+        {
+          "paragraph_index": 699,
+          "startIndex": 112449,
+          "endIndex": 112659,
+          "text": "【② HTF Bearish Background】用户图中明确注释‘4h级别背景看空，出现强势的阴线，同时产生一根失衡区’，指向约11/05的明显向下K线/下跌位移。用户从4H熊市背景和IMB/FVG建立做空偏见；但所给为1H图而非独立4H，所以具体4H失衡区边界、4H破位/保护高点、日线方向和形成时刻不能完全从此图单独验证。此前从更高位下跌，随后11/09–11/10出现反弹，交易方向是高周期看跌背景下回调做空。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 700,
+          "startIndex": 112660,
+          "endIndex": 113018,
+          "text": "【③ OTE / POI｜2026-11-15澄清】用户最新明确：11月10日先发生一波低级别下跌，做空位置选在‘这波下跌的OTE附近’，而非把78.80作为止损必须保护的摆动高点。图中右侧单独的较小斐波那契从11/10附近下跌波段高低端点展开，反弹到其0.62–0.79附近的OTE带，用户在该波段的反弹位置寻找Short。左侧更大的Fib属于更高/另一段行情背景，不能与右侧小波段混为一谈。用户先前‘78.8 11月10号10点’暂作为该11/10下跌波段或起始区域的价格/时间线索，不能未经确认就把78.80定义成SL的受保护高点，也不应从SL83.11与78.80的距离直接推断止损过宽。需要确认更完整的Fib高、低锚点和实际订单时间才能精确画线；但‘低级别先跌、反弹本段OTE入空’的模型已由用户明确说明。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 701,
+          "startIndex": 113019,
+          "endIndex": 113443,
+          "text": "【④ Entry Reason / Trigger｜纠正入场次序】本笔ZHONGJI Short的正确用户叙述：①4H背景看跌，曾出现强势阴线并留下失衡区；②11月10日低级别先形成一波向下推动/明显下跌，作为本次做空入场的参考波段；③在这波下跌上画自身Fib；④等价格向上反弹至该下跌波段的OTE（约0.62–0.79回撤区）附近，回调位置入空；⑤交易周网页Short Entry=76.07，纽约11/10 20:19 EST（北京11/11 09:19）。用户之前补充‘78.8 11月10号10点’，理解为围绕11月10日这波下跌的波段位置/时间线索，而非已证实需要保护的唯一高点。不要误写为‘78.8是SL保护高点’，也不必再质疑‘哪里出现过低级别看跌确认’：用户所指的正是11月10日这波下跌及其后OTE回抽。是否严格构成Bearish MSB、具体Fib端点价、以及是否为精确的首回抽，尚属可选细化，不擅自添加原规则没要求的确认条件。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 702,
+          "startIndex": 113444,
+          "endIndex": 113942,
+          "text": "【⑤ Initial SL / Invalidation｜保护高点已由用户确认】用户进一步明确解释本笔止损之所以离11/10低级别OTE入场较远，是因为选择了纽约时间2026-11-03 23:00（EST，北京时间11/04 12:00）的前期结构高点82.90作为失效参考，原始SL设在其上方83.11；高点至SL的实际缓冲=83.11−82.90=0.21 USDT，约占82.90的0.25%。因此‘止损距离入场远’与‘结构高点上方缓冲大’不是一回事：本笔缓冲并不大，SL并非以11/10低级别下跌波段高点78.80为基础，也不是为了人为把RR变大而缩紧。用户确认Original SL设置价83.11，原始SL委托自动触发，交易网页真实Short Entry76.07、Exit Fill83.11、Qty0.39，初始价格风险距离7.04，毛资金1R≈2.7456U。具体11/03 23:00高点82.90及其在更高一级1H/4H结构中的地位来自用户说明，仍可结合原4H/1H交易前图研究，但不得再写‘SL结构依据未知’；旧图Short仓位工具红线82.99只是示意，不是实际SL。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 703,
+          "startIndex": 113943,
+          "endIndex": 114321,
+          "text": "【⑥ Original TP / RR｜风险价已精确确认】用户确认Original Initial SL=83.11，原始自动止损实际Exit Fill83.11；目标‘基本就是63’，按TP≈63.00记录（用户口述近似值，不伪称精确止盈订单价）。真实Short Entry76.07，初始风险距离=83.11−76.07=7.04，计划利润距离≈76.07−63=13.07，计划RR≈13.07/7.04≈1.8565R（约1.86R），满足严格>1.5R；由于TP为近似价，RR仍保留约号，但不再由于止损价格未知称为风险代理估算。真实0.39张，初始毛资金1R≈2.7456U，网页净损失−2.777U，Net Actual R≈−2.777/2.7456≈−1.01R（网页净PnL取舍入）。后续研究目标63对应HTF SSL/前低点及途中障碍。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 705,
+          "startIndex": 114626,
+          "endIndex": 115150,
+          "text": "【⑧ Result & Review｜入场及止损失效点已厘清】ZHONGJI/USDT Short：网页真实Entry76.07、Qty0.39、Exit Fill83.11、净亏−2.777U。用户确认Original SL83.11、原SL单自动触发、Original TP约63.00，事前初始风险=7.04，计划RR≈(76.07−63)/7.04≈1.86R（TP近似），初始毛1R≈2.7456U，净实际≈−1.01R，满足当时严格>1.5R筛选。经用户逐项确认，入场是4H看空/强阴线失衡→11/10低级别出现一波明确下跌→等该下跌波段价格反弹到本段OTE附近→做空，而非直接无确认触碰HTF OTE。止损较入场远，是因用户以纽约11/03 23:00前高82.90作为结构失效参考，在其上方仅留0.21设Original SL83.11；不应拿11/10的78.80当受保护高点，亦不应误称83.11较结构高点缓冲太宽。按已确认的交易前入场模型、RR及自动止损纪律，本笔Good Loss评价维持。可继续统计的策略研究问题是低级别OTE入场配合较早的高一级高点止损是否提高存活率、但降低RR/增大每笔资金风险；该研究不代表当时违规。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 708,
+      "title_startIndex": 115739,
+      "paragraph_range": [
+        708,
+        727
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "4H MSB锚点已补→4H OTE限价；未明额外确认不补造",
+      "title": "3｜XAU/USDT Long｜2026年11月12日–15日",
+      "evidence": [
+        {
+          "paragraph_index": 719,
+          "startIndex": 117377,
+          "endIndex": 117539,
+          "text": "【② 1D Context（用户截图注释）】用户在图上写‘1d急跌急涨，先下跌后面又出现强势的买盘，随后出现MSB’（原图文字按其显示理解）。这是用户提供的日线偏见：急跌后强买盘及结构转强。但用户此张截图本身是4H而非1D，不能仅凭4H图直接确认日线MSB具体破位位置、K线收盘时间或保护低点。需区分反弹动量与趋势转多成立。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 720,
+          "startIndex": 117540,
+          "endIndex": 117908,
+          "text": "【③ 4H Context / MSB｜突破参照高点已确认】用户进一步明确：本笔4H Bullish MSB所依据的被突破结构高点，是2026年10月28日15:00形成的高点。时间优先按用户TradingView图表显示口径记录（截图标签UTC−5）；不能未经确认直接把10/28 15:00称为纽约实际夏令时当地钟面时间，因为当日纽约使用EDT（UTC−4）。用户提供的4H截图可见此后一次强劲上涨突破先前相关高点并上探到约4160附近，因此之前‘突破哪个高点未明确’的主要复盘缺口已补全。注意这属于用户指定的MSB锚点；尚无独立逐K数据核对高点精确价格、突破K线收盘时间或内部/外部高点层级，不要擅自补出这些数值。按该高点被上破→4H结构转强候选→4H OTE回调Limit Long分析，不能因为后续跌破SL倒推MSB从未发生。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 721,
+          "startIndex": 117909,
+          "endIndex": 118146,
+          "text": "【④ 4H OTE / Entry Setup】用户图注‘在4h级别，OTE限价单做多’，在屏幕右中画出4H的Fib，0约对应前方高位4160.3，1对应回调低点附近，0.62/0.79区有灰色POI及绿色Long仓位工具。该笔显然按4H OTE限价回调模型评判，不能事后额外要求必须有1H或15m MSB确认；是否严格需要再确认以用户当时规则为准。真实成交Long Entry3938.7（北京11/12 16:56）；图示附近可读3938.6，相近但不直接替代真实成交。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 722,
+          "startIndex": 118147,
+          "endIndex": 118485,
+          "text": "【⑤ Original SL / Invalidation｜已确认低点下方结构止损】用户确认本笔XAU Long原始SL=3800，且明确补充止损设置理由：放在交易时所参考的低点下方。该低点的精确价格、具体K线与级别尚未由用户明确指出，故不能自行称为已验证的4H保护低点或Fib 1端点；但原始SL已有用户陈述的结构性摆放依据，不应再称止损位置完全无理由。用户此前已确认实际Exit Fill3800由原始止损委托自动触发，而非手动/移动止损。网页真实Long Entry3938.7、Qty10、Exit3800，风险价格距离138.7，初始毛1R约1.387U。绘图工具红线3801.2只是参考价，真实SL=3800。需要更精确结构评价时可再对应所保护低点与信号形成时间。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 723,
+          "startIndex": 118486,
+          "endIndex": 118855,
+          "text": "【⑥ Original TP / Planned RR】用户明确确认本笔Original Initial SL=3800，Original TP在4160.3附近（近似值而非精确订单字段）。网页真实Long Entry3938.7，风险距离=3938.7−3800=138.7，目标距离≈4160.3−3938.7=221.6，因此计划RR≈221.6/138.7≈1.60R，符合用户当时严格>1.5R最低筛选标准，但距离门槛仅约0.10R。原始SL/TP来源用户确认，真实Entry/Exit/Fees来自网页；图中绘图示意SL3801.2与Original SL3800区分，绘图TP4160.3与用户确认的‘附近’也应保留近似标注。目标4160附近为较高高点区候选，可研究中间阻力与到达可能性，不能用RR达标自动认定具有统计优势。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 725,
+          "startIndex": 119186,
+          "endIndex": 119623,
+          "text": "【⑧ Result / Review｜MSB参考高点补全，定级Good Loss】本笔XAU Long网页真实Entry3938.7、Exit3800、Qty10、Net Loss−1.414U，原始SL3800、TP≈4160.3（用户确认），计划RR≈1.60R，净实际R≈−1.02R。用户确认原始SL自动触发，且SL放在当时所参考低点下方；进一步明确4H Bullish MSB所突破的前高为10/28 15:00高点（按TradingView图示UTC−5时间口径先记录）。结合原截图4H强势向上突破该区域及4H OTE限价做多、用户确认入场/止损纪律，本笔按当前事前规则归类Good Loss：不因最后价格下跌或止损成交而定为Bad Loss。仍需将规则合规与策略统计优势分开：当时整体更大周期有下跌背景，突破并不保证趋势持续，深回撤后的胜率有待同类样本验证。精确MSB突破K线收盘、保护低点数值/层级是可选研究，不再把‘不知道突破哪个高点’列为阻碍评价的缺口。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 728,
+      "title_startIndex": 120116,
+      "paragraph_range": [
+        728,
+        745
+      ],
+      "observed_flow": "ote_only_confirmation_unknown",
+      "interpretation": "1D OTE做空；是否另有1H确认未知，不补None",
+      "title": "4｜QQQ/USDT Short｜2026年11月11日–17日",
+      "evidence": [
+        {
+          "paragraph_index": 739,
+          "startIndex": 121713,
+          "endIndex": 121944,
+          "text": "【② 截图与盘面背景】用户上传TradingView QQQUSDT Perpetual Swap Contract·OKX·1小时截图，截图日期2026-11-15 00:42 UTC−5（北京时间11/15 13:42）；当时截图标示价格≈673.10，低于真实Entry681.17，和用户当时所述持仓浮盈方向相符，但不是实时净PnL或可成交价格。历史行情先经历明显下跌，之后反弹至标注区域并再度转弱；图上没有用户明确写出额外的LTF MSB或强位移确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 740,
+          "startIndex": 121945,
+          "endIndex": 122148,
+          "text": "【③ 入场模型 / POI】图中右上橙色注释‘OTE 1D’，并在≈680.8至≈690一带画灰色区，体现按日线OTE反弹位置寻找做空。Fib在截图左侧用于显示此前下跌波段的回撤比率，黄色0.62/0.79；截图短仓工具画线Entry区域约680.80，与网页真实Entry681.17接近但并不相同。正式模型暂记‘1D下跌回撤至OTE区域→Short’，是否另有1H确认由后续用户说明，不能凭图擅自加入。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 741,
+          "startIndex": 122149,
+          "endIndex": 122631,
+          "text": "【④ Original SL / TP｜依据原截图修正初始计划】2026-12-05用户重新查看原始TradingView截图后修正此前记忆：‘705 和643 应该是我的初始止损和止盈，我提前跑了’。因此最新复盘以Original SL≈705、Original TP≈643作为用户回忆支持的近似初始计划，原图画线705.72/643.27提供佐证，但并非已核实的实际委托精确值。此前口述SL704为前期结构高点及曾误认为真实止损的记录，不再作为最终风险计算基准。入场681.17、0.21张，参考风险距离23.83、毛资金风险约5.0043U，初始计划RR≈(681.17−643)/(705−681.17)=1.60R，按近似值高于当时1.5R门槛。净盈利5.025U，实际净R≈+1.00R。若采用图示705.72/643.27，RR≈1.54R，净R≈+0.97R，亦仅为参考测算。止损模式为宽止损，前期高点704提供结构参考。650附近EQL/SSL是用户后续回忆的流动性目标，656附近是较保守的止盈位置，不再将其误作初始TP；其具体调整时点不详。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 743,
+          "startIndex": 123136,
+          "endIndex": 123531,
+          "text": "【⑥ 复盘结论｜OB结构止盈与心理因素】Win，净+5.025U、实际净R约+1.00R。日线OTE做空，宽止损，原图及用户回忆支持初始SL≈705、TP≈643，计划RR≈1.60R（按近似值满足>1.5R）。第一批于短期低点附近止盈；第二批提前退出，新增用户说明及OB标注截图支持以下方看涨OB潜在反应区为止盈参考，同时用户明确表示担心利润回吐。结构理由与情绪动机可并存，不能仅因提前退出或担忧回吐定为Bad Win，也不能仅凭OB标注认定完全符合事前管理规则。按统一规则六，在管理标准尚未明确时记录为结构参考下的主动提前止盈（Discretionary Exit at OB），心理标签Fear of Profit Giveback；质量仍为Win、Good/Bad暂不正式评级。后续研究对比固定目标与OB提前止盈/分批管理的净R和期望值，具体OB周期及边界未核实，避免事后行情倒推。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 746,
+      "title_startIndex": 123902,
+      "paragraph_range": [
+        746,
+        763
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "4H OTE背景+1H小段OTE限价；未明确正式MSB不得事后强加",
+      "title": "5｜EWT/USDT Short｜2026年11月13日–20日",
+      "evidence": [
+        {
+          "paragraph_index": 757,
+          "startIndex": 125445,
+          "endIndex": 125660,
+          "text": "【② 截图与HTF背景】用户提供TradingView EWTUSDT Perpetual Swap Contract·OKX·4小时截图，标示纽约2026-11-15 00:42 UTC−5（北京时间11/15 13:42）；当时画面价格≈96.71，低于真实Short Entry99.36。盘面自十月以来整体看跌，11月初加速下跌至较低区域，随后反弹至右侧小型回撤区。截图用户文字明确‘4h高时间框架 等待价格进入OTE’。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 758,
+          "startIndex": 125661,
+          "endIndex": 125888,
+          "text": "【③ 入场确认 / LTF POI】截图第二个注释为‘1h 价格回测小级别ote 限价单做空’。因此分层记录为：4H高时间框架下跌背景→等待更高周期OTE区域→1H下跌/小级别OTE回抽位置限价Short。图中同时存在左侧较大Fib与11月11日前后较小的Fib：1H小回撤Fib黄色0.62/0.79区位于右侧、标注99.31附近。应区分4H OTE作为背景和1H OTE作为执行位；没有明确要求的额外1H MSB不得事后强加。网页真实成交99.36。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 759,
+          "startIndex": 125889,
+          "endIndex": 126188,
+          "text": "【④ Original SL / TP｜原始计划价格已确认】用户确认原始止损约103、原始止盈约85.64，与原始截图仓位工具SL102.99/TP85.64一致。真实Entry99.36、初始0.5张，以102.99作为近似SL计算风险距离3.63、初始毛资金风险1R≈1.815U，目标距离13.72、Planned RR≈3.78R，高于事前最低>1.5R要求；实际净收益4.359U、Net Actual R≈+2.40R。原始委托精确价格未独立核实，保留近似性质；若SL为103，计划RR约3.77R、净R约+2.40R。止损对应的具体结构高点尚未确认；持仓中已确认发生移动止损，详见⑤。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 761,
+          "startIndex": 127244,
+          "endIndex": 127685,
+          "text": "【⑥ 复盘结论】已全平，结果Win，净+4.359U，约+2.40R。入场模型：4H看跌背景及4H OTE，1H小级别OTE限价做空。原始SL约103、TP约85.64，参考图示SL102.99计算初始1R约1.815U、计划RR约3.78R，满足>1.5R要求。出场管理已补齐主要理由：91.87平44%为主动提前锁定利润；89.61平50%为OB支撑处的结构止盈；92.99平4%为移动止损触发；79.97平2%为之前未平完的残余仓位清理，不是主动保留底仓。最后2%的成交照常计入整笔实际盈亏，不用于评价趋势延伸管理。第一批主动锁定利润不自动认定情绪性违规，第二批具有用户确认的结构依据，移动止损保护了剩余浮盈。现有证据未发现明确违反事前规则的行为，但具体止损保护高点、分批管理是否预先约定、仓位纪律以及移动止损调整细节未核实，因此保留Win，质量暂不正式评级。主要出场复盘完成，不重复追问残余仓位；后续可比较固定SL/TP与分批止盈管理的长期净R，不根据事后价格断言最优退出。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 764,
+      "title_startIndex": 127982,
+      "paragraph_range": [
+        764,
+        780
+      ],
+      "observed_flow": "htf_then_ltf_formal_structure",
+      "interpretation": "4H MSB+4H OTE→1H MSB；入场订单/回踩点未知",
+      "title": "6｜CL/USDT Long｜2026年11月18日",
+      "evidence": [
+        {
+          "paragraph_index": 775,
+          "startIndex": 129459,
+          "endIndex": 129835,
+          "text": "【② HTF结构与OTE｜图示观察】用户于2026-12-05提供CLUSDT 1小时历史复盘图，截图标记北京时间14:07，横轴为11月9日至22日前后。左侧先大跌，后反弹并突破图中标记4h MSB的约87.85附近高点，随后在约87–88区域震荡；11月16–17再次明显下跌。图示Fib大致以88.55和83.45为两端，0.62–0.79约85.40–84.55；价格回到深回调区。注意11月17下跌已突破11月12日附近的内部回调低点，用户确认4H主要受保护低点为左侧Fib 1.0约83.45；从截图可见，开仓前11月17日低点仍高于该受保护低点，故虽然内部结构受损，按用户当时的结构定义主要4H看涨逻辑尚未因低点被破而失效。下跌力度较强、回撤深度超过常用OTE边界后的反弹确认质量可列为研究变量，不将其事后升级为当时未设定的强制过滤规则。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 776,
+          "startIndex": 129836,
+          "endIndex": 130050,
+          "text": "【③ Entry Reason / Trigger｜入场模型已确认】用户明确确认本单入场逻辑：4H看涨MSB建立看多预期→等待4H OTE回调→1H看涨MSB作为低周期确认→Long。实际Entry84.46，图示仓位工具Entry84.54仅为绘图示意。4H受保护低点已确认约83.45；1H突破的精确参照高点、回踩触发位置及委托方式未独立核实。图为事后截取，后续K线不纳入开仓时已知条件；不可因最终亏损反推入场信号必然无效。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 777,
+          "startIndex": 130051,
+          "endIndex": 130294,
+          "text": "【④ Original SL / TP｜原始计划已确认】用户确认截图中的初始SL82.47、原始TP88.68。以真实Entry84.46计算，初始风险距离1.99，目标距离4.22，初始毛资金风险1R=11×0.1×1.99=2.189U，Planned RR≈2.12R，符合事前最低>1.5R要求。实际净亏−2.248U，Net Actual R≈−1.03R。实际Exit82.50与原始SL82.47分别记录；用户确认原始止损自动触发，82.50为实际成交价，非主动提前止损。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 778,
+          "startIndex": 130295,
+          "endIndex": 130495,
+          "text": "【⑤ 执行与复盘重点】原始SL82.47自动触发，全仓11张实际于82.50成交，净亏−2.248U，约−1.03R。开仓前4H主要受保护低点约83.45尚未被跌破，1H看涨MSB为用户确认的入场触发；事前计划RR约2.12R达标。值得研究的是强势下跌、较深回撤及内部低点破位是否降低随后1H看涨MSB的成功率。原始SL在主要低点下方约0.98，具体缓冲设置依据未知；不因宽度或事后走势直接判定错误。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 779,
+          "startIndex": 130496,
+          "endIndex": 130853,
+          "text": "【⑥ 复盘结论】Good Loss（针对已确认的入场模型和止损执行；账户风险上限合规性未核实）。用户确认4H看涨MSB→4H OTE回调→1H看涨MSB确认做多，4H受保护低点约83.45，开仓前主要低点尚未被跌破。初始SL82.47、TP88.68，原始1R=2.189U，计划RR≈2.12R，符合当时>1.5R要求；原始止损自动触发，实际Exit82.50，净亏−2.248U，Net Actual R≈−1.03R。未发现已确认的入场或出场规则违规，不能由单笔亏损否定交易模型的长期期望。研究标签：强势逆向回调／内部结构破位／深回调后的1H MSB；对比相同模型不同回调力度及确认质量下的结果，不将新过滤条件追溯为历史违规。具体仓位是否符合当时账户风险上限、精确入场触发及止损缓冲依据未核实。主要复盘完成。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 781,
+      "title_startIndex": 130941,
+      "paragraph_range": [
+        781,
+        798
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "1H IMB预挂，不是等此次扫低后再确认",
+      "title": "7｜ZEC/USDT Long｜2026年12月6日–7日",
+      "evidence": [
+        {
+          "paragraph_index": 792,
+          "startIndex": 132456,
+          "endIndex": 132603,
+          "text": "【② 结构背景｜用户标注与图示观察】2026-12-06北京时间22:01提供1H图。12月4日前后强势看涨位移，突破此前标注MSB的约878高点，后冲高至960以上。12月5日出现强烈下跌位移，回到低位震荡。截图未提供完整日线、4H图或主要受保护低点的定义；不能据1H图确认更高周期Bias。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 793,
+          "startIndex": 132604,
+          "endIndex": 132890,
+          "text": "【③ Entry Reason / Trigger｜限价入场已确认】用户图注：‘清扫下方流动性，同时价格回落到失衡区，上方存在等高点，止损放在波段低点下方’。用户确认是在1H IMB区域提前挂限价单做多，而非等待SSL清扫后主动确认进场。入场分类：Limit Entry（预挂限价单），POI为1H IMB（图示约795–806，视觉估算），背景为强势看涨位移/MSB，局部SSL清扫为其流动性逻辑。实际Entry792.99，图示Entry795.06仅示意。挂单时是否已发生其他清扫及具体触及先后未核实；本次不以扫后重新确认或额外MSB为入场前置条件，不事后增设规则。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 794,
+          "startIndex": 132891,
+          "endIndex": 133185,
+          "text": "【④ Original SL / TP｜原始计划已确认】用户明确确认原始SL=780、原始TP=933。真实Entry792.99，数量6张，初始风险距离12.99（约1.64%），目标距离140.01（约17.66%），Planned RR=140.01÷12.99≈10.78R，符合最低>1.5R要求。按实际成交推算合约计价单位0.01，初始1R=12.99×6×0.01=0.7794U，净Actual R=0.135÷0.7794≈+0.173R。绘图工具红界780.79、绿界932.94仅为图示，不再用于原始RR计算。用户所述止损放在局部波段低点下方、上方等高点为目标依据。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 797,
+          "startIndex": 134453,
+          "endIndex": 134785,
+          "text": "【⑥ 评级闭环｜Good Win】净+0.135U、约+0.17R。已确认1H IMB提前限价入场、SL780、TP933、计划RR10.78R达标；用户明确强势阴线出现后未立即退出，而是在持续下跌接近保本后主动全平；提前平仓尚无成熟固定规则。此前已确认允许主动防御，按当时已知核心规则保留Good Win，不将酌情延迟退出认定为已验证机械信号。未发现明确违反事前分批止盈规定的证据；不因浮盈回吐直接判Bad Win。评级与改进分开：执行合规不代表管理最优，持仓管理存在害怕少赚、缺乏明确分批兑现方案的问题。研究标签：1H IMB Limit Entry／高计划RR／浮盈回吐／害怕少赚／延迟防御／接近保本主动退出。若后来确认本笔另有事前强制减仓规则，再复核评级。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 799,
+      "title_startIndex": 134912,
+      "paragraph_range": [
+        799,
+        808
+      ],
+      "observed_flow": "reaction_candle_flexible_pullback",
+      "interpretation": "以最新p808为准：先信号阳线再等回调，参考高点；实际计划关联候选",
+      "title": "8｜CL/USDT Long｜2026年12月7日–8日",
+      "evidence": [
+        {
+          "paragraph_index": 802,
+          "startIndex": 135311,
+          "endIndex": 135455,
+          "text": "【② 结构背景｜4H】图中标记MSB约84.2附近、4H IMB灰色区约82.0–82.8（视觉估算）及下方SSL。11月25日前后低位反弹、突破图示结构高点，12月初冲高后强势回落至失衡区附近，并出现局部低点下探及反弹。记录用户标注的结构位置，日线/周线Bias及主要受保护低点未确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 803,
+          "startIndex": 135456,
+          "endIndex": 135625,
+          "text": "【③ Entry Reason / Trigger｜图示事前计划】根据图中MSB、IMB 4H、SSL及用户文字‘在这个阳线上方做多’，暂记4H看涨MSB背景→回落至4H IMB并清扫局部SSL→以标注阳线为入场触发参考，在其上方挂单做多。用户明确尚未成交，不假定入场已触发；具体委托类型（买入止损/限价等）及实际触发价未知，待后续确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 804,
+          "startIndex": 135626,
+          "endIndex": 135923,
+          "text": "【④ Planned Entry / Initial SL / Original TP】绘图仓位工具Entry83.05、SL81.43、TP86.71，图中文字另标‘sl 81’及‘86.7’。以仓位工具计算参考风险距离1.62、目标距离3.66、Planned RR≈2.26R；若实际SL为81且其他参数不变，则参考RR约1.79R。图示值原为事前参考。2026-12-10后续复盘用户明确确认Original SL=81.43，文字81不作为实际止损；实际风险按真实Entry82.90重新计算，详见后续成交核对。止盈对应前期约86.7结构高点，止损在近期低位下方；具体结构锚点待确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 805,
+          "startIndex": 135924,
+          "endIndex": 136038,
+          "text": "【⑤ 执行状态】Pending Order，用户报告未成交。截图显示当时价格约83.39，只作为截图快照，不据此推断成交、取消或触发。后续区分成交、取消、失效及未成交等结局，只有成交后才补充真实Entry、数量、费用与持仓管理。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 806,
+          "startIndex": 136039,
+          "endIndex": 136111,
+          "text": "【⑥ 复盘状态】仅保存事前交易计划，暂不评Good/Bad，不并入11月18日CL Short历史复盘；原始截图保留，防止事后修改计划影响评价。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 808,
+          "startIndex": 136187,
+          "endIndex": 138320,
+          "text": "【2026-12-10 后续图与实际成交核对｜暂按同一计划候选】用户在被问及12/07实际Entry82.90的CL Long是否为12/06挂单后提交同一绘图计划的更新4H图（2026-12-10 21:56 UTC+8）。图示Entry83.05、SL81.43（文字sl 81）、TP86.71与原计划一致，暂按同一笔候选继续复盘，实际委托匹配尚无原始订单号独立核实，用户现明确确认原始SL81.43，TP86.71仍为图示参考，不重复新增交易，不覆盖12/09历史回算记录。week-2026-12-07.html实际开仓12/07 07:09、Entry82.90、18张，12/07 23:09在82.71平16张（毛亏0.304U），12/08 05:47在81.12平2张（毛亏0.356U），加权Exit82.533333，毛亏0.660U、手续费0.144U、净亏0.804U，持仓22小时38分。合约计价由实际毛盈亏推算为0.1。用户确认原始SL以81.43为准，不再使用81。实际Entry82.90、初始价格风险1.47、18张、合约计价0.1，初始1R=2.646U；按图示TP86.71暂算计划RR≈2.59R，净Actual R≈−0.304R。4H截图持仓期反弹高点视觉约84.8，价格MFE约1.29R（4H截图估算，图示支持1R触达、2R未触达，非完整分钟线回算",
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 809,
+      "title_startIndex": 138323,
+      "paragraph_range": [
+        809,
+        825
+      ],
+      "observed_flow": "excluded_pa_attempt",
+      "interpretation": "非主模型小风险PA尝试",
+      "title": "9｜CL/USDT Short｜2026年11月18日–19日",
+      "evidence": [
+        {
+          "paragraph_index": 820,
+          "startIndex": 139840,
+          "endIndex": 140056,
+          "text": "【② 结构背景｜截图观察】用户提供CLUSDT 15分钟历史复盘图，截图时间2026-12-06 22:29 UTC+8。前期下跌、反弹形成约84.85附近的pre high，随后再次下跌至82.6–82.8附近；开仓前反弹未达图示前高，出现较低高点及上影线明显的看跌K线。用户图注将看跌Pin Bar作为做空依据。截图仅提供15m，不能据此独立确定日线/4H Bias；当天早先CL Long已止损，但不得因此推断本次是报复交易。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 821,
+          "startIndex": 140057,
+          "endIndex": 140294,
+          "text": "【③ Entry Reason / Trigger｜图示PA模型】暂记下跌结构→反弹未触及前高（Lower High候选）→看跌Pin Bar→Short，归类为PA反弹做空模型，而非已确认的BSL sweep或OTE模型。实际Entry83.89，图示仓位工具Entry84.00。具体信号K线、是否等待收盘、入场委托方式及高周期方向仍待用户确认。 用户补充本单并非按照原来的主交易逻辑执行，因此有意采用小仓位。单独归类为非主模型PA尝试，不混入原ICT主模型的绩效样本。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 822,
+          "startIndex": 140295,
+          "endIndex": 140655,
+          "text": "【④ Original SL / TP｜原始计划已确认】用户确认初始SL84.50、原始TP82.83。以真实Entry83.89、11张及合约计价0.1U/张/价格单位计算，初始风险距离0.61，毛资金风险1R=0.671U，目标距离1.06，Planned RR≈1.74R，符合当时>1.5R要求；实际净盈+1.074U，Net Actual R≈+1.60R。图示SL84.51仅为绘图参考，不再用于实际R计算。用户解释Pin Bar上影线很长，因此刻意不把止损放在影线最高点上方，采用84.50较紧止损；该止损不是完整Pin Bar高点失效止损，具体替代结构锚点未明确。其风险为价格重新进入影线范围即可触发止损，未必代表整个Pin Bar形态失效。不因本次盈利证明该止损方案优越，也不将其他模型的规则追溯套用。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 824,
+          "startIndex": 140954,
+          "endIndex": 141299,
+          "text": "【⑥ 复盘结论】Win（净+1.074U，+1.60R）。非原有主模型的PA尝试性交易，图示入场逻辑为15m下跌结构、反弹未触及前高及看跌Pin Bar；用户明确采用小仓位尝试，因信号K线上影线很长而不将SL放在影线最高点上方，采用较紧SL84.50。原始TP82.83自动触发，计划RR约1.74R达标，初始资金风险0.671U。单独标签：非主模型／PA Pin Bar／小风险尝试／影线内紧止损。保留真实盈亏及整体账户统计，但不混入ICT主模型胜率及期望值统计；由于PA尝试的事前规则、替代止损结构锚点和账户风险上限未明确，不正式归为Good Win或Bad Win。研究重点为长影线条件下紧止损与完整影线上方止损的差异，需同等资金风险下比较，不能由单次盈利倒推有效性。已完成主要复盘。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 826,
+      "title_startIndex": 141379,
+      "paragraph_range": [
+        826,
+        836
+      ],
+      "observed_flow": "excluded_event_driven",
+      "interpretation": "消息驱动，用户明确跳过技术复盘",
+      "title": "10｜TTWO/USDT Long｜2026年11月18日–19日",
+      "evidence": [
+        {
+          "paragraph_index": 836,
+          "startIndex": 142607,
+          "endIndex": 142895,
+          "text": "【简要记录】北京时间2026-11-18 23:18开仓，11/19 17:22全平，Entry214.264643、Exit217.31、0.28张，毛盈+0.853U、手续费−0.0422U、净盈利+0.811U（交易面板week-2026-11-16.html）。用户说明当时因GTA 6发布相关消息做多一波，并明确本笔不用考虑。归类为Event-driven Trade（消息驱动交易），不展开技术复盘，不纳入ICT主模型胜率及期望值统计；真实盈亏仍保留在账户总体统计。原始SL/TP与R值未提供，不补造、不评级。这里仅记录用户当时的交易动机，不独立核实游戏发行事件。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 837,
+      "title_startIndex": 142897,
+      "paragraph_range": [
+        837,
+        853
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "强K/MSB背景OTE限价；HTF/LTF周期未知，倾向Good非正式评级",
+      "title": "11｜HYPE/USDT Long｜2026年11月18日–19日",
+      "evidence": [
+        {
+          "paragraph_index": 848,
+          "startIndex": 144399,
+          "endIndex": 144609,
+          "text": "【② 结构背景｜截图观察】用户提供HYPEUSDT 1小时历史复盘图，截图时间2026-12-06 22:56 UTC+8。11月14–15明显下跌，随后反弹出现标注的强势K线及MSB；11月17上涨至约71。图示Fib锚点约64.9至71.0，0.62–0.79回撤区约67.2–66.2（视觉估算），11月18日晚价格回到该区域。MSB及OTE具体时间级别、日线与4H方向仍待核实，不凭1H截图推定HTF Bias。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 849,
+          "startIndex": 144610,
+          "endIndex": 144780,
+          "text": "【③ Entry Reason / Trigger｜图示OTE限价模型】用户图注‘在ote位置限价单做多’，暂记强势上涨位移及看涨MSB背景→上涨波段OTE回调→限价Long。实际Entry66.601，图示Entry66.687。未见用户要求额外扫后确认或回调后的1H MSB，不擅自增设。具体HTF/LTF分工及订单触发细节待用户确认。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 850,
+          "startIndex": 144781,
+          "endIndex": 145163,
+          "text": "【④ Original SL / TP｜原始计划已确认】用户确认初始SL65.655、原始TP70.770。以实际Entry66.601、6张及合约计价0.1U/张/价格单位计算，初始风险距离0.946，目标距离4.169，初始毛资金风险1R=0.5676U，Planned RR≈4.41R，满足当时>1.5R要求；实际净亏−0.640U，Net Actual R≈−1.13R。实际Exit65.600与原始SL65.655分别记录；用户确认原始SL自动触发。用户补充SL65.655以左侧OB（订单块）为依据，归类为局部OB结构止损（OB-based SL），而非整个Fib波段低点止损。SL高于图示Fib 1.0约64.9，补图已标注左侧OB水平参考线，图示止损位于该线略下方；补图无价格轴，OB精确边界及缓冲距离不另作数值推断；不因较紧止损直接认定违规。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 852,
+          "startIndex": 145378,
+          "endIndex": 145704,
+          "text": "【⑥ 复盘结论】Loss（净−0.640U，约−1.13R），执行倾向Good Loss。图示强势上涨/MSB后OTE限价做多；用户确认左侧OB为止损依据，补图进一步标出OB参考线，止损在参考线略下方。初始SL65.655、TP70.770，1R=0.5676U，计划RR约4.41R达标，原始止损自动触发，实际Exit65.600，未发现已确认执行环节存在违规。具体高周期Bias、MSB与OTE级别、账户风险上限尚未核实，故不作为完全合规的正式Good Loss样本计入已判统计。主要复盘已完成，不因止损后反弹或单笔亏损否定OB止损；研究标签为OTE Limit Entry／OB-based SL，后续与Swing SL在相同资金风险下分组比较。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 854,
+      "title_startIndex": 145839,
+      "paragraph_range": [
+        854,
+        871
+      ],
+      "observed_flow": "poi_limit_recorded",
+      "interpretation": "MSB强K背景OTE预挂；明确无额外低级别确认，具体周期未知",
+      "title": "12｜EWY/USDT Long｜2026年11月16日–20日",
+      "evidence": [
+        {
+          "paragraph_index": 865,
+          "startIndex": 147366,
+          "endIndex": 147583,
+          "text": "【② 结构背景｜截图观察】用户提供EWYUSDT 1小时历史复盘图，截图时间2026-12-08 21:39 UTC+8。11月9–10日及11月11日附近出现两段标注强势K线与MSB，价格随后上涨至150附近。图示Fib锚点约132.8–150.7，0.62–0.79区间约139.5–136.5（视觉估算）；11月16日开仓附近价格回到深回调区域。图为1H截图，不独立推定MSB及OTE所依据的高周期，也不将后续走势纳入事前证据。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 866,
+          "startIndex": 147584,
+          "endIndex": 147776,
+          "text": "【③ Entry Reason / Trigger｜用户已确认】用户图注‘回调OTE做多’，并明确确认在OTE区域提前挂限价单做多，不等待额外低级别确认。归类为强势看涨位移＋MSB→OTE Limit Long；真实Entry137.45，绘图仓位工具参考Entry137.28。按本笔选定的限价模型评价，不因未等额外低级别确认直接判违规。MSB及OTE具体高周期仍未明确，不作推定。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 867,
+          "startIndex": 147777,
+          "endIndex": 148060,
+          "text": "【④ Original SL / TP｜按原始止损估算】用户要求按实际止损计算。原始委托精确值未明确提供，暂采用截图仓位工具标注SL129.89、TP151.31作为估算基准，而非文字取整标注129/151或后续实际退出价。真实Entry137.45、数量0.21张，风险距离7.56，初始毛资金风险1R=1.5876U，目标距离13.86，Planned RR≈1.83R，实际净盈0.094U，Net Actual R≈+0.059R。若真实原始止损为其他价格则据此修正。图示SL位于Fib波段低点下方，属于较宽结构止损候选；原始委托及具体结构锚点未经独立核实。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 869,
+          "startIndex": 148971,
+          "endIndex": 149410,
+          "text": "【⑥ 评级闭环｜Good Win】净+0.094U，按图示原始SL暂估+0.059R（接近保本）。用户确认强势上涨/MSB后在OTE区域提前挂限价单做多，不等待额外低级别确认；具体高周期未明确，不作推定。图示SL129.89、TP151.31，初始1R=1.5876U，计划RR约1.83R；按取整参考129/151亦约1.60R，均满足当时>1.5R。用户确认出现强势阴线后主动退出符合当时交易规则，允许防御性平仓，不强制固定SL/TP；第一批138.49平90.48%属于反向力度主动防御，第二批133.73平0.02张属于未完全平仓的残余仓位清理。按已确认主交易逻辑正式评为Good Win（主动防御性退出），评级闭环完成。残余仓位单独记操作执行问题、全部成交计入实际盈亏；不作为独立持仓策略。原始委托精确值仍为图示估算，反向力度退出的具体机械阈值及长期有效性留作研究，不影响本次评级。研究标签：OTE Limit Entry／宽止损候选／反向力度主动防御／残余仓位清理。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "title_paragraph_index": 872,
+      "title_startIndex": 149667,
+      "paragraph_range": [
+        872,
+        889
+      ],
+      "observed_flow": "momentum_then_poi",
+      "interpretation": "1H强阴→左侧OB限价；明确无需额外更低级别确认",
+      "title": "13｜ETH/USDT Short｜2026年11月17日–19日",
+      "evidence": [
+        {
+          "paragraph_index": 883,
+          "startIndex": 151255,
+          "endIndex": 151496,
+          "text": "【② 结构背景｜图示】用户提供Bitstamp ETHUSD 1H图，截图2026-12-08 21:57 UTC+8。图示前期明显下跌，11月15日后进入横盘；11月16日晚附近上扫约1856水平参考线之上流动性，随后回落；11月17日晚附近标注强势阴线及Bearish OB，图示OB入场参考1815.5。截图为Bitstamp现货参考，真实交易为OKX永续，绘图价格及时间不能取代实际成交。高周期Bias及具体信号级别尚待核实；仅记录图示1H证据，不把清扫直接等同正式MSB。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 884,
+          "startIndex": 151497,
+          "endIndex": 151697,
+          "text": "【③ Entry Reason / Trigger｜用户已确认】图注‘强势K线，订单块做空’。用户明确确认1H强势阴线出现后，直接在左侧Bearish OB预挂限价单做空，不等待额外低级别确认。归类为BSL Sweep＋1H Bearish Displacement＋OB Limit Entry（力度确认型）；实际Entry1816.74。按本笔所选模型评价，不因缺少额外低级别MSB直接判定违规。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 885,
+          "startIndex": 151698,
+          "endIndex": 152081,
+          "text": "【④ Original SL / TP｜图示估算】图注SL1867、TP1 1735.83；仓位工具边界SL1868.7、TP1735.3，另有参考线1867.4与1737.3。止损位于图示清扫高点上方，暂归类宽结构止损。以图注SL1867、TP1 1735.83及实际Entry1816.74计算：风险距离50.26，目标距离80.91，初始1R=50.26×0.55×0.1=2.7643U，Planned RR≈1.61R，Net Actual R≈+1.55R；若原始SL为1868.7，按相同TP1计算RR≈1.56R，1R=2.8578U，净R≈+1.50R。两者均满足当时严格>1.5R规则，原始委托精确值待确认；近似价格差异本身不阻碍评级。用户确认将市场判断为震荡区间，选择区间下沿作为主要平仓目标；TP1对应区间底部附近，不推定存在未提供的TP2。",
+          "truncated": false
+        },
+        {
+          "paragraph_index": 887,
+          "startIndex": 152447,
+          "endIndex": 152736,
+          "text": "【⑥ 评级闭环】Win，净+4.297U、按图注原始SL暂估+1.55R。图示Sweep、1H看跌位移、左侧Bearish OB限价入场、清扫高点上方结构止损及RR达标有依据；用户确认不等待额外低级别确认，并确认判断震荡区间后在区间底部直接平仓，主要仓位成交与图注TP1一致。按已确认主交易逻辑评为Good Win（区间目标兑现），自动委托机制不是评级障碍。用户已确认0.01张属于未平完的残余仓位，仅记录清仓操作问题，全部盈亏仍计入整笔，不作为独立管理策略样本。主要评级闭环完成，维持Good Win。原始SL精确值仍按图示估算，不影响RR达标判断。EWY此前入场待补项保留。",
+          "truncated": false
+        }
+      ]
+    }
+  ]
+}

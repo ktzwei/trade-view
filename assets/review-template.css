@@ -92,6 +92,42 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
 .section-head p:empty { display: none; }
 .plan-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; align-items: start; }
 .entry-row { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.entry-intro { color: var(--muted); font-size: 12px; margin: -4px 0 15px; }
+.personal-models legend { color: var(--ink); font-weight: 600; }
+.personal-models .choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.personal-models .choices label { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 10px; }
+.personal-models .choices label:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+.personal-models .choices input { position: static; width: 16px; height: 16px; opacity: 1; flex-shrink: 0; margin: 3px 0 0; accent-color: var(--accent); }
+.personal-models .choices span,.personal-models .choices input:checked+span { border: 0; padding: 0; background: none; }
+.personal-models .choices strong { display: block; font-size: 12px; font-weight: 550; }
+.personal-models .choices small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.setup-rules { margin: 10px 0; }
+.setup-rules>div { display: grid; grid-template-columns: 90px minmax(0,1fr); gap: 10px; padding: 8px 0; }
+.setup-rules dt { color: var(--muted); }
+.setup-rules dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.entry-methods legend { color: var(--ink); font-weight: 600; }
+.entry-methods .choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.entry-methods .choices label { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--line); border-radius: 6px; padding: 11px 10px; background: #fff; }
+.entry-methods .choices label:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+.entry-methods .choices input,.entry-details .choices input { position: static; width: 16px; height: 16px; opacity: 1; flex-shrink: 0; margin: 3px 0 0; accent-color: var(--accent); }
+.entry-methods .choices span,.entry-methods .choices input:checked+span { border: 0; padding: 0; background: none; }
+.entry-methods .choices strong { display: block; font-size: 12px; font-weight: 550; }
+.entry-methods .choices small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+.entry-combination { font-size: 11px; color: var(--accent); margin: 10px 0 12px; overflow-wrap: anywhere; }
+.entry-details { border-top: 1px solid var(--line); padding: 12px 0 0; margin-top: 12px; min-width: 0; }
+.entry-details>summary { color: var(--ink); font-size: 12px; font-weight: 500; line-height: 1.8; }
+.optional-label { color: var(--muted); font-size: 11px; font-weight: 400; margin-left: 8px; }
+.selection-preview { color: var(--accent); font-weight: 400; font-size: 11px; display: block; margin-left: 14px; overflow-wrap: anywhere; }
+.entry-details .choices label { align-items: flex-start; gap: 7px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 5px; }
+.entry-details .choices label:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+.entry-details .choices span,.entry-details .choices input:checked+span { border: 0; padding: 0; background: none; }
+.entry-guide h3 { font-size: 12px; margin: 16px 0 8px; }
+.guide-item { padding: 9px 0; border-top: 1px solid #e8eee8; font-size: 12px; }
+.guide-item>summary { color: var(--accent); overflow-wrap: anywhere; }
+.guide-item p { margin: 8px 0; line-height: 1.8; }
+.guide-boundary { color: var(--muted); }
+.guide-source { display: inline-block; font-size: 11px; text-decoration: underline; padding: 5px 0; }
+.combination-example { background: var(--soft); border-radius: 5px; padding: 12px; font-size: 12px; line-height: 1.8; margin-top: 12px; }
 .strategy-picker { max-width: 300px; }
 body[data-review-scope=research] .entry-row { grid-template-columns: 1fr 1fr; }
 body[data-review-scope=simple] .choices label:has(input[value=""]) { display: none; }
@@ -201,6 +237,16 @@ body.capture .review-app { width: min(100%,1060px); }
   .research-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:550px) {
+  .personal-models .choices { grid-template-columns: 1fr; }
+  .personal-models .choices label { min-height: 60px; padding: 10px; }
+  .personal-models .choices span { padding: 0; }
+  .setup-rules>div { grid-template-columns: 1fr; gap: 3px; }
+  .entry-methods .choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .entry-methods .choices label { padding: 10px 8px; gap: 7px; }
+  .entry-methods .choices span { padding: 0; }
+  .entry-details .choices span { padding: 0; }
+  .entry-details .choices label { min-height: 40px; align-items: center; }
+  .optional-label { display: block; margin-left: 14px; }
   .review-app { padding: 12px 12px 24px; }
   .page-head { gap: 5px; }
   .header-links { gap: 10px; }
