@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>交易复盘 · V2</title>
-<link rel="stylesheet" href="assets/review-template.css?v=2.5">
-<script src="assets/review-template-model.js?v=2.5" defer></script>
-<script src="assets/review-template-engine.js?v=2.5" defer></script>
-<script src="assets/review-template-chart.js?v=2.5" defer></script>
-<script src="assets/review-template.js?v=2.5" defer></script>
+<link rel="stylesheet" href="assets/review-template.css?v=2.11">
+<script src="assets/review-template-model.js?v=2.11" defer></script>
+<script src="assets/review-template-engine.js?v=2.11" defer></script>
+<script src="assets/review-template-chart.js?v=2.11" defer></script>
+<script src="assets/review-template.js?v=2.11" defer></script>
 </head>
 <body data-review-scope="simple">
 <main class="review-app">
@@ -16,20 +16,54 @@
     <span class="draft-status" id="draft-status" role="status">草稿自动保存在当前浏览器</span>
   </header>
   <div class="mode-bar" id="mode-bar">
-    <div class="mode-tabs" id="review-view-switch" role="group" aria-label="填写模式"><button type="button" id="simple-review" aria-pressed="true">精简复盘</button><button type="button" id="full-research" aria-pressed="false">完整研究</button></div>
+    <div class="mode-tabs" id="review-view-switch" role="group" aria-label="视图切换"><button type="button" id="simple-review" aria-pressed="true">写复盘</button><button type="button" id="full-research" aria-pressed="false">看数据</button><button type="button" id="summary-review" aria-pressed="false">复盘小结</button></div>
     <div class="mode-tabs" id="card-view-switch" role="group" aria-label="卡片模式" hidden><button type="button" id="edit-mode" aria-pressed="false">返回填写</button><button type="button" id="card-mode" aria-pressed="false">简洁卡</button><button type="button" id="research-card-mode" aria-pressed="false">完整研究卡</button></div>
     <div class="actions compact-actions"><button type="button" id="copy-record">复制文字</button><button type="button" id="print-card" hidden>打印 / 存 PDF</button></div>
   </div>
   <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
   <div class="notice" id="reset-confirm" role="alert" hidden><p id="reset-message"></p><div class="actions"><button type="button" id="confirm-reset">归档并继续</button><button type="button" id="cancel-reset">继续填写</button></div></div>
   <section class="data-tools" id="data-tools" aria-label="选择交易">
-    <div class="trade-picker"><label>选择交易<select id="history-select"><option value="">正在读取交易…</option></select></label><button type="button" id="new-trade">新的一笔</button><details class="more-tools" id="more-tools"><summary>更多</summary>
-      <div class="more-panel"><div class="fields four"><label>开仓日期<input type="date" id="filter-date"></label><label>品种<select id="filter-symbol"><option value="">全部品种</option></select></label><label>方向<select id="filter-direction"><option value="">全部方向</option><option value="Long">做多</option><option value="Short">做空</option></select></label><label>状态<select id="filter-review"><option value="">全部状态</option><option value="unreviewed">未复盘</option><option value="reviewed">已复盘</option><option value="needs_info">待补充</option><option value="open">持仓中</option><option value="closed">已平仓</option><option value="pending">未成交</option><option value="cancelled">已取消</option></select></label></div>
-      <div class="actions mt"><button type="button" id="refresh-trades">同步交易列表</button><button type="button" id="import-history">重新载入当前交易</button><label class="file-button">导入 JSON<input id="import-json" type="file" accept=".json,application/json"></label><button type="button" id="export-json">导出当前 JSON</button><button type="button" id="export-history">导出全部草稿历史</button></div>
-      <div class="import-row mt"><label>历史草稿 · 北京时间<select id="draft-history"><option value="">暂无历史草稿</option></select></label><button type="button" id="restore-history">恢复草稿</button></div>
-      <details class="extras"><summary>全库 R 触达研究</summary><p class="hint">只用已确认样本计算；未知、观察中、不适用分别列出。</p><div id="library-research" class="table-scroll mt"></div></details>
-      <p id="import-status" class="hint" role="status"></p></div>
-    </details></div>
+    <select id="history-select" hidden aria-hidden="true"><option value="">正在读取交易…</option></select>
+    <div class="trade-nav-bar">
+      <button type="button" id="toggle-trade-drawer" class="trade-current-btn" aria-expanded="false" aria-controls="trade-drawer">
+        <span id="current-trade-label">正在读取交易…</span>
+        <small id="pending-review-badge" class="pending-badge"></small>
+      </button>
+      <div class="trade-nav-actions">
+        <button type="button" id="prev-trade" title="切换到上一笔">← 上一笔</button>
+        <button type="button" id="next-unreviewed" class="next-queue-btn">下一笔待复盘 →</button>
+        <button type="button" id="new-trade">新的一笔</button>
+        <details class="more-tools" id="more-tools"><summary>更多</summary>
+          <div class="more-panel">
+            <div class="fields two"><label>按开仓日期筛选<input type="date" id="filter-date"></label><label>按详细状态筛选<select id="filter-review"><option value="">全部状态</option><option value="unreviewed">未复盘</option><option value="reviewed">已复盘</option><option value="needs_info">待补充</option><option value="open">持仓中</option><option value="closed">已平仓</option><option value="pending">未成交</option><option value="cancelled">已取消</option></select></label></div>
+            <div class="actions mt"><button type="button" id="refresh-trades">同步交易列表</button><button type="button" id="import-history">重新载入当前交易</button><label class="file-button">导入 JSON<input id="import-json" type="file" accept=".json,application/json"></label><button type="button" id="export-json">导出当前 JSON</button><button type="button" id="export-history">导出全部草稿历史</button></div>
+            <div class="import-row mt"><label>历史草稿 · 北京时间<select id="draft-history"><option value="">暂无历史草稿</option></select></label><button type="button" id="restore-history">恢复草稿</button></div>
+            <details class="extras"><summary>全库 R 触达研究</summary><p class="hint">只用已确认样本计算；未知、观察中、不适用分别列出。</p><div id="library-research" class="table-scroll mt"></div></details>
+            <p id="import-status" class="hint" role="status"></p>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div id="trade-drawer" class="trade-drawer" hidden>
+      <div class="drawer-filters">
+        <div id="drawer-status-pills" class="scope-pills" role="group" aria-label="快捷筛选">
+          <button type="button" class="scope-pill" data-drawer-status="all" aria-pressed="true">全部</button>
+          <button type="button" class="scope-pill" data-drawer-status="pending" aria-pressed="false">待复盘</button>
+          <button type="button" class="scope-pill" data-drawer-status="reviewed" aria-pressed="false">已复盘</button>
+          <button type="button" class="scope-pill" data-drawer-status="open" aria-pressed="false">持仓中</button>
+        </div>
+        <div class="drawer-search-row">
+          <input type="search" id="trade-search" placeholder="搜索品种、日期或方向，例如 ETH / 12-10 / 做空" aria-label="搜索交易">
+          <select id="filter-symbol" aria-label="按品种筛选"><option value="">全部品种</option></select>
+          <select id="filter-direction" aria-label="按方向筛选"><option value="">全部方向</option><option value="Long">做多</option><option value="Short">做空</option></select>
+        </div>
+      </div>
+      <div id="trade-list" class="trade-list" role="listbox" aria-label="交易列表"></div>
+      <div class="drawer-footer">
+        <span id="trade-list-count" class="hint"></span>
+        <button type="button" id="load-more-trades" class="load-more-btn" hidden>加载更多交易</button>
+      </div>
+    </div>
   </section>
   <form id="review-form" novalidate>
     <section class="trade-summary" id="section-1" aria-label="只读交易摘要">
@@ -45,35 +79,114 @@
 <label>实际出场均价<input type="number" name="exit" min="0" step="any" placeholder="未记录"></label>
 <label>初始数量（首单）<input type="number" name="quantity" min="0" step="any" placeholder="未记录"></label></div><div class="research-only fields three mt"><label>交易品种类型<select name="instrumentType"><option value="">未记录</option><option>USDT 永续</option><option>现货</option><option>期货 / CFD</option><option>其他</option></select></label>
 <label>入场构成<select name="entryComposition"><option value="">未记录</option><option value="single">单次入场（同一订单可分笔成交）</option><option value="multiple">多次建仓 / 加仓</option></select></label></div></details>
-      <div class="research-only fields three mt" id="basic-fields"></div>
     </section>
-    <section class="form-section" id="section-2"><header class="section-head"><h2>计划</h2><p id="missing-plan"></p></header>
-      <div class="plan-row"><div class="fields two plan-prices"><label>原始止损 SL<input type="number" name="initialSL" min="0" step="any" placeholder="开仓时原始止损"></label>
-<label>原始目标 TP<input type="number" name="initialTP" min="0" step="any" placeholder="多档目标另记明细"></label></div><div id="plan-category"></div></div>
-      <div class="derived-grid" aria-live="polite"><div><span>实际入场 RR</span><strong id="target-r">待确认</strong></div><div><span>1R 原始风险</span><strong id="computed-risk">待确认</strong></div><div class="research-only"><span>计划入场 RR</span><strong id="planned-r">待确认</strong></div></div>
-      <div class="research-only research-panel"><h3>计划、原始风险与证据</h3><div class="fields three"><label>计划入场价<input type="number" name="plannedEntry" min="0" step="any" placeholder="不要用实际价代填"></label>
+    <section class="form-section simple-step" id="section-3"><header class="section-head"><h2>① 技术分析</h2></header>
+      <div id="strategy-fields" class="entry-cards framework-cards"></div>
+      <div class="tf-presets-bar mt-sm"><span class="field-label">常用周期组合（点一下自动填大小周期）</span><div id="tf-quick-picks" class="tag-picker tf-presets" role="group" aria-label="常用周期快选"></div></div>
+      <div id="htf-analysis-card" class="analysis-card mt">
+        <div class="analysis-card-head">
+          <h3 id="htf-card-title">大周期分析（定方向 &amp; 定区域）</h3>
+          <label class="tf-select-wrap" id="tf-bias-wrap"><span>周期</span><select id="tf-bias-select"><option value="">不看大周期</option><option value="1W">1W</option><option value="1D">1D</option><option value="4H">4H</option><option value="1H">1H</option><option value="30m">30m</option><option value="15m">15m</option></select></label>
+        </div>
+        <div class="fields two mt-sm">
+          <fieldset class="choice-field"><legend>趋势背景</legend><div class="choices pills"><label><input type="radio" name="htfBias" value=""><span>未记录</span></label><label><input type="radio" name="htfBias" value="Bullish"><span>看多</span></label><label><input type="radio" name="htfBias" value="Bearish"><span>看空</span></label><label><input type="radio" name="htfBias" value="Neutral"><span>震荡</span></label></div></fieldset>
+          <div><span class="field-label">价格区间</span><div id="htf-zone-pills" class="tag-picker" role="group" aria-label="价格区间"><button type="button" class="tag-pill zone-pill" data-zone-value="Discount" aria-pressed="false">折价区 Discount</button><button type="button" class="tag-pill zone-pill" data-zone-value="Premium" aria-pressed="false">溢价区 Premium</button><button type="button" class="tag-pill zone-pill" data-zone-value="Equilibrium" aria-pressed="false">均衡附近</button></div></div>
+        </div>
+        <div id="entry-location-wrap" class="entry-subblock mt-sm"><div id="entry-location-fields" class="quick-tags chip-tags"></div><div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="locations">＋ 自定义位置</button></div></div>
+        <div id="htf-notes-field" class="mt-sm"></div>
+      </div>
+      <div id="ltf-analysis-card" class="analysis-card mt">
+        <div class="analysis-card-head">
+          <h3 id="ltf-card-title">小周期反应（看价格到了位置怎么走）</h3>
+          <label class="tf-select-wrap"><span>周期</span><select id="tf-exec-select"><option value="">未选</option><option value="1D">1D</option><option value="4H">4H</option><option value="1H">1H</option><option value="30m">30m</option><option value="15m">15m</option><option value="5m">5m</option><option value="1m">1m</option></select></label>
+        </div>
+        <div id="entry-condition-wrap" class="entry-subblock mt-sm"><div id="entry-condition-fields" class="quick-tags chip-tags"></div><div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="signals">＋ 自定义信号</button></div></div>
+        <div id="ltf-notes-field" class="mt-sm"></div>
+      </div>
+    </section>
+    <section class="form-section simple-step" id="section-2"><header class="section-head"><h2>② 入场与计划</h2><p id="missing-plan"></p></header>
+      <div id="entry-execution-wrap" class="entry-subblock"><div id="logic-basic-fields" class="quick-tags execution-tags"></div></div>
+      <div class="fields two plan-prices mt"><label>原始止损 SL<input type="number" name="initialSL" min="0" step="any" placeholder="开仓时计划止损"></label>
+<label>原始目标 TP<input type="number" name="initialTP" min="0" step="any" placeholder="开仓时计划目标"></label></div>
+      <div class="derived-grid" aria-live="polite"><div><span>目标盈亏比</span><strong id="target-r">待确认</strong></div><div><span>1R 风险金额</span><strong id="computed-risk">待确认</strong></div><div class="research-only"><span>计划盈亏比</span><strong id="planned-r">待确认</strong></div></div>
+      <p id="entry-formula-preview" class="entry-formula mt" hidden></p>
+      <div class="mt"><label>入场理由 / 计划补充（可选）<textarea name="thesis" rows="2" maxlength="280" placeholder="可留空，或补一句进场触发与止损逻辑"></textarea></label></div>
+    </section>
+    <details id="section-4" class="form-section management-events"><summary id="management-toggle">③ 中途持仓管理（无中途操作可略过）</summary><p id="opening-event" class="execution-facts research-only"></p><div id="events" class="mt"></div><button type="button" id="add-event">＋ 补充中途操作 / 风险备注</button><p class="hint research-only" id="events-summary"></p></details>
+    <section class="form-section simple-step" id="section-6">
+      <header class="section-head"><h2>④ 复盘结论</h2></header>
+      <div class="ai-coach-bar">
+        <button type="button" id="copy-ai-prompt" class="ai-primary-btn">复制给 AI 点评</button>
+        <button type="button" id="toggle-ai-paste">粘贴 AI 评价回填</button>
+        <button type="button" id="toggle-ai-rules">我的交易规则</button>
+      </div>
+      <div id="ai-paste-panel" class="ai-subpanel mt-sm" hidden>
+        <p class="hint">把 AI 回复（或结尾的 JSON 评价块）粘到这里，点下面按钮自动填入评级、优点、踩坑和下次改进。</p>
+        <textarea id="ai-paste-input" class="mt-xs" rows="4" placeholder='例如：{"adherence":"Followed Plan","quality":"Good Win","didWell":"等到了关键位置","mistake":"None","nextAction":"继续保持"}'></textarea>
+        <div class="actions mt-sm"><button type="button" id="apply-ai-paste" class="primary">识别并填入结论</button><button type="button" id="close-ai-paste">收起</button></div>
+      </div>
+      <div id="ai-rules-panel" class="ai-subpanel mt-sm" hidden>
+        <p class="hint">点「复制给 AI 点评」时会自动带上这段规则 + 你最近的错题本画像，让任何 AI 都按你的标准客观打分。</p>
+        <textarea id="ai-rules-input" class="mt-xs" rows="6"></textarea>
+        <div class="actions mt-sm"><button type="button" id="save-ai-rules" class="primary">保存规则</button><button type="button" id="reset-ai-rules">恢复默认</button><button type="button" id="close-ai-rules">收起</button></div>
+      </div>
+      <div class="fields two review-decisions mt">
+        <fieldset class="choice-field"><legend>是否按计划</legend><div class="choices pills"><label><input type="radio" name="adherence" value=""><span>未记录</span></label><label><input type="radio" name="adherence" value="Followed Plan"><span>完全按计划</span></label><label><input type="radio" name="adherence" value="Deviation"><span>有偏离</span></label><label><input type="radio" name="adherence" value="Unplanned"><span>临时起意（没计划）</span></label></div></fieldset>
+        <fieldset class="choice-field"><legend>这笔单算什么</legend><div class="choices pills quality-pills"><label><input type="radio" name="quality" value=""><span>未判定</span></label><label><input type="radio" name="quality" value="Good Win"><span>好交易 · 赚了</span></label><label><input type="radio" name="quality" value="Good Loss"><span>好交易 · 亏了</span></label><label><input type="radio" name="quality" value="Bad Win"><span>坏交易 · 赚了</span></label><label><input type="radio" name="quality" value="Bad Loss"><span>坏交易 · 亏了</span></label><label><input type="radio" name="quality" value="N/A"><span>不适用</span></label></div></fieldset>
+      </div>
+      <div class="review-block mt">
+        <span class="field-label">做得好的地方</span>
+        <div id="good-tags" class="tag-picker" role="group" aria-label="做得好的快捷标签"></div>
+        <div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="good">＋ 自定义优点</button></div>
+        <label class="mt-sm"><textarea name="didWell" rows="2" maxlength="240" placeholder="点上面快捷标签，或手写一句这笔单做得最对的地方"></textarea></label>
+      </div>
+      <div class="review-block mt">
+        <input type="hidden" name="mistake" value="">
+        <span class="field-label">做得不好的 / 踩的坑（有就点，没有就不选）</span>
+        <div id="mistake-tags" class="tag-picker mistake-picker" role="group" aria-label="踩坑标签"></div>
+        <div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="mistakes">＋ 自定义踩坑</button></div>
+        <div id="psychology-fields" class="quick-tags chip-tags mt"></div>
+        <div class="mt"><label>具体发生了什么？（可选）<input name="cause" maxlength="260" placeholder="简单记一下踩坑经过，没问题就留空"></label></div>
+      </div>
+      <div class="next-action-box mt">
+        <label>下次只改一件事<textarea name="nextAction" rows="2" maxlength="240" placeholder="写一句下次开单前能直接照做的话，例如：浮盈到 2R 出反向大阴线先减半"></textarea></label>
+      </div>
+    </section>
+    <section class="form-section research-only" id="section-5"><header class="section-head"><h2>自动研究与成交核对</h2></header><div class="recalc-bar"><span id="recalc-status" role="status">选择交易后自动回算。</span><button type="button" id="recalculate">重新读取行情</button></div><div id="research-summary" class="research-summary"></div><div id="research-detail" class="research-detail table-scroll mt"></div><details class="extras"><summary>历史图表 · 查看或选定关注区</summary><p class="hint">点选开仓前已收盘 K 线，自动识别区域与回踩。</p><div id="poi-chart"></div></details></section>
+    <section class="form-section research-only" id="section-advanced">
+      <details id="advanced-legacy-drawer" class="advanced-drawer"><summary>高级与历史细项（一般不用填，用于核对原始字段、多档止盈或补录旧分类）</summary>
+        <div class="drawer-body">
+          <h3>基础与成本原始字段</h3>
+          <div class="fields three mt" id="plan-category"></div>
+          <div class="fields three mt" id="basic-fields"></div>
+          <div class="fields three mt" id="result-basic-fields"></div>
+          <div class="fields three mt"><label>已记录实际 R<input type="number" name="actualR" step="any" placeholder="可留空，未核实不猜"></label>
+<label>R 的成本口径<select name="rBasis"><option value="">未确认</option><option value="Gross">毛 R</option><option value="After Fees Before Funding">扣成交费，未含资金费</option><option value="Net Including Funding">净 R（已核实全部成本）</option></select></label>
+<label>成交费现金流 USDT<input type="number" name="fees" step="any" placeholder="扣费负数，返佣正数"></label>
+<label>资金费现金流 USDT<input type="number" name="funding" step="any" placeholder="未知留空，不填 0"></label></div>
+          <div id="result-advanced-fields" class="fields three mt"></div>
+          <div class="fields three mt"><label>价格 MFE（R）<input type="number" name="mfe" min="0" step="any" placeholder="未回算"></label>
+<label>价格 MAE（正数 R）<input type="number" name="mae" min="0" step="any" placeholder="未回算"></label>
+<label>真实收益峰值（R）<input type="number" name="equityPeakR" min="0" step="any" placeholder="已实现 + 剩余浮盈"></label></div>
+
+          <h3>计划、原始风险与多档目标</h3>
+          <div class="fields three"><label>计划入场价<input type="number" name="plannedEntry" min="0" step="any" placeholder="不要用实际价代填"></label>
 <label>初始 SL 依据<select name="slEvidence"><option value="">未记录 / 无法确认</option><option value="order">原始委托确认</option><option value="before">事前文字确认</option><option value="user">用户事后明确确认</option><option value="estimate">图示估算</option></select></label>
 <label>仓位单位<select name="quantityUnit"><option value="">未记录</option><option>合约张数</option><option>币</option><option>股 / 份</option><option>手</option></select></label>
 <label>初始风险金额 USDT<input type="number" name="riskAmount" min="0" step="any" placeholder="未记录，不自动推造"></label>
 <label>计划记录时点<select name="planTiming"><option value="">未记录</option><option value="Before Entry">原计划在交易前制定</option><option value="Retrospective">事后补建计划</option></select></label>
 <label>交易前最低 RR<input type="number" name="minRR" min="0" step="any" placeholder="按你的模型约定"></label>
-<label class="span-two">多档 TP / 建仓风险说明<input name="planNotes" maxlength="260" placeholder="例如 TP1 价格 + 比例；每次加仓的原 SL 与风险预算"></label></div><div id="risk-fields" class="fields three mt"></div><p class="hint" id="target-r-note"></p><p class="hint" id="stop-metrics"></p>
-      <h3>多档原始 TP</h3><div id="targets"></div><button type="button" id="add-target">＋ 添加原始目标</button>
-      <div id="risk-legs-panel" class="mt" hidden><h3>逐腿建仓风险</h3><div id="riskLegs"></div><button type="button" id="add-leg">＋ 添加建仓风险</button></div></div>
-    </section>
-    <section class="form-section" id="section-3"><header class="section-head"><h2>入场</h2></header>
-      <p class="entry-intro">先记本笔采用的流程，再补位置、确认和下单方式。来自你的复盘文档，不根据盈亏或事后图形替你归类。</p>
-      <div id="strategy-fields" class="personal-models"></div>
-      <p class="entry-combination" id="entry-combination" role="status" aria-live="polite"></p>
-      <details class="entry-details" id="personal-model-guide"><summary>我的常用流程，具体怎么执行？<span class="optional-label">前提、触发、失效、目标与原文例子</span></summary><div id="personal-guide-content"></div></details>
-      <details class="entry-details" id="entry-method-details"><summary>细分进场方式 <span class="optional-label">可多选，记录组合步骤</span><span id="method-selection" class="selection-preview"></span></summary><div id="logic-basic-fields" class="entry-methods mt"></div><p class="hint">例如“结构确认后入场 + 反应后回踩”；先后顺序在下方具体规则中说明。</p></details>
-      <details class="entry-details" id="strategy-models"><summary>通用模型 / 术语标签 <span class="optional-label">参考标签，选填，可多选</span><span id="strategy-selection" class="selection-preview"></span></summary><div id="reference-model-fields" class="mt"></div><p class="hint">OTE 是回撤位置；MMXM 是较大框架；Silver Bullet 带时段条件；Unicorn 是 Breaker + FVG 重叠组合。可以共存，不能把它们当成同一级互斥策略。</p></details>
-      <details class="entry-details" id="entry-rules"><summary>本笔具体条件与规则 <span class="optional-label">可组合</span><span id="condition-selection" class="selection-preview"></span></summary><div id="entry-condition-fields" class="mt"></div><p class="hint">勾选只记录当时采用的依据，不自动判定出现或合规；未勾选表示未记录，不代表没出现。事后识别请注明“事后归类”。</p><label class="mt">具体标准与先后顺序<textarea name="entryRuleNotes" rows="2" maxlength="1000" placeholder="例如：5分钟收盘突破指定摆点 → 等回踩FVG入场。补充价位、周期和失效依据；事后归类请注明。"></textarea></label></details>
-      <details class="entry-details entry-guide"><summary>这些选项是什么意思？<span class="optional-label">定义、条件与组合示例</span></summary><p class="hint">进场方式按本项目约定解释；模型说明为课程中的核心识别要点，不是完整交易系统，也不会新增强制交易规则。</p><div id="entry-guide-content"></div><p class="combination-example"><strong>组合示例</strong>　2022（设置）+ OTE（位置）／结构确认 + 反应后回踩（方式）／FVG（位置）／Limit 限价（订单）。四个维度可以同时成立。</p></details>
-      <div class="mt"><label>入场理由<textarea name="thesis" rows="2" maxlength="280" placeholder="为什么在这里入场？哪些条件共同支持？"></textarea></label></div>
-      <details id="section-4" class="management-events"><summary id="management-toggle">持仓管理（按需补充）</summary><p id="opening-event" class="execution-facts research-only"></p><div id="events" class="mt"></div><button type="button" id="add-event">＋ 补充风险判断</button><p class="hint research-only" id="events-summary"></p></details>
-      <div class="research-only research-panel"><h3>多周期背景、POI 与结构</h3><div id="timeframe-fields" class="fields three"></div><div id="logic-advanced-fields" class="fields three mt"></div><div class="fields two mt"><fieldset class="choice-field"><legend>关注区类型（POI）· 可多选</legend><div class="choices"><label><input type="checkbox" name="poi" value="OB"><span>OB</span></label><label><input type="checkbox" name="poi" value="FVG"><span>FVG</span></label><label><input type="checkbox" name="poi" value="IMB"><span>IMB</span></label><label><input type="checkbox" name="poi" value="Breaker"><span>Breaker</span></label><label><input type="checkbox" name="poi" value="Discount"><span>Discount</span></label><label><input type="checkbox" name="poi" value="Premium"><span>Premium</span></label></div></fieldset>
-<label>方向倾向<select name="htfBias"><option value="">未记录</option><option value="Bullish">看多 Bullish</option><option value="Bearish">看空 Bearish</option><option value="Neutral">中性 Neutral</option></select></label>
+<label class="span-two">多档 TP / 建仓风险说明<input name="planNotes" maxlength="260" placeholder="例如 TP1 价格 + 比例；每次加仓的原 SL 与风险预算"></label></div>
+          <div id="risk-fields" class="fields three mt"></div><p class="hint" id="target-r-note"></p><p class="hint" id="stop-metrics"></p>
+          <h4>多档原始 TP</h4><div id="targets"></div><button type="button" id="add-target">＋ 添加原始目标</button>
+          <div id="risk-legs-panel" class="mt" hidden><h4>逐腿建仓风险</h4><div id="riskLegs"></div><button type="button" id="add-leg">＋ 添加建仓风险</button></div>
+
+          <h3>结构、周期与旧分类兼容</h3>
+          <div id="reference-model-fields" class="mt"></div>
+          <label class="mt">具体标准与先后顺序<textarea name="entryRuleNotes" rows="2" maxlength="1000" placeholder="补充价位、周期和失效依据"></textarea></label>
+          <div id="timeframe-fields" class="fields three mt"></div>
+          <div id="logic-advanced-fields" class="fields three mt"></div>
+          <div class="fields two mt"><fieldset class="choice-field"><legend>关注区类型（POI）· 可多选</legend><div class="choices"><label><input type="checkbox" name="poi" value="OB"><span>OB</span></label><label><input type="checkbox" name="poi" value="FVG"><span>FVG</span></label><label><input type="checkbox" name="poi" value="IMB"><span>IMB</span></label><label><input type="checkbox" name="poi" value="Breaker"><span>Breaker</span></label><label><input type="checkbox" name="poi" value="Discount"><span>Discount</span></label><label><input type="checkbox" name="poi" value="Premium"><span>Premium</span></label><label><input type="checkbox" name="poi" value="Equilibrium"><span>均衡附近</span></label></div></fieldset>
 <label>市场环境<select name="marketCondition"><option value="">未记录</option><option value="Trending">趋势 Trending</option><option value="Range">区间 Range</option><option value="Expansion">扩张 Expansion</option><option value="Compression">收缩 Compression</option><option value="Reversal">反转 Reversal</option><option value="Unclear">不明确 Unclear</option></select></label>
 <label>实际下单方式<select name="orderType"><option value="">未记录</option><option value="Limit">Limit · 限价</option><option value="Market">Market · 市价</option><option value="Stop">Stop · 触发单</option></select></label>
 <label>失效依据<select name="invalidation"><option value="">未记录</option><option value="Sweep Low">Sweep Low</option><option value="Sweep High">Sweep High</option><option value="Protected Low">Protected Low</option><option value="Protected High">Protected High</option><option value="OB Invalidated">OB 失效</option><option value="Structure Invalidated">结构失效</option><option value="HTF Bias Invalidated">HTF Bias 失效</option></select></label>
@@ -82,27 +195,27 @@
 <label>实际入场触发条件<select name="trigger"><option value="">未记录</option><option value="POI Touch">POI Touch</option><option value="FVG Retest">FVG Retest</option><option value="OB Retest">OB Retest</option><option value="Breaker Retest">Breaker Retest</option><option value="First Retracement">First Retracement</option><option value="MSB">MSB</option><option value="MSS">MSS</option><option value="BOS">BOS</option><option value="Rejection">Rejection</option></select></label>
 <fieldset class="choice-field"><legend>实际结构变化 · 可多选</legend><div class="choices"><label><input type="checkbox" name="structure" value="MSB"><span>MSB</span></label><label><input type="checkbox" name="structure" value="MSS"><span>MSS</span></label><label><input type="checkbox" name="structure" value="BOS"><span>BOS</span></label><label><input type="checkbox" name="structure" value="CHOCH"><span>CHOCH</span></label><label><input type="checkbox" name="structure" value="None"><span>None</span></label></div></fieldset>
 <fieldset class="choice-field"><legend>原计划必需确认 · 可多选</legend><div class="choices"><label><input type="checkbox" name="required" value="None"><span>None · 无需这些条件</span></label><label><input type="checkbox" name="required" value="Sweep"><span>Sweep</span></label><label><input type="checkbox" name="required" value="Displacement"><span>Displacement</span></label><label><input type="checkbox" name="required" value="Key Structure"><span>关键结构</span></label><label><input type="checkbox" name="required" value="Entry Trigger"><span>入场触发</span></label></div></fieldset></div>
-      <details class="extras"><summary>历史图表 · 选择 POI 参考</summary><p class="hint">点选开仓前已收盘 K 线，自动识别区域与回踩。</p><div id="poi-chart"></div></details>
-      <h3>管理补充</h3><div id="management-fields"></div><div class="fields two mt"><fieldset class="choice-field mt"><legend>实际管理 · 可多选</legend><div class="choices"><label><input type="checkbox" name="management" value="Set and Forget"><span>原 SL / TP 持有</span></label><label><input type="checkbox" name="management" value="Partial TP"><span>分批止盈</span></label><label><input type="checkbox" name="management" value="Move SL to BE"><span>止损移至保本</span></label><label><input type="checkbox" name="management" value="Trailing Stop"><span>结构移动止损</span></label><label><input type="checkbox" name="management" value="Manual"><span>手动退出</span></label></div></fieldset>
+
+          <h3>管理与旧记录字段</h3>
+          <div id="management-fields"></div>
+          <div class="fields two mt"><fieldset class="choice-field mt"><legend>实际管理 · 可多选</legend><div class="choices"><label><input type="checkbox" name="management" value="Set and Forget"><span>原 SL / TP 持有</span></label><label><input type="checkbox" name="management" value="Partial TP"><span>分批止盈</span></label><label><input type="checkbox" name="management" value="Move SL to BE"><span>止损移至保本</span></label><label><input type="checkbox" name="management" value="Trailing Stop"><span>结构移动止损</span></label><label><input type="checkbox" name="management" value="Manual"><span>手动退出</span></label></div></fieldset>
 <label class="span-two">策略退出时间<input type="datetime-local" name="strategyExitTime"></label>
-<label class="mt">分批、加仓、移动 SL 与残仓说明<textarea name="managementNotes" rows="2" maxlength="600" placeholder="补充当时为什么减仓、退出或移动止损；成交数量和时间无需重复填写。"></textarea></label></div>
-      <details class="extras"><summary>旧记录分类与周期（保留原值）</summary><div class="fields two mt"><label>旧记录策略分类<input name="reviewModel" readonly></label><div id="legacy-entry-fields"></div>
+<label class="mt">分批、加仓、移动 SL 与残仓说明<textarea name="managementNotes" rows="2" maxlength="600" placeholder="补充当时为什么减仓、退出或移动止损"></textarea></label></div>
+          <div class="fields two mt"><label>旧记录策略分类<input name="reviewModel" readonly></label><div id="legacy-entry-fields"></div>
 <label>计划确认方式<select name="confirmationMode"><option value="">未记录</option><option value="POI Touch">POI Touch · 到区执行</option><option value="LTF Confirmation">LTF Confirmation · 等低周期确认</option></select></label>
 <fieldset class="choice-field"><legend>HTF 周期 · 可多选</legend><div class="choices" data-multi="htfTF"><label><input type="checkbox" name="htfTF" value="1D"><span>1D</span></label><label><input type="checkbox" name="htfTF" value="4H"><span>4H</span></label><label><input type="checkbox" name="htfTF" value="1H"><span>1H</span></label></div></fieldset>
-<fieldset class="choice-field"><legend>LTF 周期 · 可多选</legend><div class="choices"><label><input type="checkbox" name="ltfTF" value="15m"><span>15m</span></label><label><input type="checkbox" name="ltfTF" value="5m"><span>5m</span></label></div></fieldset></div></details></div>
+<fieldset class="choice-field"><legend>LTF 周期 · 可多选</legend><div class="choices"><label><input type="checkbox" name="ltfTF" value="15m"><span>15m</span></label><label><input type="checkbox" name="ltfTF" value="5m"><span>5m</span></label></div></fieldset></div>
+
+          <h3>评级依据与待核实</h3>
+          <div id="review-fields" class="fields two mt"></div>
+          <div class="fields two mt"><label>这笔该不该做<select name="shouldTake"><option value="">未记录</option><option value="Yes">Yes · 应该做</option><option value="No">No · 不该做</option><option value="Borderline">Borderline · 边缘单</option></select></label></div>
+        </div>
+      </details>
     </section>
-    <section class="form-section research-only" id="section-5"><header class="section-head"><h2>自动研究与成交核对</h2></header><div class="recalc-bar"><span id="recalc-status" role="status">选择交易后自动回算。</span><button type="button" id="recalculate">重新读取行情</button></div><div id="research-summary" class="research-summary"></div><div id="research-detail" class="research-detail table-scroll mt"></div><div class="fields three mt" id="result-basic-fields"></div><div class="fields three mt"><label>已记录实际 R<input type="number" name="actualR" step="any" placeholder="可留空，未核实不猜"></label>
-<label>R 的成本口径<select name="rBasis"><option value="">未确认</option><option value="Gross">毛 R</option><option value="After Fees Before Funding">扣成交费，未含资金费</option><option value="Net Including Funding">净 R（已核实全部成本）</option></select></label>
-<label>成交费现金流 USDT<input type="number" name="fees" step="any" placeholder="扣费负数，返佣正数"></label>
-<label>资金费现金流 USDT<input type="number" name="funding" step="any" placeholder="未知留空，不填 0"></label></div><div id="result-advanced-fields" class="fields three mt"></div><details class="extras"><summary>旧记录手填指标（独立保留）</summary><div class="fields three mt"><label>价格 MFE（R）<input type="number" name="mfe" min="0" step="any" placeholder="未回算"></label>
-<label>价格 MAE（正数 R）<input type="number" name="mae" min="0" step="any" placeholder="未回算"></label>
-<label>真实收益峰值（R）<input type="number" name="equityPeakR" min="0" step="any" placeholder="已实现 + 剩余浮盈"></label></div></details></section>
-    <section class="form-section" id="section-6"><header class="section-head"><h2>复盘</h2></header><div class="fields two review-decisions"><fieldset class="choice-field"><legend>执行</legend><div class="choices pills"><label><input type="radio" name="adherence" value=""><span>未记录</span></label><label><input type="radio" name="adherence" value="Followed Plan"><span>按计划</span></label><label><input type="radio" name="adherence" value="Deviation"><span>有偏离</span></label></div></fieldset><fieldset class="choice-field"><legend>评级</legend><div class="choices pills"><label><input type="radio" name="quality" value=""><span>未判定</span></label><label><input type="radio" name="quality" value="Good Win"><span>Good Win</span></label><label><input type="radio" name="quality" value="Good Loss"><span>Good Loss</span></label><label><input type="radio" name="quality" value="Bad Win"><span>Bad Win</span></label><label><input type="radio" name="quality" value="Bad Loss"><span>Bad Loss</span></label><label><input type="radio" name="quality" value="N/A"><span>不适用</span></label></div></fieldset></div><div class="fields problem-fields mt"><label class="research-only">主要问题分类<select name="mistake"><option value="">未记录</option><option value="None">确认无主要问题</option><option>Front Run</option><option>Early Entry</option><option>Weak MSB</option><option>Internal MSB Only</option><option>SL Too Tight</option><option>SL Too Wide</option><option>Poor RR</option><option>Early Exit</option><option>Poor Risk Management</option><option>FOMO</option><option>Revenge Trade</option><option value="other">其他（写在问题经过）</option></select></label>
-<label>主要问题与原因<input name="cause" maxlength="260" placeholder="没有就留空"></label></div><div class="fields conclusion-fields mt"><label class="research-only">这次做得好<textarea name="didWell" rows="2" maxlength="240" placeholder="一个值得保留的行为"></textarea></label>
-<label>下次只改一件事<textarea name="nextAction" rows="2" maxlength="240" placeholder="下次具体怎么做？"></textarea></label></div><div class="research-only research-panel"><h3>评级依据、心理与待补充</h3><div id="review-fields" class="fields two"></div><div class="fields two mt"><label>这笔该不该做<select name="shouldTake"><option value="">未记录</option><option value="Yes">Yes · 应该做</option><option value="No">No · 不该做</option><option value="Borderline">Borderline · 边缘单</option></select></label></div></div></section>
     <details id="info-notes" class="info-notes" hidden><summary id="info-count">来源与填写提示</summary><ul id="info-list"></ul></details>
     <div class="field-warning" id="price-warning" role="alert" hidden><strong>请核对以下异常</strong><ul id="warning-list"></ul></div>
-    <footer class="editor-footer"><span>已自动保存</span><div class="actions"><button type="button" id="save-review">完成复盘</button><button type="button" id="generate-bottom" class="primary">生成复盘卡</button></div></footer>
+    <footer class="editor-footer"><span>已自动保存</span><div class="actions"><button type="button" id="save-review">完成复盘</button><button type="button" id="save-and-next">完成并看下一笔</button><button type="button" id="generate-bottom" class="primary">生成复盘卡</button></div></footer>
   </form>
+  <section id="summary-dashboard" class="summary-dashboard" hidden aria-label="复盘小结与错题本"></section>
   <section id="screenshot-view" hidden aria-label="可截图的复盘卡"><p class="capture-hint">简洁卡适合截图；完整研究卡保留全部已填写内容。</p><article id="review-card" class="review-card" aria-label="单笔交易复盘卡"></article><div class="capture-footer"><button type="button" id="return-edit">← 返回填写</button><span>可直接打印或保存 PDF。</span></div></section>
 </main></body></html>
