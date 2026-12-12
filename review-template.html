@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>交易复盘 · V2</title>
-<link rel="stylesheet" href="assets/review-template.css?v=2.11">
-<script src="assets/review-template-model.js?v=2.11" defer></script>
-<script src="assets/review-template-engine.js?v=2.11" defer></script>
-<script src="assets/review-template-chart.js?v=2.11" defer></script>
-<script src="assets/review-template.js?v=2.11" defer></script>
+<link rel="stylesheet" href="assets/review-template.css?v=2.15">
+<script src="assets/review-template-model.js?v=2.15" defer></script>
+<script src="assets/review-template-engine.js?v=2.15" defer></script>
+<script src="assets/review-template-chart.js?v=2.15" defer></script>
+<script src="assets/review-template.js?v=2.15" defer></script>
 </head>
 <body data-review-scope="simple">
 <main class="review-app">
@@ -86,7 +86,7 @@
       <div id="htf-analysis-card" class="analysis-card mt">
         <div class="analysis-card-head">
           <h3 id="htf-card-title">大周期分析（定方向 &amp; 定区域）</h3>
-          <label class="tf-select-wrap" id="tf-bias-wrap"><span>周期</span><select id="tf-bias-select"><option value="">不看大周期</option><option value="1W">1W</option><option value="1D">1D</option><option value="4H">4H</option><option value="1H">1H</option><option value="30m">30m</option><option value="15m">15m</option></select></label>
+          <label class="tf-select-wrap" id="tf-bias-wrap"><span>周期</span><select id="tf-bias-select"><option value="">不看大周期</option><option value="1W">1W</option><option value="1D">1D</option><option value="4H">4H</option><option value="1H">1H</option><option value="30m">30m</option><option value="15m">15m</option><option value="5m">5m</option></select></label>
         </div>
         <div class="fields two mt-sm">
           <fieldset class="choice-field"><legend>趋势背景</legend><div class="choices pills"><label><input type="radio" name="htfBias" value=""><span>未记录</span></label><label><input type="radio" name="htfBias" value="Bullish"><span>看多</span></label><label><input type="radio" name="htfBias" value="Bearish"><span>看空</span></label><label><input type="radio" name="htfBias" value="Neutral"><span>震荡</span></label></div></fieldset>
@@ -98,7 +98,7 @@
       <div id="ltf-analysis-card" class="analysis-card mt">
         <div class="analysis-card-head">
           <h3 id="ltf-card-title">小周期反应（看价格到了位置怎么走）</h3>
-          <label class="tf-select-wrap"><span>周期</span><select id="tf-exec-select"><option value="">未选</option><option value="1D">1D</option><option value="4H">4H</option><option value="1H">1H</option><option value="30m">30m</option><option value="15m">15m</option><option value="5m">5m</option><option value="1m">1m</option></select></label>
+          <label class="tf-select-wrap"><span>周期</span><select id="tf-exec-select"><option value="">未选</option><option value="1W">1W</option><option value="1D">1D</option><option value="4H">4H</option><option value="1H">1H</option><option value="30m">30m</option><option value="15m">15m</option><option value="5m">5m</option><option value="1m">1m</option></select></label>
         </div>
         <div id="entry-condition-wrap" class="entry-subblock mt-sm"><div id="entry-condition-fields" class="quick-tags chip-tags"></div><div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="signals">＋ 自定义信号</button></div></div>
         <div id="ltf-notes-field" class="mt-sm"></div>
@@ -112,24 +112,9 @@
       <p id="entry-formula-preview" class="entry-formula mt" hidden></p>
       <div class="mt"><label>入场理由 / 计划补充（可选）<textarea name="thesis" rows="2" maxlength="280" placeholder="可留空，或补一句进场触发与止损逻辑"></textarea></label></div>
     </section>
-    <details id="section-4" class="form-section management-events"><summary id="management-toggle">③ 中途持仓管理（无中途操作可略过）</summary><p id="opening-event" class="execution-facts research-only"></p><div id="events" class="mt"></div><button type="button" id="add-event">＋ 补充中途操作 / 风险备注</button><p class="hint research-only" id="events-summary"></p></details>
+    <details id="section-4" class="form-section management-events"><summary id="management-toggle">③ 完整操作与持仓管理（无中途操作可略过）</summary><div id="opening-event" class="repeat-row opening-row mt" hidden></div><div id="events" class="mt"></div><button type="button" id="add-event">＋ 补充中途操作 / 风险备注</button><p class="hint research-only" id="events-summary"></p></details>
     <section class="form-section simple-step" id="section-6">
       <header class="section-head"><h2>④ 复盘结论</h2></header>
-      <div class="ai-coach-bar">
-        <button type="button" id="copy-ai-prompt" class="ai-primary-btn">复制给 AI 点评</button>
-        <button type="button" id="toggle-ai-paste">粘贴 AI 评价回填</button>
-        <button type="button" id="toggle-ai-rules">我的交易规则</button>
-      </div>
-      <div id="ai-paste-panel" class="ai-subpanel mt-sm" hidden>
-        <p class="hint">把 AI 回复（或结尾的 JSON 评价块）粘到这里，点下面按钮自动填入评级、优点、踩坑和下次改进。</p>
-        <textarea id="ai-paste-input" class="mt-xs" rows="4" placeholder='例如：{"adherence":"Followed Plan","quality":"Good Win","didWell":"等到了关键位置","mistake":"None","nextAction":"继续保持"}'></textarea>
-        <div class="actions mt-sm"><button type="button" id="apply-ai-paste" class="primary">识别并填入结论</button><button type="button" id="close-ai-paste">收起</button></div>
-      </div>
-      <div id="ai-rules-panel" class="ai-subpanel mt-sm" hidden>
-        <p class="hint">点「复制给 AI 点评」时会自动带上这段规则 + 你最近的错题本画像，让任何 AI 都按你的标准客观打分。</p>
-        <textarea id="ai-rules-input" class="mt-xs" rows="6"></textarea>
-        <div class="actions mt-sm"><button type="button" id="save-ai-rules" class="primary">保存规则</button><button type="button" id="reset-ai-rules">恢复默认</button><button type="button" id="close-ai-rules">收起</button></div>
-      </div>
       <div class="fields two review-decisions mt">
         <fieldset class="choice-field"><legend>是否按计划</legend><div class="choices pills"><label><input type="radio" name="adherence" value=""><span>未记录</span></label><label><input type="radio" name="adherence" value="Followed Plan"><span>完全按计划</span></label><label><input type="radio" name="adherence" value="Deviation"><span>有偏离</span></label><label><input type="radio" name="adherence" value="Unplanned"><span>临时起意（没计划）</span></label></div></fieldset>
         <fieldset class="choice-field"><legend>这笔单算什么</legend><div class="choices pills quality-pills"><label><input type="radio" name="quality" value=""><span>未判定</span></label><label><input type="radio" name="quality" value="Good Win"><span>好交易 · 赚了</span></label><label><input type="radio" name="quality" value="Good Loss"><span>好交易 · 亏了</span></label><label><input type="radio" name="quality" value="Bad Win"><span>坏交易 · 赚了</span></label><label><input type="radio" name="quality" value="Bad Loss"><span>坏交易 · 亏了</span></label><label><input type="radio" name="quality" value="N/A"><span>不适用</span></label></div></fieldset>
@@ -150,6 +135,24 @@
       </div>
       <div class="next-action-box mt">
         <label>下次只改一件事<textarea name="nextAction" rows="2" maxlength="240" placeholder="写一句下次开单前能直接照做的话，例如：浮盈到 2R 出反向大阴线先减半"></textarea></label>
+      </div>
+      <div class="ai-coach-section mt">
+        <div class="ai-coach-bar">
+          <button type="button" id="copy-ai-prompt" class="ai-primary-btn">复制本笔复盘给 AI</button>
+          <button type="button" id="copy-ai-context">复制大背景 / 规则（新对话发一次）</button>
+          <button type="button" id="toggle-ai-paste">粘贴 AI 评价回填</button>
+          <button type="button" id="toggle-ai-rules">编辑交易规则</button>
+        </div>
+        <div id="ai-paste-panel" class="ai-subpanel mt-sm" hidden>
+          <p class="hint">把 AI 回复（或结尾的 JSON 评价块）粘到这里，点下面按钮自动填入评级、优点、踩坑和下次改进。</p>
+          <textarea id="ai-paste-input" class="mt-xs" rows="4" placeholder='例如：{"adherence":"Followed Plan","quality":"Good Win","didWell":"等到了关键位置","mistake":"None","nextAction":"继续保持"}'></textarea>
+          <div class="actions mt-sm"><button type="button" id="apply-ai-paste" class="primary">识别并填入结论</button><button type="button" id="close-ai-paste">收起</button></div>
+        </div>
+        <div id="ai-rules-panel" class="ai-subpanel mt-sm" hidden>
+          <p class="hint">点「复制大背景 / 规则」时会带上这段规则和你的错题本画像；新对话发一次即可，之后每笔交易只点「复制本笔复盘给 AI」。</p>
+          <textarea id="ai-rules-input" class="mt-xs" rows="6"></textarea>
+          <div class="actions mt-sm"><button type="button" id="save-ai-rules" class="primary">保存规则</button><button type="button" id="reset-ai-rules">恢复默认</button><button type="button" id="close-ai-rules">收起</button></div>
+        </div>
       </div>
     </section>
     <section class="form-section research-only" id="section-5"><header class="section-head"><h2>自动研究与成交核对</h2></header><div class="recalc-bar"><span id="recalc-status" role="status">选择交易后自动回算。</span><button type="button" id="recalculate">重新读取行情</button></div><div id="research-summary" class="research-summary"></div><div id="research-detail" class="research-detail table-scroll mt"></div><details class="extras"><summary>历史图表 · 查看或选定关注区</summary><p class="hint">点选开仓前已收盘 K 线，自动识别区域与回踩。</p><div id="poi-chart"></div></details></section>

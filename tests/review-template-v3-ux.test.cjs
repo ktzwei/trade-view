@@ -224,7 +224,7 @@ test('parseAiEvaluation extracts fenced or inline JSON and normalizes Chinese/le
 });
 
 test('review-template.html puts ① 技术分析 before ② 入场与计划 and keeps valid unique IDs/names', () => {
-  for (const id of ['toggle-trade-drawer', 'trade-drawer', 'trade-search', 'prev-trade', 'next-unreviewed', 'htf-analysis-card', 'ltf-analysis-card', 'htf-card-title', 'ltf-card-title', 'htf-zone-pills', 'htf-notes-field', 'ltf-notes-field', 'tf-bias-select', 'tf-exec-select', 'tf-quick-picks', 'copy-ai-prompt', 'toggle-ai-paste', 'apply-ai-paste', 'toggle-ai-rules', 'save-ai-rules', 'save-and-next', 'summary-dashboard', 'advanced-legacy-drawer']) {
+  for (const id of ['toggle-trade-drawer', 'trade-drawer', 'trade-search', 'prev-trade', 'next-unreviewed', 'htf-analysis-card', 'ltf-analysis-card', 'htf-card-title', 'ltf-card-title', 'htf-zone-pills', 'htf-notes-field', 'ltf-notes-field', 'tf-bias-select', 'tf-exec-select', 'tf-quick-picks', 'copy-ai-prompt', 'copy-ai-context', 'toggle-ai-paste', 'apply-ai-paste', 'toggle-ai-rules', 'save-ai-rules', 'save-and-next', 'summary-dashboard', 'advanced-legacy-drawer']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing id ' + id);
   }
   assert.ok(html.indexOf('id="section-3"') < html.indexOf('id="section-2"'), '#section-3 (① 技术分析) must come before #section-2 (② 入场与计划)');
@@ -261,4 +261,81 @@ test('primary framework cards (#strategy-fields) enforce single-select exclusivi
   assert.match(js, /mount\('strategy-fields',[\s\S]*label:'分析方式（单选）'/);
   assert.match(js, /field\.name === 'reviewModels' && field\.checked && byId\('strategy-fields'\)\?\.contains\(field\)/);
   assert.match(css, /\.entry-cards \.choices input\s*\{[^}]*border-radius:\s*50%/);
+});
+
+test('timeframe selects bind input+change with stopPropagation and unnamed controls do not trigger form reset', () => {
+  const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
+  assert.match(js, /sel\.addEventListener\('input',\s*applyTfSelect\)/);
+  assert.match(js, /sel\.addEventListener\('change',\s*applyTfSelect\)/);
+  assert.match(js, /if \(event\) event\.stopPropagation\(\)/);
+  assert.match(js, /if \(!field\.name && !field\.dataset\.rowField\) return;/);
+});
+
+test('opening operation and subsequent exits are directly visible in simple review mode', () => {
+  const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
+  const openingMatch = html.match(/id="opening-event"[^>]*>/);
+  assert.ok(openingMatch, 'missing #opening-event');
+  assert.doesNotMatch(openingMatch[0], /research-only/);
+  assert.match(js, /操作 1 · 开仓/);
+  assert.match(js, /最终清仓/);
+});
+
+test('operation cards provide 6 core 1-click reason pills and compact secondary select', () => {
+  const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
+  for (const key of ['原始SL', '原始TP', '分批止盈', '反向力度防御', '心理因素', '操作残余清理']) {
+    assert.ok(js.includes(`['${key}'`), 'missing core event reason ' + key);
+  }
+  assert.match(js, /reason-more-select/);
+  assert.match(js, /moreSel\.addEventListener\('input',\s*applyMoreReason\)/);
+  assert.match(js, /moreSel\.addEventListener\('change',\s*applyMoreReason\)/);
+});
+
+test('buildAiContextPrompt and buildAiTradePrompt separate rules/profile from per-trade facts', () => {
+  const history = [
+    makeTrade('CTX-1', { quality: 'Bad Loss', mistake: '拿不住，提前跑了', nextAction: '不到目标不乱平' })
+  ];
+  const ctxPrompt = UI.buildAiContextPrompt(history, '自定义背景规则：只做高盈亏比');
+  assert.match(ctxPrompt, /自定义背景规则：只做高盈亏比/);
+  assert.match(ctxPrompt, /我的近期复盘画像/);
+  assert.match(ctxPrompt, /拿不住，提前跑了/);
+  assert.match(ctxPrompt, /```json/);
+  assert.doesNotMatch(ctxPrompt, /HYPE\/USDT/);
+
+  const single = makeTrade('ONE-1', {
+    symbol: 'HYPE/USDT',
+    direction: 'Short',
+    entryTime: '2026-12-04T22:32:11',
+    entry: '63.801',
+    quantity: '9',
+    reviewModels: ['Single TF'],
+    executionTF: ['4H'],
+    htfBias: 'Bearish',
+    poi: ['Premium'],
+    didWell: '等到了位置',
+    nextAction: '分批止盈后移动保本'
+  }, {
+    events: [
+      { id: 'e1', kind: 'add', executionTime: '2026-12-06T15:28:44', price: '60.074', quantity: '5', note: '顺势加仓' },
+      { id: 'e2', kind: 'exit', executionTime: '2026-12-06T18:54:33', price: '62.364', quantity: '14', reason: '主动锁定利润' }
+    ]
+  });
+  const tradePrompt = UI.buildAiTradePrompt(single);
+  assert.match(tradePrompt, /HYPE\/USDT/);
+  assert.match(tradePrompt, /操作1（开仓）/);
+  assert.match(tradePrompt, /操作2（加仓）/);
+  assert.match(tradePrompt, /我的初步复盘/);
+  assert.doesNotMatch(tradePrompt, /我的近期复盘画像/);
+  assert.doesNotMatch(tradePrompt, /好坏交易判定红线/);
+});
+
+test('AI coach section sits at bottom of #section-6 and custom tags & add events are cleanly handled', () => {
+  const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
+  assert.ok(html.indexOf('name="nextAction"') < html.indexOf('id="copy-ai-prompt"'), '#copy-ai-prompt should appear after name="nextAction" in #section-6');
+  assert.ok(html.indexOf('id="copy-ai-prompt"') < html.indexOf('id="copy-ai-context"'));
+  assert.match(js, /renameCustomTag/);
+  assert.match(js, /deleteCustomTag/);
+  assert.match(js, /manage-custom-tags/);
+  assert.match(js, /ADD_EVENT_NOTES/);
+  assert.match(js, /event-add/);
+  assert.match(js, /本次加仓 \+/);
 });
