@@ -2275,5 +2275,4 @@
   if (restored) byId('draft-status').textContent = '已恢复草稿 · 旧版本原样保留';
   root.addEventListener('beforeunload', () => { if (meaningful(read())) save(); });
   loadCatalog().catch(e => notice('历史库暂不可用：' + e.message));
-  setInterval(() => { if (!document.hidden) loadCatalog().catch(() => {}); }, 600000);
 })(typeof globalThis !== 'undefined' ? globalThis : window);
