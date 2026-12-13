@@ -18,11 +18,12 @@ function makeTrade(id, values, extra = {}) {
   });
 }
 
-test('isTradeReviewed recognizes graded trades even without reviewState=reviewed', () => {
-  assert.equal(UI.isTradeReviewed(makeTrade('G1', { quality: 'Good Win' })), true);
+test('isTradeReviewed requires finalReview confirmation or explicit reviewState=reviewed (not bare self quality)', () => {
+  assert.equal(UI.isTradeReviewed(makeTrade('G1', { quality: 'Good Win' })), false);
   assert.equal(UI.isTradeReviewed(makeTrade('G2', { reviewState: 'reviewed' })), true);
-  assert.equal(UI.isTradeReviewed(makeTrade('G3', { didWell: '等到了位置', adherence: 'Followed Plan' })), true);
+  assert.equal(UI.isTradeReviewed(makeTrade('G3', { didWell: '等到了位置', adherence: 'Followed Plan' })), false);
   assert.equal(UI.isTradeReviewed(makeTrade('G4', { quality: '' })), false);
+  assert.equal(UI.isTradeReviewed(makeTrade('G5', {}, { extensions: { finalReview: { status: 'confirmed', quality: 'Good BE' } } })), true);
 });
 
 test('computeReviewInsights aggregates frameworks, alignment, signal completeness, execution methods, and reviewed progress accurately', () => {
@@ -84,8 +85,8 @@ test('computeReviewInsights aggregates frameworks, alignment, signal completenes
 
   const all = UI.computeReviewInsights(trades);
   assert.equal(all.total, 4);
-  assert.equal(all.reviewedCount, 3); // T1, T2, T3 are graded/reviewed; T4 is ungraded & has no adherence
-  assert.equal(all.pendingCount, 1);
+  assert.equal(all.reviewedCount, 1); // Only T1 has reviewState=reviewed; T2-T4 lack finalReview confirmation
+  assert.equal(all.pendingCount, 3);
   assert.equal(all.ratedCount, 3);
   assert.equal(all.goodCount, 2);
   assert.equal(all.badCount, 1);
@@ -263,7 +264,7 @@ test('model and engine exports stay intact on ReviewTemplate', () => {
 test('primary framework cards (#strategy-fields) enforce single-select exclusivity and radio styling', () => {
   const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'assets/review-template.css'), 'utf8');
-  assert.match(js, /mount\('strategy-fields',[\s\S]*label:'分析方式（单选）'/);
+  assert.match(js, /mount\('strategy-fields',[\s\S]*label:'分析方式'/);
   assert.match(js, /field\.name === 'reviewModels' && field\.checked && byId\('strategy-fields'\)\?\.contains\(field\)/);
   assert.match(css, /\.entry-cards \.choices input\s*\{[^}]*border-radius:\s*50%/);
 });
@@ -326,9 +327,10 @@ test('buildAiContextPrompt and buildAiTradePrompt separate rules/profile from pe
   });
   const tradePrompt = UI.buildAiTradePrompt(single);
   assert.match(tradePrompt, /HYPE\/USDT/);
+  assert.match(tradePrompt, /1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4/);
   assert.match(tradePrompt, /操作1（开仓）/);
   assert.match(tradePrompt, /操作2（加仓）/);
-  assert.match(tradePrompt, /我的初步复盘/);
+  assert.match(tradePrompt, /用户原始自评/);
   assert.doesNotMatch(tradePrompt, /我的近期复盘画像/);
   assert.doesNotMatch(tradePrompt, /好坏交易判定红线/);
 });
@@ -345,14 +347,19 @@ test('AI coach section sits at bottom of #section-6 and custom tags & add events
   assert.match(js, /本次加仓 \+/);
 });
 
-test('conclusion section (#section-6) splits self-review and independent AI review safely', () => {
+test('conclusion section (#section-6) splits self-review, AI review, and final confirmation safely', () => {
   const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
-  for (const id of ['self-review-card', 'ai-review-card', 'ai-review-diff-badge', 'ai-review-display']) {
+  for (const id of ['self-review-card', 'ai-review-card', 'final-review-card', 'archive-card', 'ai-review-diff-badge', 'ai-review-display', 'final-review-display']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing id ' + id);
   }
   assert.ok(html.indexOf('id="self-review-card"') < html.indexOf('id="ai-review-card"'));
+  assert.ok(html.indexOf('id="ai-review-card"') < html.indexOf('id="final-review-card"'));
+  assert.ok(html.indexOf('id="final-review-card"') < html.indexOf('id="archive-card"'));
   assert.match(js, /extensions\.aiReview/);
-  assert.match(js, /adopt-ai-review/);
+  assert.match(js, /extensions\.finalReview/);
+  assert.match(js, /confirm-ai-as-final/);
+  assert.match(js, /edit-ai-in-final/);
+  assert.doesNotMatch(js, /adopt-ai-review/);
   assert.match(js, /clear-ai-review/);
   assert.match(js, /与自评有分歧/);
 });

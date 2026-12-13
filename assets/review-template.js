@@ -128,15 +128,17 @@
     'Good Loss': '好交易 · 亏了',
     'Bad Win': '坏交易 · 赚了',
     'Bad Loss': '坏交易 · 亏了',
+    'Good BE': '好交易 · 保本',
+    'Bad BE': '坏交易 · 保本',
     'N/A': '不适用'
   };
   const DEFAULT_AI_RULES = [
-    '1. 交易框架：主要做三种——(A) 大小周期联动：大周期定趋势和关键位（前高低 / OB / FVG / OTE）→ 切小周期看清流动性扫除、好信号 K 线、后续 K 线强弱后再回调挂限价进；(B) 直接小周期做：小周期扫流动性 + 出现好信号 K 后直接市价或回调挂限价；(C) 只看单一周期：全程只看一个周期，在该周期上直接看趋势、折价/溢价区、关键位和反应信号后进场。',
-    '2. 计划与盈亏比：计划 RR 原则上应大于 1.5R；止损放在合理结构失效点，不事后放宽止损扛单。',
-    '3. 好坏交易判定红线（绝不按盈亏结果判好坏）：',
-    '   - 严格按规则入场与止损，即使打止损也是「好交易 · 亏了」；',
-    '   - 没到位置提前进、没等好信号 K 硬做、追单或乱改止损，即使赚钱也是「坏交易 · 赚了」。',
-    '4. 缺信息禁止瞎猜：如果截图和文字里看不出当时的大周期判断或中途提前平仓原因，先向我追问 1–2 个关键问题，再给最终评级。'
+    '【工作流与规则来源说明（V3）】',
+    `- 唯一正式规则与分析方法来源：《交易复盘分析方法与持仓管理研究手册》 ${M.WORKFLOW_DOCS.manual.url}`,
+    `- 逐笔复盘与原始截图档案库：${M.WORKFLOW_DOCS.archive.url}`,
+    `- 规则版本：${M.RULE_VERSION_META.version}（${M.RULE_VERSION_META.rrPolicyNote}）`,
+    '- 核心分析框架：以 ICT 为核心、Al Brooks PA 为辅助；严格区分价格关注区域、市场行为与价格目标，仅核查单笔事前明确要求的结构或确认条件。',
+    '- 访问声明硬要求：请先实际读取上述 Google Docs 分析手册；如果当前环境无法访问 Google Docs，必须明确说明无法读取，绝不得假装已经读取成功。'
   ].join('\n');
 
   // Pure UI helpers keep the V2 archive envelope and data precision unchanged.
@@ -159,27 +161,42 @@
     return out.reverse();
   }
   function issueLevel(message) {
-    return /SL 来源为用户|人工评级缺少依据|尚未结束.*评级|图示估算|多次建仓逐腿|幅度为原始百分比估算|当前 Entry.*旧回算|回算.*待|心理标签冲突/.test(message) ? 'info' : 'warning';
+    return /SL 来源为用户|人工评级缺少依据|尚未结束.*评级|图示估算|多次建仓逐腿|幅度为原始百分比估算|当前 Entry.*旧回算|回算.*待|心理标签冲突|大小周期联动|止损触发价或实际止损成交价|净盈亏.*归类/.test(message) ? 'info' : 'warning';
   }
   function splitTokens(text, pattern) {
     return String(text || '').split(pattern).map(s => s.trim()).filter(Boolean);
   }
+  function isProseMistake(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return false;
+    if (['None', '无', '无明显问题', '确认无主要问题'].includes(text)) return false;
+    if (text.includes(' + ')) return false;
+    return /[。，！？\n]/.test(text) || text.length > 26;
+  }
   function plainMistakeList(raw) {
-    return splitTokens(raw, /\s*\+\s*|[；;、]+/).filter(x => x && x !== 'None' && x !== '无明显问题' && x !== '确认无主要问题' && x !== 'other').map(x => LEGACY_MISTAKE_MAP[x] || x);
+    if (!raw) return [];
+    const text = String(raw).trim();
+    if (!text || ['None', '无', '无明显问题', '确认无主要问题'].includes(text)) return [];
+    if (isProseMistake(text)) return [text];
+    return splitTokens(text, /\s*\+\s*|[；;、]+/).filter(x => x && x !== 'None' && x !== '无明显问题' && x !== '确认无主要问题' && x !== 'other').map(x => LEGACY_MISTAKE_MAP[x] || x);
   }
   function plainMistakeText(raw) {
     if (!raw) return '';
-    const tokens = splitTokens(raw, /\s*\+\s*|[；;、]+/);
+    const text = String(raw).trim();
+    if (!text) return '';
+    if (['None', '无', '无明显问题', '确认无主要问题'].includes(text)) return '无明显问题';
+    if (isProseMistake(text)) return text;
+    const tokens = splitTokens(text, /\s*\+\s*|[；;、]+/);
     if (tokens.length === 1 && (tokens[0] === 'None' || tokens[0] === '无明显问题' || tokens[0] === '确认无主要问题')) return '无明显问题';
     return tokens.filter(x => x !== 'other').map(x => LEGACY_MISTAKE_MAP[x] || x).join(' + ');
   }
   function bucketEntryModel(record) {
     const selected = M.entrySelections(record, 'reviewModels');
-    const candidates = [...selected, record.values?.reviewModel, record.values?.entryModel].filter(Boolean);
+    const candidates = [...selected, record.values?.reviewModel, record.values?.entryModel, record.values?.entrySetupModel].filter(Boolean);
     const buckets = new Set();
     for (const item of candidates) {
-      if (['HTF POI', 'Direct POI Entry', 'Reaction Pullback', 'Strict LTF Pullback', 'LTF Confirmation', 'Reaction + Pullback', 'Structure Confirmation', 'Strong Candle + HH'].includes(item)) buckets.add('HTF POI');
-      else if (item === 'Single TF') buckets.add('Single TF');
+      if (['HTF POI', 'HTF POI Touch', 'Direct POI Entry', 'Reaction Pullback', 'Strict LTF Pullback', 'LTF Confirmation', 'Reaction + Pullback', 'Structure Confirmation', 'Strong Candle + HH'].includes(item)) buckets.add('HTF POI');
+      else if (item === 'Single TF' || item === 'Single TF Confirmation') buckets.add('Single TF');
       else if (['直接小周期做', '看到信号直接进', 'Breakout Entry', '主动跟价入场'].includes(item)) buckets.add('直接小周期做');
       else if (item === 'Other') buckets.add('Other');
     }
@@ -205,28 +222,35 @@
     return [...buckets];
   }
   function tradeReviewState(r) {
-    const v = r.values || {};
-    return v.questions || v.qualityPending || !M.noFill(v) && (!v.initialSL || !v.initialTP && !r.targets?.length) ? 'needs_info' : v.reviewState === 'reviewed' ? 'reviewed' : 'unreviewed';
+    const v = r.values || {}, stage = M.reviewStage(r);
+    if (stage === 'final_confirmed') return 'reviewed';
+    if (v.reviewState === 'reviewed' && r.extensions?.finalReview?.status !== 'pending_verification' && !v.questions && !v.qualityPending) return 'reviewed';
+    if (stage === 'pending_verification') return 'needs_info';
+    return 'unreviewed';
   }
   function isTradeReviewed(r) {
-    const v = r?.values || {};
+    const v = r?.values || {}, fr = r?.extensions?.finalReview;
+    if (fr?.status === 'pending_verification') return false;
+    if (M.isFinalizedReview(r)) return true;
     if (v.reviewState === 'reviewed') return true;
-    if (['Good Win', 'Good Loss', 'Bad Win', 'Bad Loss', 'N/A'].includes(v.quality)) return true;
-    return Boolean((v.didWell || v.nextAction) && v.adherence);
+    return false;
   }
   function computeReviewInsights(records, { scope = 'all' } = {}) {
     const sorted = M.sortRecords((records || []).map(r => M.normalize(r)));
     let filtered = sorted;
-    if (scope === 'rated') filtered = sorted.filter(r => ['Good Win', 'Good Loss', 'Bad Win', 'Bad Loss'].includes(r.values?.quality));
+    if (scope === 'rated') filtered = sorted.filter(r => { const q = M.effectiveEvaluation(r).quality; return M.QUADRANT_QUALITIES.includes(q) || M.BE_QUALITIES.includes(q); });
     else if (scope === 'recent10') filtered = sorted.slice(0, 10);
     else if (scope === 'recent20') filtered = sorted.slice(0, 20);
 
     const qualityBreakdown = { 'Good Win': 0, 'Good Loss': 0, 'Bad Win': 0, 'Bad Loss': 0 };
+    const beBreakdown = { 'Good BE': 0, 'Bad BE': 0 };
     let reviewedCount = 0, pendingCount = 0, needsInfoCount = 0, unreviewedCount = 0;
-    let ratedCount = 0, goodCount = 0, badCount = 0;
+    let finalConfirmedCount = 0, aiReviewedCount = 0, legacySelfOnlyCount = 0, draftOnlyCount = 0, pendingVerificationCount = 0, openCount = 0, nonApplicableCount = 0;
+    let ratedCount = 0, beCount = 0, goodCount = 0, badCount = 0, beGoodCount = 0, beBadCount = 0;
     let adherenceCount = 0, followedCount = 0;
     let knownRCount = 0, totalR = 0;
-    const strengthMap = new Map(), mistakeMap = new Map(), modelMap = new Map(), signalMap = new Map(), execMap = new Map(), alignMap = new Map();
+    const strengthMap = new Map(), mistakeMap = new Map(), selfMistakeMap = new Map(), aiMistakeMap = new Map(), finalMistakeMap = new Map(), hypothesisMap = new Map();
+    const modelMap = new Map(), signalMap = new Map(), execMap = new Map(), alignMap = new Map(), reverseSignalMap = new Map(), mgmtBiasMap = new Map();
     for (const m of PLAIN_ENTRY_MODELS) modelMap.set(m.value, { key: m.value, label: m.label, short: m.short, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
     for (const [k, label] of [['full', '3 个核心信号全齐（扫流动性 + 好信号 K + 后续 K 强）'], ['partial', '满足 1–2 个信号'], ['none', '未标注信号']]) signalMap.set(k, { key: k, label, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
     for (const ex of PLAIN_EXECUTIONS) execMap.set(ex.value, { key: ex.value, label: ex.label, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
@@ -235,34 +259,65 @@
       alignMap.set(k, { key: k, label, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
     }
     let alignmentUntaggedCount = 0;
-    const nextActions = [];
+    const nextActions = [], evalDiffs = [], postDolTrades = [];
+    const dedupedMistakeTrades = new Map();
+    const overDefenseTrades = new Map(), underDefenseTrades = new Map();
+    let selfVsAiTotal = 0, selfVsAiDiffCount = 0, selfVsFinalTotal = 0, selfVsFinalDiffCount = 0, aiVsFinalTotal = 0, aiVsFinalDiffCount = 0;
+    let actualKnownCount = 0, fixedResolvedCount = 0, bothCompareCount = 0, actualCompareGrossSum = 0, fixedCompareGrossSum = 0, actualWinCount = 0, fixedWinCount = 0;
+    let postDolTotalEvents = 0, postDolWarningOnlyCount = 0, postDolExitCount = 0, postDolAdjustCount = 0;
+
+    const addTokenCount = (map, label, kind, info, hasR, actualR) => {
+      const entry = map.get(label) || { label, kind, count: 0, knownRCount: 0, totalR: 0, trades: [] };
+      entry.count++;
+      if (hasR) { entry.knownRCount++; entry.totalR += actualR; }
+      entry.trades.push(info);
+      map.set(label, entry);
+    };
 
     for (const r of filtered) {
-      const v = r.values || {}, s = M.summary(r), account = s.research?.account || {};
+      const v = r.values || {}, s = M.summary(r), account = s.research?.account || {}, sim = s.research?.simulation || {}, actualWin = s.research?.actual || {};
+      const ev = M.effectiveEvaluation(r), stage = M.reviewStage(r);
+      const ai = r.extensions?.aiReview || null, fr = r.extensions?.finalReview || null;
       const actualR = account.netR ?? account.afterFeesR ?? s.cost?.net ?? s.cost?.beforeFunding ?? M.n(v.actualR);
       const hasR = actualR !== null && actualR !== undefined && Number.isFinite(actualR);
       const symbol = v.symbol === 'other' ? (v.customSymbol || '其他') : (v.symbol || v.instrument || '未命名');
-      const info = { tradeId: r.tradeId, symbol, direction: v.direction || '', entryTime: v.entryTime || '', quality: v.quality || '', actualR: hasR ? actualR : null };
+      const activeQ = ev.quality || '', activeAdh = ev.adherence || '';
+      const info = { tradeId: r.tradeId, symbol, direction: v.direction || '', entryTime: v.entryTime || '', quality: activeQ, evaluationTier: ev.tier, actualR: hasR ? actualR : null };
+
+      if (stage === 'final_confirmed') finalConfirmedCount++;
+      else if (stage === 'ai_reviewed') aiReviewedCount++;
+      else if (stage === 'draft_saved') draftOnlyCount++;
+      else if (stage === 'pending_verification') pendingVerificationCount++;
+      else if (stage === 'open') openCount++;
+      else if (stage === 'non_applicable') nonApplicableCount++;
+      else unreviewedCount++;
+      if (ev.tier === 'legacy_self') legacySelfOnlyCount++;
 
       if (isTradeReviewed(r)) reviewedCount++;
       else pendingCount++;
       const st = tradeReviewState(r);
       if (st === 'needs_info') needsInfoCount++;
-      else if (st === 'unreviewed') unreviewedCount++;
 
       if (hasR) { knownRCount++; totalR += actualR; }
-      if (Object.hasOwn(qualityBreakdown, v.quality)) {
-        qualityBreakdown[v.quality]++;
+      const isQuadrant = Object.hasOwn(qualityBreakdown, activeQ);
+      const isBe = Object.hasOwn(beBreakdown, activeQ);
+      if (isQuadrant) {
+        qualityBreakdown[activeQ]++;
         ratedCount++;
-        if (v.quality === 'Good Win' || v.quality === 'Good Loss') goodCount++;
+        if (activeQ === 'Good Win' || activeQ === 'Good Loss') goodCount++;
         else badCount++;
+      } else if (isBe) {
+        beBreakdown[activeQ]++;
+        beCount++;
+        if (activeQ === 'Good BE') beGoodCount++;
+        else beBadCount++;
       }
-      if (['Followed Plan', 'Deviation', 'Unplanned'].includes(v.adherence)) {
+      if (['Followed Plan', 'Deviation', 'Unplanned'].includes(activeAdh)) {
         adherenceCount++;
-        if (v.adherence === 'Followed Plan') followedCount++;
+        if (activeAdh === 'Followed Plan') followedCount++;
       }
 
-      const strengths = [...new Set(splitTokens(v.didWell, /[；;、+\n]+/).filter(x => !['无', '未记录', '无明显', 'none', 'None'].includes(x)))];
+      const strengths = [...new Set(splitTokens(ev.didWell, /[；;、+\n]+/).filter(x => !['无', '未记录', '无明显', 'none', 'None'].includes(x)))];
       for (const label of strengths) {
         const entry = strengthMap.get(label) || { label, count: 0, trades: [] };
         entry.count++;
@@ -270,46 +325,50 @@
         strengthMap.set(label, entry);
       }
 
-      const mistakes = [...new Set(plainMistakeList(v.mistake))];
-      const psychs = [...new Set((Array.isArray(v.psychology) ? v.psychology : []).filter(x => x && x !== '无明显心理干扰'))];
+      const selfMistakesList = [...new Set(plainMistakeList(v.mistake))];
+      for (const label of selfMistakesList) addTokenCount(selfMistakeMap, label, 'self_mistake', info, hasR, actualR);
+      if (ai?.mistake) {
+        for (const label of [...new Set(plainMistakeList(ai.mistake))]) addTokenCount(aiMistakeMap, label, 'ai_mistake', info, hasR, actualR);
+      }
+      if (fr?.status === 'confirmed' && fr.mistake) {
+        for (const label of [...new Set(plainMistakeList(fr.mistake))]) addTokenCount(finalMistakeMap, label, 'final_mistake', info, hasR, actualR);
+      }
+      const mgmtTags = [...new Set([...(Array.isArray(ev.managementIssues) ? ev.managementIssues : []), ...(Array.isArray(v.managementIssues) ? v.managementIssues : [])].filter(x => x && x !== '无明显管理问题'))];
+      for (const label of mgmtTags) addTokenCount(hypothesisMap, label, 'management_hypothesis', info, hasR, actualR);
+      if (ai && (!fr || fr.status !== 'confirmed')) {
+        for (const p of (Array.isArray(ai.psychology) ? ai.psychology : []).filter(x => x && x !== '无明显心理干扰')) {
+          addTokenCount(hypothesisMap, 'AI 提示心理：' + p, 'ai_hypothesis', info, hasR, actualR);
+        }
+      }
+
+      const mistakes = [...new Set(plainMistakeList(ev.mistake))];
+      const psychs = [...new Set((Array.isArray(ev.psychology) ? ev.psychology : []).filter(x => x && x !== '无明显心理干扰' && x !== '缺乏管理规则'))];
       const combinedIssues = [
         ...mistakes.map(label => ({ label, kind: 'mistake' })),
         ...psychs.filter(label => !mistakes.includes(label)).map(label => ({ label, kind: 'psychology' }))
       ];
-      for (const issue of combinedIssues) {
-        const entry = mistakeMap.get(issue.label) || { label: issue.label, kind: issue.kind, count: 0, knownRCount: 0, totalR: 0, trades: [] };
-        entry.count++;
-        if (hasR) { entry.knownRCount++; entry.totalR += actualR; }
-        entry.trades.push(info);
-        mistakeMap.set(issue.label, entry);
+      if (combinedIssues.length && !dedupedMistakeTrades.has(r.tradeId)) {
+        dedupedMistakeTrades.set(r.tradeId, { hasR, actualR: hasR ? actualR : 0 });
       }
+      for (const issue of combinedIssues) addTokenCount(mistakeMap, issue.label, issue.kind, info, hasR, actualR);
 
       for (const key of bucketEntryModel(r)) {
         const row = modelMap.get(key) || { key, label: '未标注框架', short: '未标注', count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 };
         row.count++;
-        if (Object.hasOwn(qualityBreakdown, v.quality)) {
-          row.ratedCount++;
-          if (v.quality === 'Good Win' || v.quality === 'Good Loss') row.goodCount++;
-        }
+        if (isQuadrant) { row.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') row.goodCount++; }
         if (hasR) { row.knownRCount++; row.totalR += actualR; }
         modelMap.set(key, row);
       }
 
       const sigKey = bucketSignalCompleteness(r), sigRow = signalMap.get(sigKey);
       sigRow.count++;
-      if (Object.hasOwn(qualityBreakdown, v.quality)) {
-        sigRow.ratedCount++;
-        if (v.quality === 'Good Win' || v.quality === 'Good Loss') sigRow.goodCount++;
-      }
+      if (isQuadrant) { sigRow.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') sigRow.goodCount++; }
       if (hasR) { sigRow.knownRCount++; sigRow.totalR += actualR; }
 
       for (const exKey of bucketExecutionMethods(r)) {
         const exRow = execMap.get(exKey);
         exRow.count++;
-        if (Object.hasOwn(qualityBreakdown, v.quality)) {
-          exRow.ratedCount++;
-          if (v.quality === 'Good Win' || v.quality === 'Good Loss') exRow.goodCount++;
-        }
+        if (isQuadrant) { exRow.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') exRow.goodCount++; }
         if (hasR) { exRow.knownRCount++; exRow.totalR += actualR; }
       }
 
@@ -329,24 +388,83 @@
       for (const aKey of alignKeys) {
         const aRow = alignMap.get(aKey);
         aRow.count++;
-        if (Object.hasOwn(qualityBreakdown, v.quality)) {
-          aRow.ratedCount++;
-          if (v.quality === 'Good Win' || v.quality === 'Good Loss') aRow.goodCount++;
-        }
+        if (isQuadrant) { aRow.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') aRow.goodCount++; }
         if (hasR) { aRow.knownRCount++; aRow.totalR += actualR; }
       }
 
-      const nextText = String(v.nextAction || '').trim();
+      if (v.quality && ai?.quality) { selfVsAiTotal++; if (v.quality !== ai.quality) selfVsAiDiffCount++; }
+      if (v.quality && fr?.status === 'confirmed' && fr.quality) { selfVsFinalTotal++; if (v.quality !== fr.quality) selfVsFinalDiffCount++; }
+      if (ai?.quality && fr?.status === 'confirmed' && fr.quality) { aiVsFinalTotal++; if (ai.quality !== fr.quality) aiVsFinalDiffCount++; }
+      if ((v.quality && ai?.quality && v.quality !== ai.quality) || (v.quality && fr?.status === 'confirmed' && fr.quality && v.quality !== fr.quality) || (v.adherence && ai?.adherence && v.adherence !== ai.adherence)) {
+        evalDiffs.push({ tradeId: r.tradeId, symbol, entryTime: v.entryTime || '', selfQuality: v.quality || '', aiQuality: ai?.quality || '', finalQuality: fr?.status === 'confirmed' ? (fr.quality || '') : '', selfAdherence: v.adherence || '', aiAdherence: ai?.adherence || '', finalAdherence: fr?.status === 'confirmed' ? (fr.adherence || '') : '' });
+      }
+
+      for (const tag of mgmtTags) addTokenCount(mgmtBiasMap, tag, 'management_tag', info, hasR, actualR);
+      const grossDiff = M.n(s.research?.managementComparison?.grossRDifference);
+      if (mgmtTags.some(t => ['过度防御', '过早移至保本', '止损移动过紧'].includes(t))) {
+        overDefenseTrades.set(r.tradeId, { hasR, actualR: hasR ? actualR : 0, grossDiff });
+      }
+      if (mgmtTags.some(t => ['低估反向风险', '反向信号后延迟处理'].includes(t))) {
+        underDefenseTrades.set(r.tradeId, { hasR, actualR: hasR ? actualR : 0, grossDiff });
+      }
+
+      for (const e of r.events || []) {
+        const hasReverseInfo = e.sweepQuality || e.reverseDisplacement || e.signalStage || e.actualAction || e.reverseMomentumStage || e.originalDolChanged;
+        if (hasReverseInfo) {
+          const sq = e.sweepQuality || '未知', act = e.actualAction || (e.kind === 'warning' ? '继续持有（无操作）' : e.kind === 'adjust' ? '移动止损保护' : e.reason || '未记录');
+          const key = sq + ' → ' + act;
+          const row = reverseSignalMap.get(key) || { key, sweepQuality: sq, action: act, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 };
+          row.count++;
+          if (isQuadrant) { row.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') row.goodCount++; }
+          if (hasR) { row.knownRCount++; row.totalR += actualR; }
+          reverseSignalMap.set(key, row);
+        }
+        if (['反向力度防御', '结构破位防御', '反向信号后延迟退出', '心理因素', '移动止损'].includes(e.reason)) {
+          addTokenCount(mgmtBiasMap, '事件：' + e.reason, 'event_reason', info, hasR, actualR);
+        }
+        if (e.reverseMomentumStage === '近期 DOL 兑现后' || e.originalDolChanged === '已兑现') {
+          postDolTotalEvents++;
+          if (e.kind === 'warning') postDolWarningOnlyCount++;
+          else if (e.kind === 'exit') postDolExitCount++;
+          else if (e.kind === 'adjust') postDolAdjustCount++;
+          if (!postDolTrades.some(x => x.tradeId === r.tradeId)) postDolTrades.push(info);
+        }
+      }
+
+      const actGross = M.n(account.grossR), simGross = M.n(sim.grossR);
+      if (actualWin.mfe?.state && actualWin.mfe.state !== 'unknown') actualKnownCount++;
+      if (['sl', 'tp'].includes(sim.outcome)) fixedResolvedCount++;
+      if (actGross !== null && simGross !== null && ['sl', 'tp'].includes(sim.outcome) && v.status === 'closed') {
+        bothCompareCount++;
+        actualCompareGrossSum += actGross;
+        fixedCompareGrossSum += simGross;
+        if (actGross > 0) actualWinCount++;
+        if (simGross > 0) fixedWinCount++;
+      }
+
+      const nextText = String(ev.nextAction || '').trim();
       if (nextText) nextActions.push({ ...info, text: nextText });
     }
 
     const finalizeStats = map => [...map.values()].map(row => ({
       ...row,
       goodRate: row.ratedCount ? row.goodCount / row.ratedCount : null,
-      avgR: row.knownRCount ? row.totalR / row.knownRCount : null
+      avgR: row.knownRCount ? row.totalR / row.knownRCount : null,
+      rankEligible: row.knownRCount >= 10
     }));
-    const topStrengths = [...strengthMap.values()].sort((a, b) => b.count - a.count);
-    const topMistakes = [...mistakeMap.values()].sort((a, b) => b.count - a.count || a.totalR - b.totalR);
+    const sortByCount = map => [...map.values()].sort((a, b) => b.count - a.count || a.totalR - b.totalR);
+    const summarizeDefenseMap = map => {
+      const vals = [...map.values()];
+      const knownR = vals.filter(x => x.hasR);
+      const diffs = vals.filter(x => x.grossDiff !== null);
+      return {
+        tradeCount: vals.length,
+        knownRCount: knownR.length,
+        totalR: knownR.length ? knownR.reduce((s, x) => s + x.actualR, 0) : null,
+        avgGrossDiff: diffs.length ? diffs.reduce((s, x) => s + x.grossDiff, 0) / diffs.length : null
+      };
+    };
+    const dedupedKnown = [...dedupedMistakeTrades.values()].filter(x => x.hasR);
 
     return {
       scope,
@@ -355,24 +473,59 @@
       pendingCount,
       needsInfoCount,
       unreviewedCount,
+      finalConfirmedCount,
+      aiReviewedCount,
+      legacySelfOnlyCount,
+      draftOnlyCount,
+      pendingVerificationCount,
+      openCount,
+      nonApplicableCount,
       ratedCount,
+      beCount,
       goodCount,
       badCount,
+      beGoodCount,
+      beBadCount,
       goodRate: ratedCount ? goodCount / ratedCount : null,
       qualityBreakdown,
+      beBreakdown,
       adherenceCount,
       followedCount,
       adherenceRate: adherenceCount ? followedCount / adherenceCount : null,
       knownRCount,
       totalR: knownRCount ? totalR : null,
       avgR: knownRCount ? totalR / knownRCount : null,
-      topStrengths,
-      topMistakes,
+      topStrengths: [...strengthMap.values()].sort((a, b) => b.count - a.count),
+      topMistakes: sortByCount(mistakeMap),
+      selfMistakes: sortByCount(selfMistakeMap),
+      aiMistakes: sortByCount(aiMistakeMap),
+      finalMistakes: sortByCount(finalMistakeMap),
+      researchHypotheses: sortByCount(hypothesisMap),
+      dedupedMistakeSummary: {
+        tradeCount: dedupedMistakeTrades.size,
+        knownRCount: dedupedKnown.length,
+        totalR: dedupedKnown.length ? dedupedKnown.reduce((s, x) => s + x.actualR, 0) : null
+      },
       entryModelStats: finalizeStats(modelMap),
       signalStats: finalizeStats(signalMap),
       executionStats: finalizeStats(execMap),
       alignmentStats: finalizeStats(alignMap),
       alignmentUntaggedCount,
+      evaluationDiffStats: { selfVsAiTotal, selfVsAiDiffCount, selfVsFinalTotal, selfVsFinalDiffCount, aiVsFinalTotal, aiVsFinalDiffCount, diffs: evalDiffs },
+      managementBiasStats: sortByCount(mgmtBiasMap),
+      reverseSignalStats: finalizeStats(reverseSignalMap),
+      defenseBalanceStats: { overDefense: summarizeDefenseMap(overDefenseTrades), underDefense: summarizeDefenseMap(underDefenseTrades) },
+      fixedVsActualStats: {
+        actualKnownCount,
+        fixedResolvedCount,
+        bothCompareCount,
+        actualAvgGrossR: bothCompareCount ? actualCompareGrossSum / bothCompareCount : null,
+        fixedAvgGrossR: bothCompareCount ? fixedCompareGrossSum / bothCompareCount : null,
+        avgGrossRDifference: bothCompareCount ? (actualCompareGrossSum - fixedCompareGrossSum) / bothCompareCount : null,
+        actualWinCount,
+        fixedWinCount
+      },
+      postDolRiskStats: { totalEvents: postDolTotalEvents, warningOnlyCount: postDolWarningOnlyCount, exitCount: postDolExitCount, adjustCount: postDolAdjustCount, trades: postDolTrades },
       nextActions
     };
   }
@@ -382,17 +535,18 @@
     const actualR = c.netR ?? c.afterFeesR ?? s.cost?.net ?? s.cost?.beforeFunding ?? M.n(v.actualR);
     const sym = v.symbol === 'other' ? (v.customSymbol || '其他') : (v.symbol || v.instrument || '未命名');
     const dir = v.direction === 'Long' ? '做多 Long' : v.direction === 'Short' ? '做空 Short' : '未记录';
-    const biasTf = v.biasTF?.join('/') || '未选', execTf = v.executionTF?.join('/') || '未选';
+    const biasTf = v.biasTF?.join('/') || '未选', poiTf = v.poiTF?.join('/') || '未选', execTf = v.executionTF?.join('/') || '未选';
     const selectedModels = M.entrySelections(r, 'reviewModels');
     const isSingleTf = selectedModels.includes('Single TF') && !selectedModels.includes('HTF POI');
     const frameworks = selectedModels.map(x => PLAIN_MODEL_DISPLAY[x] || x).join(' + ') || '未选';
     const singleTf = execTf !== '未选' ? execTf : biasTf;
     const trend = BIAS_DISPLAY[v.htfBias] || '未记录';
+    const mktCond = v.marketCondition || '未记录';
     const zones = (v.poi || []).filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x]).join(' + ') || '未选';
     const locations = (v.entryLocation || []).map(x => PLAIN_LOCATION_DISPLAY[x] || x).join(' + ') || '未选';
     const signals = M.entrySelections(r, 'entryConditions').map(x => PLAIN_SIGNAL_DISPLAY[x] || x).join(' + ') || '未选';
     const methods = M.entrySelections(r, 'entryMethods').map(x => PLAIN_EXECUTION_DISPLAY[x] || x).join(' + ') || '未选';
-    const targetRR = s.risk?.targets?.[0]?.actual;
+    const targetRR = s.risk?.targets?.[0]?.actual, plannedRR = s.risk?.targets?.[0]?.planned;
     const eventStats = M.eventStats(r);
     const hasOpening = !M.noFill(v) && Boolean(v.entryTime);
     const opLines = [];
@@ -402,123 +556,265 @@
     (r.events || []).forEach((e, i) => {
       const st = eventStats[i];
       const opNo = i + (hasOpening ? 2 : 1);
-      const kindText = e.kind === 'add' ? '加仓' : e.kind === 'adjust' ? '调整止损' : e.kind === 'warning' ? '风险备注' : (st?.valid && st.remaining === 0 ? '最终清仓' : '减仓/退出');
+      const kindText = e.kind === 'add' ? '加仓' : e.kind === 'adjust' ? '调整止损' : e.kind === 'warning' ? '风险观察（无操作）' : (st?.valid && st.remaining === 0 ? '最终清仓' : '减仓/退出');
       const remText = st?.valid ? `（剩余 ${st.remaining}）` : '';
-      opLines.push(`  - 操作${opNo}（${kindText}）: ${M.displayTime(e.executionTime)} @ ${e.price || '未知'} 数量 ${e.quantity || '未知'}${remText} ${e.reason || ''} ${e.note || ''}`.trim());
+      const revDetails = M.REVERSE_SIGNAL.filter(f => e[f.name] !== undefined && e[f.name] !== null && e[f.name] !== '').map(f => `${f.label}:${e[f.name]}`).join('，');
+      const sigMeta = [e.signalTime ? `信号时间 ${M.displayTime(e.signalTime)}` : '', e.signalTF ? `信号周期 ${e.signalTF}` : '', revDetails].filter(Boolean).join('；');
+      opLines.push(`  - 操作${opNo}（${kindText}）: ${e.kind === 'warning' ? '无成交执行' : `${M.displayTime(e.executionTime)} @ ${e.price || '未知'} 数量 ${e.quantity || '未知'}`}${remText} ${e.reason || ''} ${e.note || ''}${sigMeta ? ' ｜ 风险信号：' + sigMeta : ''}`.trim());
     });
+    const requiredText = Array.isArray(v.required) && v.required.length ? v.required.map(x => M.ENTRY_LABELS.required[x] || x).join(' + ') : '未设定强制条件';
+    const htfExtra = [poiTf !== '未选' ? `POI周期:${poiTf}` : '', v.dealingRange ? `Dealing Range:${v.dealingRange}` : '', v.htfSweep ? `HTF Sweep:${v.htfSweep}` : '', v.originalDOL ? `原始DOL:${v.originalDOL}` : '', v.intermediateDOL ? `中间DOL:${v.intermediateDOL}` : ''].filter(Boolean).join(' ｜ ');
+    const ltfExtra = [v.entrySetupModel ? `入场模型:${v.entrySetupModel}` : '', `原计划必需确认:${requiredText}`, v.sweep ? `Sweep:${v.sweep}` : '', v.signalCandleQuality ? `信号K:${v.signalCandleQuality}` : '', v.displacement ? `Displacement:${v.displacement}` : '', v.followThrough ? `Follow Through:${v.followThrough}` : '', Array.isArray(v.structure) && v.structure.length ? `结构:${v.structure.join('+')}` : '', v.breakLevel ? `突破级别:${v.breakLevel}` : '', v.ltfEntryPoi ? `LTF POI:${v.ltfEntryPoi}` : '', v.trigger ? `触发:${v.trigger}` : ''].filter(Boolean).join(' ｜ ');
+    const slMeta = [v.invalidation ? `SL失效依据:${v.invalidation}` : '', v.tpBasis ? `TP依据:${v.tpBasis}` : '', v.stopTriggerPrice ? `止损触发价:${v.stopTriggerPrice}` : '', v.movedSL ? `调整后SL:${v.movedSL}` : '', v.stopFillPrice ? `实际止损成交价:${v.stopFillPrice}` : '', M.n(v.minRR) > 0 ? `事前强制最低RR:${v.minRR}R` : ''].filter(Boolean).join(' ｜ ');
     return [
+      `- 交易标识：${r.tradeId}`,
       `- 交易：${sym} · ${dir}（${v.status || '未知状态'}）`,
       `- 时间：${M.displayTime(v.entryTime)} → ${v.exitTime ? M.displayTime(v.exitTime) : '未平仓/未知'}`,
       `- 分析方式：${frameworks}`,
       ...(isSingleTf ? [
-        `- 【单一周期 · 趋势与关键位置】周期 ${singleTf} ｜ 趋势背景：${trend} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
+        `- 【单一周期 · 趋势与关键位置】周期 ${singleTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
+        ...(htfExtra ? [`- 【单一周期 · 区间与目标】${htfExtra}`] : []),
         `- 【单一周期 · 盘面情况描述】${v.originalPlan || '无'}`,
         `- 【单一周期 · 盘面反应与触发】周期 ${singleTf} ｜ 盘面反应：${signals}`,
+        ...(ltfExtra ? [`- 【单一周期 · 结构与 PA 观察】${ltfExtra}`] : []),
         `- 【单一周期 · 反应补充描述】${v.logicNotes || '无'}`
       ] : [
-        `- 【大周期分析】周期 ${biasTf} ｜ 趋势背景：${trend} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
+        `- 【大周期分析】周期 ${biasTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
+        ...(htfExtra ? [`- 【大周期区间与流动性目标】${htfExtra}`] : []),
         `- 【大周期情况描述】${v.originalPlan || '无'}`,
         `- 【小周期反应】周期 ${execTf} ｜ 盘面反应：${signals}`,
+        ...(ltfExtra ? [`- 【小周期结构与 PA 观察】${ltfExtra}`] : []),
         `- 【小周期情况描述】${v.logicNotes || '无'}`
       ]),
-      `- 【入场与风控计划】下单方式：${methods} ｜ 入场 ${M.str(v.entry)} ｜ 原始 SL ${M.str(v.initialSL)} ｜ 原始 TP ${M.str(v.initialTP)} ｜ 实际出场 ${M.str(v.exit)}`,
-      `- 风险与结果：目标盈亏比 ${targetRR ? M.displayNumber(targetRR) + 'R' : '未确认'} ｜ 实际净 R ${actualR !== null && actualR !== undefined ? M.displayNumber(actualR) + 'R' : '未知'} ｜ 最高浮盈/浮亏 ${M.metricDisplayText(a.mfe)} / ${M.metricDisplayText(a.mae)}`,
+      `- 【入场与风控计划】下单方式：${methods} ｜ 实际Entry ${M.str(v.entry)} ｜ 原始 SL ${M.str(v.initialSL)} ｜ 原始 TP ${M.str(v.initialTP)} ｜ 实际出场 ${M.str(v.exit)}`,
+      ...(slMeta ? [`- 【SL/TP 依据与止损核对】${slMeta}`] : []),
+      `- 风险与结果：计划 RR ${plannedRR ? M.displayNumber(plannedRR) + 'R' : '未确认'} ｜ 目标盈亏比 ${targetRR ? M.displayNumber(targetRR) + 'R' : '未确认'} ｜ 初始风险 ${s.risk?.initialRisk ? M.priceText(s.risk.initialRisk) + ' USDT' : '待确认'} ｜ 实际净 R ${actualR !== null && actualR !== undefined ? M.displayNumber(actualR) + 'R' : '未知'} ｜ 最高浮盈/浮亏 ${M.metricDisplayText(a.mfe)} / ${M.metricDisplayText(a.mae)}`,
       `- 入场理由 / 计划补充：${v.thesis || '无'}`,
-      ...(opLines.length ? ['- 完整操作与持仓管理：\n' + opLines.join('\n')] : [])
+      ...(opLines.length ? ['- 完整操作与持仓管理（含反向风险观察）：\n' + opLines.join('\n')] : [])
     ];
   }
 
-  function buildAiContextPrompt(catalog = [], rulesText = DEFAULT_AI_RULES) {
+  function buildAiContextPrompt(catalog = [], personalNote = '') {
     const insights = computeReviewInsights(catalog);
     const recentMistakes = insights.topMistakes.slice(0, 3).map(m => `${m.label}(${m.count}次)`).join('、') || '暂无';
     const recentActions = insights.nextActions.slice(0, 3).map(x => x.text).join('；') || '暂无';
+    const noteText = personalNote && personalNote !== DEFAULT_AI_RULES ? String(personalNote).trim() : '';
     return [
-      '请担任我的交易复盘教练，按自上而下的 ICT 思路帮我复盘。以下是我固定不变的交易规则、近期错题本画像和回复格式要求（后续每次我只发单笔交易记录与 K 线截图，不再重复这段大背景）：',
+      '请担任我的交易复盘教练，以 ICT 为核心思路、Al Brooks PA 为辅助帮我进行独立复盘。',
       '',
-      '## 1. 我的交易规则与好坏评判标准',
-      rulesText || DEFAULT_AI_RULES,
+      '## 1. 唯一正式规则与工作流文档入口',
+      `- 分析手册（唯一正式规则来源）：${M.WORKFLOW_DOCS.manual.url}`,
+      `- 逐笔复盘与原始截图档案：${M.WORKFLOW_DOCS.archive.url}`,
+      `- 交易面板：${M.WORKFLOW_DOCS.dashboard.url}`,
+      `- 交易总审计表：${M.WORKFLOW_DOCS.auditSheet.url}`,
+      `- 规则版本：${M.RULE_VERSION_META.version}（${M.RULE_VERSION_META.rrPolicyNote}）`,
+      '- 【重要访问要求】请先实际读取上述 Google Docs 分析手册；如果当前环境无法访问 Google Docs，必须明确说明无法读取，绝不得假装读取成功。',
+      ...(noteText ? ['', '### 个人补充说明（非正式规则，仅作参考，以分析手册为准）', noteText] : []),
       '',
-      '## 2. 我的近期复盘画像（自动汇总自错题本）',
-      `- 历史好交易占比：${insights.goodRate === null ? '待累计' : M.displayNumber(insights.goodRate * 100) + '%'}（已评 ${insights.ratedCount} 笔）`,
+      '## 2. 我的近期复盘画像（优先采用最终确认评价汇总）',
+      `- 历史好交易占比（四象限）：${insights.goodRate === null ? '待累计' : M.displayNumber(insights.goodRate * 100) + '%'}（四象限 ${insights.ratedCount} 笔，保本 BE ${insights.beCount} 笔）`,
       `- 最常踩的坑：${recentMistakes}`,
       `- 近期约定改进动作：${recentActions}`,
       '',
       '## 3. 后续每笔交易的固定回复格式',
-      '① 先拆解判断链：趋势背景与折价/溢价区是否合理 → 盘面反应是否充分 → 入场与加减仓/风控执行是否到位；如果缺少关键背景，先问我 1–2 个问题再定级；',
-      '② 给出简洁的教练点评（直接指出哪步做得好、哪里踩了坑）+ 一段方便我存 Google 文档的简短复盘记录；',
-      '③ 在回复最末尾附带下面这段标准 JSON 块，方便我一键粘回复盘网页：',
+      '① 独立拆解判断链：HTF 背景与 Dealing Range / 折溢价区 → LTF 反应与 PA 确认（仅检查事前要求条件，不强求未要求的指标）→ 入场、SL/TP 依据与持仓管理执行；若缺少关键证据，先追问 1–2 个问题；',
+      '② 区分已确认违规与待验证研究假设；可能存在的心理偏差仅写在文字研究备注中，没有明确依据不要写入确认心理标签；',
+      '③ 在回复最末尾附带下面这段严格七字段标准 JSON 块（quality 支持 Good Win / Good Loss / Bad Win / Bad Loss / Good BE / Bad BE / N/A；无确认心理干扰时 psychology 填 []）：',
       '```json',
-      '{"adherence":"Followed Plan 或 Deviation 或 Unplanned","quality":"Good Win 或 Good Loss 或 Bad Win 或 Bad Loss 或 N/A","summary":"一句核心点评","didWell":"优点1；优点2","mistake":"踩坑1 + 踩坑2（没有就写 None）","psychology":["无明显心理干扰"],"cause":"简短经过","nextAction":"下次只改一件事"}',
+      '{"adherence":"Followed Plan","quality":"Good Loss","didWell":"","mistake":"","psychology":[],"cause":"","nextAction":""}',
       '```',
       '',
-      '收到后请先回复“已记住规则与格式，请发第一笔交易”，之后我每次只发单笔交易记录与截图。'
+      '收到后请先确认是否能实际读取 Google Docs 分析手册，再提示我发送第一笔交易记录与原图截图。'
     ].join('\n');
   }
 
-  function buildAiTradePrompt(record) {
+  function buildAiTradePrompt(record, personalNote = '') {
     const r = M.normalize(record), v = r.values || {};
+    const screenshots = Array.isArray(r.extensions?.screenshots) ? r.extensions.screenshots : [];
+    const screenshotText = screenshots.length
+      ? `已登记 ${screenshots.length} 张原始截图（${screenshots.map(s => `${s.role || '原图'}:${s.name || '未命名'}`).join('、')}）。请结合完整未裁剪原图的价格轴、时间轴与标注分析。`
+      : '请结合我随本条信息附上的完整原始 K 线截图（不裁剪、不重绘，保留价格轴与时间轴）进行分析。';
     const selfNotes = [
       v.adherence ? `- 是否按计划：${ADHERENCE_DISPLAY[v.adherence] || v.adherence}` : '',
-      v.quality ? `- 初步评级：${QUALITY_DISPLAY[v.quality] || v.quality}` : '',
+      v.quality ? `- 用户初步评级：${QUALITY_DISPLAY[v.quality] || v.quality}` : '',
       v.didWell ? `- 做得好的地方：${v.didWell}` : '',
       v.mistake ? `- 踩的坑：${plainMistakeText(v.mistake)}` : '',
       Array.isArray(v.psychology) && v.psychology.length ? `- 心态标签：${v.psychology.join(' + ')}` : '',
+      Array.isArray(v.managementIssues) && v.managementIssues.length ? `- 管理研究标签：${v.managementIssues.join(' + ')}` : '',
       v.cause ? `- 具体经过：${v.cause}` : '',
       v.nextAction ? `- 下次只改一件事：${v.nextAction}` : ''
     ].filter(Boolean);
+    const noteText = personalNote && personalNote !== DEFAULT_AI_RULES ? String(personalNote).trim() : '';
     return [
-      '请按我们约定的规则与格式，结合我附上的 K 线截图点评这一笔交易：',
+      '请担任独立复盘教练，以 ICT 为核心、Al Brooks PA 为辅助，先实际读取最新分析手册，再结合真实成交数据与原始截图独立点评这笔交易：',
       '',
+      '### 1. 规则来源与访问声明',
+      `- 唯一正式规则来源（分析手册）：${M.WORKFLOW_DOCS.manual.url}`,
+      `- 逐笔复盘档案库（可按需检索同类历史案例）：${M.WORKFLOW_DOCS.archive.url}`,
+      `- 规则版本：${M.RULE_VERSION_META.version}（${M.RULE_VERSION_META.rrPolicyNote}）`,
+      '- 硬性要求：请先读取分析手册最新适用规则；若你无法访问 Google Docs，必须在回复开头明确说明无法读取，不得假装读取成功。',
+      ...(noteText ? [`- 个人补充说明（非正式规则）：${noteText}`] : []),
+      '',
+      '### 2. 交易标识、真实成交与技术/风控/管理数据',
       ...formatTradeFactsLines(r),
-      ...(selfNotes.length ? ['', '### 我的初步复盘（供对照核查）', ...selfNotes] : []),
       '',
-      '（请在末尾附带约定的 ```json 评价块，方便我一键回填到复盘网页）'
+      '### 3. 原始截图说明',
+      `- ${screenshotText}`,
+      ...(selfNotes.length ? ['', '### 4. 用户原始自评（供独立对照，请独立判断，不得盲从）', ...selfNotes] : []),
+      '',
+      '### 5. 分析与七字段 JSON 输出要求',
+      '- 先给出完整自然语言教练分析（ICT 核心 + PA 辅助、按需对比历史案例、区分已确认违规与待验证研究假设；未确认心理偏差仅写文字备注，不要塞入确认数组）。',
+      '- 净盈亏口径：价格保本但扣除手续费/资金费后实际净亏损归类 Loss；实际净盈利归类 Win；实际净盈亏恰为零归类 Good BE / Bad BE。',
+      '- 在回复最末尾附上严格七字段标准 JSON 块（无确认心理干扰时 psychology 输出 []）：',
+      '```json',
+      '{"adherence":"Followed Plan","quality":"Good Loss","didWell":"","mistake":"","psychology":[],"cause":"","nextAction":""}',
+      '```'
     ].join('\n');
   }
 
-  function buildAiPrompt(record, catalog = [], rulesText = DEFAULT_AI_RULES) {
+  function buildAiPrompt(record, catalog = [], personalNote = '') {
     const r = M.normalize(record);
     const insights = computeReviewInsights(catalog.length ? catalog : [r]);
     const recentMistakes = insights.topMistakes.slice(0, 3).map(m => `${m.label}(${m.count}次)`).join('、') || '暂无';
     const recentActions = insights.nextActions.slice(0, 3).map(x => x.text).join('；') || '暂无';
+    const noteText = personalNote && personalNote !== DEFAULT_AI_RULES ? String(personalNote).trim() : '';
 
     return [
-      '请担任我的交易复盘教练，按自上而下的 ICT 思路，结合以下 3 层背景与我附上的 K 线截图点评这笔交易：',
+      '请担任我的交易复盘教练，以 ICT 为核心、Al Brooks PA 为辅助，结合以下工作流与交易事实独立点评这笔交易：',
       '',
-      '## 1. 我的交易规则与好坏评判标准',
-      rulesText || DEFAULT_AI_RULES,
+      '## 1. 唯一正式规则来源与访问声明',
+      `- 分析手册：${M.WORKFLOW_DOCS.manual.url}`,
+      `- 规则版本：${M.RULE_VERSION_META.version}（${M.RULE_VERSION_META.rrPolicyNote}）`,
+      '- 硬性要求：若当前环境无法访问 Google Docs，请明确说明无法读取，不得假装读取成功。',
+      ...(noteText ? ['- 个人补充说明（非正式规则）：' + noteText] : []),
       '',
       '## 2. 我的近期复盘画像（自动汇总自错题本）',
-      `- 历史好交易占比：${insights.goodRate === null ? '待累计' : M.displayNumber(insights.goodRate * 100) + '%'}（已评 ${insights.ratedCount} 笔）`,
+      `- 历史好交易占比（四象限）：${insights.goodRate === null ? '待累计' : M.displayNumber(insights.goodRate * 100) + '%'}（四象限 ${insights.ratedCount} 笔，保本 BE ${insights.beCount} 笔）`,
       `- 最常踩的坑：${recentMistakes}`,
       `- 近期约定改进动作：${recentActions}`,
       '',
-      '## 3. 本笔交易记录（先看技术分析，再看入场与结果）',
+      '## 3. 本笔交易记录',
       ...formatTradeFactsLines(r),
       '',
       '## 4. 请你按以下格式回复',
-      '① 先拆解判断链：大周期背景与折价/溢价区是否合理 → 小周期反应是否充分 → 入场与风控执行是否到位；如果缺少关键背景，先问我 1–2 个问题再定级；',
-      '② 给出简洁的教练点评（直接指出哪步做得好、哪里踩了坑）+ 一段方便我存 Google 文档的简短复盘记录；',
-      '③ 在回复最末尾附带下面这段标准 JSON 块，方便我一键粘回复盘网页：',
+      '① 独立拆解 HTF/LTF 与执行管理，区分已确认违规与待验证研究假设；',
+      '② 给出完整自然语言点评；',
+      '③ 在回复最末尾附带严格七字段标准 JSON 块：',
       '```json',
-      '{"adherence":"Followed Plan 或 Deviation 或 Unplanned","quality":"Good Win 或 Good Loss 或 Bad Win 或 Bad Loss 或 N/A","summary":"一句核心点评","didWell":"优点1；优点2","mistake":"踩坑1 + 踩坑2（没有就写 None）","psychology":["无明显心理干扰"],"cause":"简短经过","nextAction":"下次只改一件事"}',
+      '{"adherence":"Followed Plan","quality":"Good Loss","didWell":"","mistake":"","psychology":[],"cause":"","nextAction":""}',
       '```'
     ].join('\n');
+  }
+
+  function buildGdocArchivePrompt(record) {
+    const r = M.normalize(record), fr = r.extensions?.finalReview, ai = r.extensions?.aiReview;
+    const g = r.extensions?.gdocArchive || {};
+    const targetDoc = g.docUrl || M.WORKFLOW_DOCS.archive.url;
+    const screenshots = Array.isArray(r.extensions?.screenshots) ? r.extensions.screenshots : [];
+    const expectedImages = M.n(g.expectedImages) ?? screenshots.length;
+    const ev = M.effectiveEvaluation(r);
+    const evalLines = [
+      fr?.status === 'confirmed'
+        ? `- 【最终确认评价（${fr.source || 'final'} · ${fr.confirmedAt || '已确认'}）】评级：${QUALITY_DISPLAY[fr.quality] || fr.quality} ｜ 遵循：${ADHERENCE_DISPLAY[fr.adherence] || fr.adherence} ｜ 做得好：${fr.didWell || '无'} ｜ 问题：${fr.mistake || '无'} ｜ 心理：${(fr.psychology || []).join(' + ') || '无'} ｜ 依据：${fr.qualityBasis || '无'} ｜ 下次改一件事：${fr.nextAction || '无'}`
+        : `- 【当前有效评价（${ev.tier === 'legacy_self' ? '历史自评兼容' : '待确认'}）】评级：${QUALITY_DISPLAY[ev.quality] || ev.quality || '未定级'} ｜ 遵循：${ADHERENCE_DISPLAY[ev.adherence] || ev.adherence || '未记录'}`,
+      r.values?.quality ? `- 【A. 用户原始自评】${QUALITY_DISPLAY[r.values.quality] || r.values.quality} / ${ADHERENCE_DISPLAY[r.values.adherence] || r.values.adherence || '未记录'}` : '',
+      ai?.quality ? `- 【B. AI 独立评测】${QUALITY_DISPLAY[ai.quality] || ai.quality} / ${ADHERENCE_DISPLAY[ai.adherence] || ai.adherence || '未记录'} ｜ ${ai.summary || ''}` : ''
+    ].filter(Boolean);
+    const imgLines = screenshots.length
+      ? screenshots.map((s, idx) => `  ${idx + 1}. ${s.name || '未命名原图'}（用途：${s.role || '未注明'}，大小：${s.size || '未知'}）`)
+      : ['  （网页尚未登记具体文件名；请核对你本地或对话中附上的原始截图，共有 ' + expectedImages + ' 张待内嵌）'];
+
+    return [
+      '请作为已授权的执行助手，将本笔交易的完整复盘与原始截图归档到 Google Docs 逐笔复盘档案中：',
+      '',
+      '### 1. 归档目标与唯一规则来源',
+      `- 目标 Google Docs（逐笔复盘及原始截图档案）：${targetDoc}`,
+      `- 交易唯一标识（Trade ID）：${r.tradeId}`,
+      `- 参考分析手册：${M.WORKFLOW_DOCS.manual.url}`,
+      '',
+      '### 2. 图片与核验硬性要求',
+      '- 必须使用原始截图文件，完整保留价格轴、时间轴及用户标注；严禁裁剪、严禁重绘（允许等比例缩放）。',
+      '- 必须将原图实际内嵌到该 Trade ID 对应的 Google Docs 交易条目下，不得只写文字或占位链接。',
+      '- 严禁删除档案中已有历史图片。',
+      '- 写入后必须重新读取/核验文档正文与实际内嵌图片数量；若当前环境无权访问或写入失败，必须明确报告失败原因，绝不得伪造归档成功。',
+      '',
+      '### 3. 待归档交易内容',
+      ...formatTradeFactsLines(r),
+      '',
+      '### 4. 三层评价结论',
+      ...evalLines,
+      '',
+      `### 5. 待归档原始截图清单（应归档 ${expectedImages} 张）`,
+      ...imgLines,
+      '',
+      '完成后请回复：1）目标文档 URL；2）归档日期；3）实际内嵌图片张数与核验结果（完整归档 / 文字已归档图片待补 / 归档失败）。'
+    ].join('\n');
+  }
+
+  function extractBalancedJsonObjects(text) {
+    const candidates = [];
+    let depth = 0, start = -1, inStr = false, escape = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) {
+        if (escape) escape = false;
+        else if (ch === '\\') escape = true;
+        else if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') { inStr = true; continue; }
+      if (ch === '{') { if (depth === 0) start = i; depth++; }
+      else if (ch === '}' && depth > 0) {
+        depth--;
+        if (depth === 0 && start >= 0) {
+          candidates.push({ raw: text.slice(start, i + 1), start, end: i + 1 });
+          start = -1;
+        }
+      }
+    }
+    return candidates;
   }
 
   function parseAiEvaluation(rawText) {
     const text = String(rawText || '').trim();
     if (!text) throw Error('请先粘贴 AI 的评价内容。');
-    const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-    let candidate = fenced ? fenced[1].trim() : '';
-    if (!candidate) {
-      const start = text.indexOf('{'), end = text.lastIndexOf('}');
-      if (start >= 0 && end > start) candidate = text.slice(start, end + 1);
+
+    const evalKeys = ['adherence', 'quality', 'didWell', 'mistake', 'psychology', 'cause', 'nextAction', 'summary', 'comment', 'review', 'qualityBasis'];
+    const isEvalObject = obj => obj && typeof obj === 'object' && !Array.isArray(obj) && evalKeys.some(k => Object.hasOwn(obj, k));
+
+    let parsed = null, matchedRaw = '', matchStart = -1, matchEnd = -1, syntaxError = false, sawObjectWithoutEval = false;
+    const fencedMatches = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)];
+    for (let i = fencedMatches.length - 1; i >= 0; i--) {
+      const block = fencedMatches[i], inner = block[1].trim();
+      if (!inner.includes('{')) continue;
+      try {
+        const obj = JSON.parse(inner);
+        if (isEvalObject(obj)) {
+          parsed = obj; matchedRaw = block[0]; matchStart = block.index; matchEnd = block.index + block[0].length; break;
+        }
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) sawObjectWithoutEval = true;
+      } catch (e) { syntaxError = true; }
     }
-    if (!candidate) throw Error('未在粘贴内容中找到 JSON 评价块（```json { ... } ```）。');
-    let parsed;
-    try { parsed = JSON.parse(candidate); } catch (e) { throw Error('JSON 格式有误，请检查是否完整复制了 { ... } 评价块。'); }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw Error('评价内容必须是 JSON 对象。');
+
+    if (!parsed) {
+      const balanced = extractBalancedJsonObjects(text);
+      for (let i = balanced.length - 1; i >= 0; i--) {
+        const item = balanced[i];
+        try {
+          const obj = JSON.parse(item.raw);
+          if (isEvalObject(obj)) {
+            parsed = obj; matchedRaw = item.raw; matchStart = item.start; matchEnd = item.end; break;
+          }
+          if (obj && typeof obj === 'object' && !Array.isArray(obj)) sawObjectWithoutEval = true;
+        } catch (e) { syntaxError = true; }
+      }
+    }
+
+    if (!parsed) {
+      if (sawObjectWithoutEval) throw Error('找到的 JSON 为空或不含有效评价字段（adherence / quality / didWell / mistake / psychology / cause / nextAction），已拒绝导入。');
+      if (syntaxError) throw Error('JSON 格式有误，请检查末尾 { ... } 评价块是否完整。');
+      throw Error('未在粘贴内容中找到合法的 JSON 评价块（```json { ... } ```）。');
+    }
 
     const adherenceMap = {
       'Followed Plan': 'Followed Plan', '完全按计划': 'Followed Plan', '按计划': 'Followed Plan',
@@ -530,42 +826,76 @@
       'Good Loss': 'Good Loss', '好交易·亏损': 'Good Loss', '好交易 · 亏损': 'Good Loss', '好交易 · 亏了': 'Good Loss', '好交易·亏了': 'Good Loss',
       'Bad Win': 'Bad Win', '坏交易·盈利': 'Bad Win', '坏交易 · 盈利': 'Bad Win', '坏交易 · 赚了': 'Bad Win', '坏交易·赚了': 'Bad Win',
       'Bad Loss': 'Bad Loss', '坏交易·亏损': 'Bad Loss', '坏交易 · 亏损': 'Bad Loss', '坏交易 · 亏了': 'Bad Loss', '坏交易·亏了': 'Bad Loss',
+      'Good BE': 'Good BE', '好交易·保本': 'Good BE', '好交易 · 保本': 'Good BE',
+      'Bad BE': 'Bad BE', '坏交易·保本': 'Bad BE', '坏交易 · 保本': 'Bad BE',
       'N/A': 'N/A', '不适用': 'N/A'
     };
 
-    const out = {};
-    if (parsed.adherence !== undefined) {
-      const val = adherenceMap[String(parsed.adherence).trim()];
-      if (val) out.adherence = val;
+    const out = {}, warnings = [];
+    if (parsed.adherence !== undefined && String(parsed.adherence).trim() !== '') {
+      const rawAdh = String(parsed.adherence).trim();
+      const val = adherenceMap[rawAdh];
+      if (!val) throw Error('不支持的 adherence 值「' + rawAdh + '」，合法值为 Followed Plan / Deviation / Unplanned。');
+      out.adherence = val;
+    } else if (parsed.adherence !== undefined) {
+      out.adherence = '';
     }
-    if (parsed.quality !== undefined) {
-      const val = qualityMap[String(parsed.quality).trim()];
-      if (val) out.quality = val;
+    if (parsed.quality !== undefined && String(parsed.quality).trim() !== '') {
+      const rawQual = String(parsed.quality).trim();
+      const val = qualityMap[rawQual];
+      if (!val) throw Error('不支持的 quality 评级「' + rawQual + '」，合法值为 Good Win / Good Loss / Bad Win / Bad Loss / Good BE / Bad BE / N/A。');
+      out.quality = val;
+    } else if (parsed.quality !== undefined) {
+      out.quality = '';
     }
     if (parsed.didWell !== undefined) {
       out.didWell = Array.isArray(parsed.didWell) ? parsed.didWell.map(x => String(x).trim()).filter(Boolean).join('；') : String(parsed.didWell || '').trim();
     }
     if (parsed.mistake !== undefined) {
-      const rawArr = Array.isArray(parsed.mistake) ? parsed.mistake : splitTokens(parsed.mistake, /\s*\+\s*|[；;、,]+/);
-      const cleaned = rawArr.map(x => String(x).trim()).filter(Boolean);
-      if (!cleaned.length || (cleaned.length === 1 && ['None', '无', '无明显问题', '确认无主要问题'].includes(cleaned[0]))) out.mistake = 'None';
-      else out.mistake = cleaned.filter(x => !['None', '无', '无明显问题'].includes(x)).map(x => LEGACY_MISTAKE_MAP[x] || x).join(' + ');
+      if (Array.isArray(parsed.mistake)) {
+        const cleaned = parsed.mistake.map(x => String(x).trim()).filter(Boolean);
+        out.mistake = !cleaned.length || (cleaned.length === 1 && ['None', '无', '无明显问题', '确认无主要问题'].includes(cleaned[0]))
+          ? 'None'
+          : cleaned.filter(x => !['None', '无', '无明显问题'].includes(x)).map(x => LEGACY_MISTAKE_MAP[x] || x).join(' + ');
+      } else {
+        const rawMistake = String(parsed.mistake || '').trim();
+        if (!rawMistake || ['None', '无', '无明显问题', '确认无主要问题'].includes(rawMistake)) {
+          out.mistake = rawMistake ? 'None' : '';
+        } else if (isProseMistake(rawMistake)) {
+          out.mistake = rawMistake;
+        } else {
+          const cleaned = splitTokens(rawMistake, /\s*\+\s*|[；;、,]+/).map(x => x.trim()).filter(Boolean);
+          out.mistake = !cleaned.length ? '' : cleaned.filter(x => !['None', '无', '无明显问题'].includes(x)).map(x => LEGACY_MISTAKE_MAP[x] || x).join(' + ');
+        }
+      }
     }
     if (parsed.psychology !== undefined) {
       const arr = Array.isArray(parsed.psychology) ? parsed.psychology : splitTokens(parsed.psychology, /[；;、+,，]+/);
       out.psychology = arr.map(x => String(x).trim()).filter(Boolean);
-      if (out.psychology.includes('无明显心理干扰') && out.psychology.length > 1) out.psychology = ['无明显心理干扰'];
+      if (out.psychology.includes('无明显心理干扰') && out.psychology.length > 1) {
+        warnings.push('AI 返回的 psychology 同时包含“无明显心理干扰”与其他标签，已保留供人工核对。');
+      }
     }
     if (parsed.cause !== undefined) out.cause = String(parsed.cause || '').trim();
     if (parsed.nextAction !== undefined) out.nextAction = String(parsed.nextAction || '').trim();
     if (parsed.qualityBasis !== undefined) out.qualityBasis = String(parsed.qualityBasis || '').trim();
+
+    const extraKeys = Object.keys(parsed).filter(k => !evalKeys.includes(k));
+    if (extraKeys.length) {
+      out.unknownFields = Object.fromEntries(extraKeys.map(k => [k, parsed[k]]));
+      warnings.push('AI JSON 含额外字段（已保留）：' + extraKeys.join(', '));
+    }
+
+    const prose = matchStart >= 0 ? (text.slice(0, matchStart) + text.slice(matchEnd)).trim() : text.replace(matchedRaw, '').trim();
+    if (prose) out.rawText = prose.slice(0, 12000);
+
     const rawSummary = parsed.summary ?? parsed.comment ?? parsed.review;
     if (rawSummary !== undefined && String(rawSummary || '').trim()) {
       out.summary = String(rawSummary).trim().slice(0, 600);
-    } else if (fenced) {
-      const prose = text.replace(fenced[0], '').trim();
-      if (prose) out.summary = prose.slice(0, 600);
+    } else if (prose) {
+      out.summary = prose.slice(0, 600);
     }
+    if (warnings.length) out.warnings = warnings;
     return out;
   }
 
@@ -574,6 +904,7 @@
   M.buildAiContextPrompt = buildAiContextPrompt;
   M.buildAiTradePrompt = buildAiTradePrompt;
   M.buildAiPrompt = buildAiPrompt;
+  M.buildGdocArchivePrompt = buildGdocArchivePrompt;
   M.parseAiEvaluation = parseAiEvaluation;
   M.compactHistory = compactHistory;
   M.issueLevel = issueLevel;
@@ -585,14 +916,14 @@
   const form = document.getElementById('review-form');
   if (!form) return;
   const KEY = 'tr-review-template-draft-v2', OLD_KEY = 'tr-review-template-draft-v1', HISTORY = 'tr-review-template-history-v2', REVIEWS = 'tr-review-template-records-v2';
-  const CUSTOM_TAGS_KEY = 'tr-review-custom-tags-v1', AI_RULES_KEY = 'tr-review-rules-v1';
+  const CUSTOM_TAGS_KEY = 'tr-review-custom-tags-v1', AI_RULES_KEY = 'tr-review-rules-v1', LEGACY_AI_RULES_BACKUP_KEY = 'tr-review-rules-v1-legacy-backup', PERSONAL_NOTE_KEY = 'tr-review-personal-note-v3';
   const byId = id => document.getElementById(id);
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   const stamp = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
   const shortTime = () => stamp().slice(11, 19);
   const asValue = v => v === null || v === undefined ? '' : String(v);
   const options = o => (o || []).map(x => Array.isArray(x) ? x : [x, x]);
-  const fieldLabels = { symbol: '品种', customSymbol: '具体合约代码', instrument: '行情合约', exchange: '交易所', instrumentType: '品种类型', status: '交易状态', direction: '方向', entryTime: '实际开仓时间', exitTime: '最终清仓时间', entry: '实际 Entry', plannedEntry: '计划 Entry', initialSL: '原始 SL', initialTP: '原始 TP', slEvidence: 'SL 证据', entryComposition: '入场构成', quantity: '首单初始数量', quantityUnit: '数量单位', riskAmount: '手填风险金额', minRR: '最低 RR', planTiming: '计划记录时点', planNotes: '计划补充', htfBias: '方向倾向', poi: 'POI 类型', orderType: '实际下单方式', reviewModel: '策略模型', thesis: '交易逻辑', actualR: '已记录实际 R', rBasis: '已记录 R 成本口径', fees: '成交费现金流 USDT', funding: '资金费现金流 USDT', adherence: '执行遵循', shouldTake: '该不该做', quality: '人工评级', mistake: '实际规则问题', cause: '问题经过', didWell: '做得好的', nextAction: '下次只改一件事', managementNotes: '管理补充', strategyExitTime: '策略退出时间', mfe: '旧版手填 MFE', mae: '旧版手填 MAE', equityPeakR: '旧版手填收益峰值' };
+  const fieldLabels = { symbol: '品种', customSymbol: '具体合约代码', instrument: '行情合约', exchange: '交易所', instrumentType: '品种类型', status: '交易状态', direction: '方向', entryTime: '实际开仓时间', exitTime: '最终清仓时间', entry: '实际 Entry', plannedEntry: '计划 Entry', initialSL: '原始 SL', initialTP: '原始 TP', slEvidence: 'SL 证据', tpBasis: 'TP 结构/流动性依据', stopTriggerPrice: '止损触发价', entryComposition: '入场构成', quantity: '首单初始数量', quantityUnit: '数量单位', riskAmount: '手填风险金额', minRR: '事前最低 RR', planTiming: '计划记录时点', planNotes: '计划补充', htfBias: '方向倾向', poi: 'POI 类型', orderType: '实际下单方式', reviewModel: '策略模型', thesis: '交易逻辑', actualR: '已记录实际 R', rBasis: '已记录 R 成本口径', fees: '成交费现金流 USDT', funding: '资金费现金流 USDT', adherence: '执行遵循', shouldTake: '该不该做', quality: '人工评级', mistake: '实际规则问题', cause: '问题经过', didWell: '做得好的', nextAction: '下次只改一件事', managementNotes: '管理补充', strategyExitTime: '策略退出时间', mfe: '旧版手填 MFE', mae: '旧版手填 MAE', equityPeakR: '旧版手填收益峰值' };
   Object.assign(M.labelMap, fieldLabels);
 
   let record = M.normalize({ version: 2, values: {} }), timer, mode = 'edit', viewScope = 'simple', summaryScope = 'all', generatedAt = '', pendingAction = null, fullCard = false;
@@ -625,8 +956,25 @@
   function saveCustomTags(tags) {
     try { localStorage.setItem(CUSTOM_TAGS_KEY, JSON.stringify(tags)); } catch (e) {}
   }
+  function migrateLegacyAiRules() {
+    try {
+      const legacy = localStorage.getItem(AI_RULES_KEY);
+      if (legacy && legacy.trim() && !localStorage.getItem(LEGACY_AI_RULES_BACKUP_KEY)) {
+        localStorage.setItem(LEGACY_AI_RULES_BACKUP_KEY, legacy);
+      }
+    } catch (e) {}
+  }
+  migrateLegacyAiRules();
+  function loadPersonalAiNote() {
+    try {
+      const note = localStorage.getItem(PERSONAL_NOTE_KEY);
+      if (note && note.trim()) return note;
+      const legacy = localStorage.getItem(LEGACY_AI_RULES_BACKUP_KEY) || localStorage.getItem(AI_RULES_KEY);
+      return legacy && legacy.trim() ? '【旧版本地规则备份（已停用自动生效，仅供对照）】\n' + legacy.trim() : '';
+    } catch (e) { return ''; }
+  }
   function loadAiRules() {
-    try { const s = localStorage.getItem(AI_RULES_KEY); return s && s.trim() ? s : DEFAULT_AI_RULES; } catch (e) { return DEFAULT_AI_RULES; }
+    return DEFAULT_AI_RULES;
   }
 
   const btnFeedbackTimers = new WeakMap();
@@ -724,22 +1072,29 @@
   function mount(id, defs) { const target = byId(id); if (!target) return; for (const def of defs) target.append(definitionField(def)); }
   mount('plan-category',M.FIELDS.basic.filter(f=>f.name==='tradeCategory'));
   mount('basic-fields',M.FIELDS.basic.filter(f=>f.name!=='tradeCategory'));
-  mount('risk-fields',M.FIELDS.risk.filter(f=>f.name!=='originalPlan'));
-  mount('htf-notes-field',M.FIELDS.risk.filter(f=>f.name==='originalPlan').map(f=>({...f,label:'大周期情况描述（可选）'})));
-  mount('ltf-notes-field',M.FIELDS.logic.filter(f=>f.name==='logicNotes').map(f=>({...f,label:'小周期情况描述（可选）'})));
-  mount('strategy-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'分析方式（单选）',options:[['HTF POI','大小周期联动'],['Single TF','只看单一周期'],['直接小周期做','直接小周期做'],['Other','其他 / 临时试单']]})));
-  mount('entry-location-fields',M.FIELDS.logic.filter(f=>f.name==='entryLocation').map(f=>({...f,label:'关键位置（选填，可多选）',options:[['前高/前低','前高 / 前低'],['OB','订单块 OB'],['FVG','缺口 FVG / IMB'],['OTE','OTE 回调区'],['其他关键位','其他关键位']]})));
-  mount('logic-basic-fields',M.FIELDS.logic.filter(f=>f.name==='entryMethods').map(f=>({...f,label:'怎么下单进场的？',options:[['Reaction + Pullback','回调挂限价单'],['主动跟价入场','直接市价进'],['Direct POI Entry','到位提前挂单']]})));
+  mount('tp-basis-field',M.FIELDS.risk.filter(f=>f.name==='tpBasis'));
+  mount('risk-stop-fields',M.FIELDS.risk.filter(f=>['stopTriggerPrice','movedSL','stopFillPrice'].includes(f.name)));
+  mount('risk-fields',M.FIELDS.risk.filter(f=>!['originalPlan','tpBasis','stopTriggerPrice','movedSL','stopFillPrice'].includes(f.name)));
+  mount('htf-notes-field',M.FIELDS.risk.filter(f=>f.name==='originalPlan').map(f=>({...f,label:'大周期备注（可选）'})));
+  mount('htf-dol-fields',M.FIELDS.logic.filter(f=>f.name==='originalDOL'));
+  mount('htf-range-fields',M.FIELDS.logic.filter(f=>['dealingRange','htfSweep','intermediateDOL'].includes(f.name)));
+  mount('ltf-notes-field',M.FIELDS.logic.filter(f=>f.name==='logicNotes').map(f=>({...f,label:'小周期备注（可选）'})));
+  mount('ltf-model-fields',M.FIELDS.logic.filter(f=>['entrySetupModel','ltfEntryPoi'].includes(f.name)));
+  mount('ltf-pa-fields',M.FIELDS.logic.filter(f=>['signalCandleQuality','followThrough','breakLevel','closeConfirmation'].includes(f.name)));
+  mount('strategy-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'分析方式',options:[['HTF POI','大小周期联动'],['Single TF','只看单一周期'],['直接小周期做','直接小周期做'],['Other','其他 / 临时试单']]})));
+  mount('entry-location-fields',M.FIELDS.logic.filter(f=>f.name==='entryLocation').map(f=>({...f,label:'关键位置',options:[['前高/前低','前高 / 前低'],['OB','订单块 OB'],['FVG','缺口 FVG / IMB'],['OTE','OTE 回调区'],['其他关键位','其他关键位']]})));
+  mount('logic-basic-fields',M.FIELDS.logic.filter(f=>f.name==='entryMethods').map(f=>({...f,label:'下单方式',options:[['Reaction + Pullback','回调挂限价单'],['主动跟价入场','直接市价进'],['Direct POI Entry','到位提前挂单']]})));
   mount('reference-model-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'历史 / 通用模型标签',options:f.options.filter(([key])=>!['HTF POI','Single TF','直接小周期做','Other'].includes(key))})));
-  mount('entry-condition-fields',M.FIELDS.logic.filter(f=>f.name==='entryConditions').map(f=>({...f,label:'盘面反应 / 信号（勾选实际看到的）',options:[['Sweep','扫了流动性'],['Reaction','出现好信号 K'],['Displacement','后续 K 线够强'],['Structure','小周期结构转强']]})));
+  mount('entry-condition-fields',M.FIELDS.logic.filter(f=>f.name==='entryConditions').map(f=>({...f,label:'看到的信号',options:[['Sweep','扫了流动性'],['Reaction','出现好信号 K'],['Displacement','后续 K 线够强'],['Structure','小周期结构转强']]})));
   mount('legacy-entry-fields',M.FIELDS.logic.filter(f=>f.name==='entryModel'));
   mount('timeframe-fields',M.FIELDS.logic.filter(f=>['biasTF','poiTF','executionTF'].includes(f.name)));
-  mount('logic-advanced-fields',M.FIELDS.logic.filter(f=>!['entryModel','entryLocation','entryMethods','reviewModels','entryConditions','biasTF','poiTF','executionTF','logicNotes'].includes(f.name)));
+  mount('logic-advanced-fields',M.FIELDS.logic.filter(f=>!['entryModel','entrySetupModel','entryLocation','entryMethods','reviewModels','entryConditions','biasTF','poiTF','executionTF','dealingRange','htfSweep','originalDOL','intermediateDOL','ltfEntryPoi','signalCandleQuality','followThrough','breakLevel','closeConfirmation','logicNotes'].includes(f.name)));
   mount('management-fields',M.FIELDS.management);
   mount('result-basic-fields',M.FIELDS.result.filter(f=>f.name!=='costNotes'));
   mount('result-advanced-fields',M.FIELDS.result.filter(f=>f.name==='costNotes'));
-  mount('psychology-fields',M.FIELDS.review.filter(f=>f.name==='psychology').map(f=>({...f,label:'心态干扰（有就点，没有就不选）'})));
-  mount('review-fields',M.FIELDS.review.filter(f=>f.name!=='psychology'));
+  mount('psychology-fields',M.FIELDS.review.filter(f=>f.name==='psychology').map(f=>({...f,label:'心态干扰（有依据才选）',options:M.PSYCHOLOGY.filter(x=>x!=='缺乏管理规则')})));
+  mount('management-issue-fields',M.FIELDS.review.filter(f=>f.name==='managementIssues').map(f=>({...f,label:'管理问题（研究用）'})));
+  mount('review-fields',M.FIELDS.review.filter(f=>!['psychology','managementIssues'].includes(f.name)));
 
   // Enhance mounted plain-Chinese cards & dropdown labels without breaking VM mount test.
   for (const card of byId('strategy-fields').querySelectorAll('label')) {
@@ -816,11 +1171,16 @@
   renderTfQuickPicks();
 
   function syncTimeframeControls(v) {
-    const biasSel = byId('tf-bias-select'), execSel = byId('tf-exec-select');
+    const biasSel = byId('tf-bias-select'), poiSel = byId('tf-poi-select'), execSel = byId('tf-exec-select');
     if (biasSel) {
       const bVal = Array.isArray(v.biasTF) && v.biasTF.length ? v.biasTF[0] : '';
       if (bVal && ![...biasSel.options].some(o => o.value === bVal)) biasSel.append(new Option(bVal, bVal));
       biasSel.value = bVal;
+    }
+    if (poiSel) {
+      const pVal = Array.isArray(v.poiTF) && v.poiTF.length ? v.poiTF[0] : '';
+      if (pVal && ![...poiSel.options].some(o => o.value === pVal)) poiSel.append(new Option(pVal, pVal));
+      poiSel.value = pVal;
     }
     if (execSel) {
       const eVal = Array.isArray(v.executionTF) && v.executionTF.length ? v.executionTF[0] : '';
@@ -832,9 +1192,21 @@
       const active = preset && E.stable(v.biasTF || []) === E.stable(preset.bias) && E.stable(v.executionTF || []) === E.stable(preset.exec);
       btn.setAttribute('aria-pressed', String(Boolean(active)));
     });
+    const htfBadge = byId('htf-detail-badge');
+    if (htfBadge) {
+      const cnt = [(v.poiTF || []).length > 0, v.dealingRange, v.htfSweep, v.intermediateDOL].filter(Boolean).length;
+      htfBadge.hidden = cnt === 0;
+      htfBadge.textContent = cnt ? '已填 ' + cnt + ' 项' : '';
+    }
+    const ltfBadge = byId('ltf-detail-badge');
+    if (ltfBadge) {
+      const cnt = [v.entrySetupModel, v.ltfEntryPoi, v.sweep, v.signalCandleQuality, v.displacement, v.followThrough, v.trigger, (v.required || []).length > 0, (v.structure || []).length > 0, v.breakLevel].filter(Boolean).length;
+      ltfBadge.hidden = cnt === 0;
+      ltfBadge.textContent = cnt ? '已填 ' + cnt + ' 项' : '';
+    }
   }
 
-  for (const [selId, fieldName] of [['tf-bias-select', 'biasTF'], ['tf-exec-select', 'executionTF']]) {
+  for (const [selId, fieldName] of [['tf-bias-select', 'biasTF'], ['tf-poi-select', 'poiTF'], ['tf-exec-select', 'executionTF']]) {
     const sel = byId(selId);
     if (!sel) continue;
     const applyTfSelect = event => {
@@ -860,8 +1232,8 @@
     if (byId('htf-analysis-card')) byId('htf-analysis-card').hidden = (onlyLtf || onlyOther) && !hasHtfData;
     if (byId('ltf-analysis-card')) byId('ltf-analysis-card').hidden = onlyOther && !hasLtfData;
     if (byId('tf-bias-wrap')) byId('tf-bias-wrap').hidden = onlySingle && !hasBias;
-    if (byId('htf-card-title')) byId('htf-card-title').textContent = onlySingle ? '单一周期 · 趋势与关键位置' : '大周期分析（定方向 & 定区域）';
-    if (byId('ltf-card-title')) byId('ltf-card-title').textContent = onlySingle ? '单一周期 · 盘面反应与触发' : '小周期反应（看价格到了位置怎么走）';
+    if (byId('htf-card-title')) byId('htf-card-title').textContent = onlySingle ? '单一周期 · 趋势与关键位置' : '大周期 · 方向与区域';
+    if (byId('ltf-card-title')) byId('ltf-card-title').textContent = onlySingle ? '单一周期 · 盘面反应与触发' : '小周期 · 到位反应';
   }
 
   document.querySelectorAll('#htf-zone-pills .zone-pill').forEach(btn => {
@@ -1296,17 +1668,17 @@
     const symbol = byId('filter-symbol')?.value || '', direction = byId('filter-direction')?.value || '', review = byId('filter-review')?.value || '', date = byId('filter-date')?.value || '';
     const q = drawerSearch.trim().toLowerCase();
     return M.sortRecords(catalog).filter(r => {
-      const v = r.values || {};
+      const v = r.values || {}, ev = M.effectiveEvaluation(r), stage = M.reviewStage(r);
       if (symbol && v.symbol !== symbol) return false;
       if (direction && v.direction !== direction) return false;
       if (date && !v.entryTime?.startsWith(date)) return false;
-      if (review && ![reviewStatus(r), v.status].includes(review)) return false;
+      if (review && ![reviewStatus(r), stage, v.status].includes(review)) return false;
       if (drawerStatus === 'pending' && isTradeReviewed(r)) return false;
       if (drawerStatus === 'reviewed' && !isTradeReviewed(r)) return false;
       if (drawerStatus === 'open' && v.status !== 'open') return false;
       if (q) {
         const dirCN = v.direction === 'Long' ? '做多 long' : v.direction === 'Short' ? '做空 short' : '';
-        const haystack = [v.symbol, v.customSymbol, v.instrument, dirCN, v.entryTime, r.tradeId, v.thesis, v.nextAction, QUALITY_DISPLAY[v.quality]].join(' ').toLowerCase();
+        const haystack = [v.symbol, v.customSymbol, v.instrument, dirCN, v.entryTime, r.tradeId, v.thesis, ev.nextAction, QUALITY_DISPLAY[ev.quality]].join(' ').toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
@@ -1323,15 +1695,16 @@
       listEl.append(el('p', 'empty-state', catalog.length ? '没有符合筛选条件的交易，换个关键词试试。' : '正在读取交易…'));
     } else {
       for (const r of visible) {
-        const v = r.values || {}, net = tradeNetR(r), sym = (v.symbol === 'other' ? v.customSymbol : v.symbol) || v.instrument || '未命名';
+        const v = r.values || {}, ev = M.effectiveEvaluation(r), stage = M.reviewStage(r), net = tradeNetR(r), sym = (v.symbol === 'other' ? v.customSymbol : v.symbol) || v.instrument || '未命名';
         const btn = el('button', 'trade-item' + (r.tradeId === record.tradeId ? ' is-active' : ''));
         btn.type = 'button'; btn.setAttribute('role', 'option'); btn.setAttribute('aria-selected', String(r.tradeId === record.tradeId));
         const left = el('div', 'trade-item-main');
         const dirText = v.direction === 'Long' ? '做多' : v.direction === 'Short' ? '做空' : '';
         left.append(el('strong', '', [sym, dirText].filter(Boolean).join(' · ')), el('small', '', (v.entryTime || '时间未知').replace('T', ' ').slice(0, 16)));
         const right = el('div', 'trade-item-side');
-        const tagText = v.status === 'open' ? '持仓中' : v.quality ? (QUALITY_DISPLAY[v.quality] || v.quality) : isTradeReviewed(r) ? '已复盘' : '待复盘';
-        const tagClass = v.quality ? 'q-' + v.quality.replace(/[^A-Za-z]/g, '').toLowerCase() : isTradeReviewed(r) ? 'is-reviewed' : 'is-pending';
+        const stageLabels = { final_confirmed: '最终已确认', ai_reviewed: 'AI 已评待确认', draft_saved: '草稿已保存', pending_verification: '待核实', open: '持仓中', non_applicable: '不适用', unreviewed: '待复盘' };
+        const tagText = v.status === 'open' ? '持仓中' : ev.quality ? ((QUALITY_DISPLAY[ev.quality] || ev.quality) + (ev.tier === 'final' ? '' : '·草稿')) : (stageLabels[stage] || '待复盘');
+        const tagClass = ev.quality ? 'q-' + ev.quality.replace(/[^A-Za-z]/g, '').toLowerCase() : isTradeReviewed(r) ? 'is-reviewed' : 'is-pending';
         const rStr = M.noFill(v) ? '未成交' : (net === null || net === undefined ? 'R 未知' : (net > 0 ? '+' : '') + fmt(net) + 'R');
         const rSpan = el('b', net > 0 ? 'is-win' : net < 0 ? 'is-loss' : '', rStr);
         right.append(el('span', 'drawer-tag ' + tagClass, tagText), rSpan);
@@ -1479,7 +1852,23 @@
     }
   }
   function restore(next) {
+    const prevTradeId = record?.tradeId;
     record = M.normalize(next); record.values.tradeId = record.tradeId;
+    if (prevTradeId && prevTradeId !== record.tradeId) {
+      const pasteInput = byId('ai-paste-input'), pastePanel = byId('ai-paste-panel');
+      if (pasteInput) { pasteInput.value = ''; delete pasteInput.dataset.targetTradeId; }
+      if (pastePanel) pastePanel.hidden = true;
+      byId('toggle-ai-paste')?.setAttribute('aria-expanded', 'false');
+      const finalEditor = byId('final-review-editor');
+      if (finalEditor) finalEditor.hidden = true;
+      byId('toggle-final-editor')?.setAttribute('aria-expanded', 'false');
+      const archivePanel = byId('archive-panel');
+      if (archivePanel) archivePanel.hidden = true;
+      byId('toggle-archive-panel')?.setAttribute('aria-expanded', 'false');
+      const aiRulesPanel = byId('ai-rules-panel');
+      if (aiRulesPanel) aiRulesPanel.hidden = true;
+      byId('toggle-ai-rules')?.setAttribute('aria-expanded', 'false');
+    }
     if (!record.values.poiAttention && record.values.poiTouches === '当时未关注') record.values.poiAttention = '未关注';
     for (const name of ['targets', 'riskLegs', 'events']) record[name] = record[name].map(r => ({ ...r, id: r.id || M.id() }));
     if (loadingMarketId !== record.tradeId || activeMarket && activeMarket.instrument !== record.values.instrument) {
@@ -1532,7 +1921,13 @@
         header.append(remove); row.append(header);
         const basics = el('div', 'fields three' + (name === 'events' ? ' event-basics' : '')), advanced = el('details', 'extras'), extraBody = el('div', 'fields three mt'); advanced.append(el('summary', '', '信号与仓位明细（选填）'), extraBody);
         const mainNames = ['reason', 'note']; advanced.classList.add('research-only', 'event-advanced'); advanced.open = researchMode;
-        for (const def of defs) { const field = definitionField(def, true); (name === 'events' && !mainNames.includes(def.name) ? extraBody : basics).append(field); }
+        const warningReverseNames = ['signalTime', 'signalTF', 'confirmation', 'signalType'];
+        const isWarningEvent = name === 'events' && data.kind === 'warning';
+        for (const def of defs) {
+          if (isWarningEvent && warningReverseNames.includes(def.name)) continue;
+          const field = definitionField(def, true);
+          (name === 'events' && !mainNames.includes(def.name) ? extraBody : basics).append(field);
+        }
         if (name === 'events') {
           const reasonSelect = basics.querySelector('[data-row-field="reason"]');
           const noteInput = basics.querySelector('[data-row-field="note"]');
@@ -1615,13 +2010,25 @@
           const strengthFields = el('details', 'extras'); strengthFields.append(el('summary', '', '结构意义与原始观察（选填）')); const grid = el('div', 'fields three mt');
           M.STRENGTH.filter(def => ['structureBreak', 'strengthNote'].includes(def.name)).forEach(def => grid.append(definitionField(def, true))); strengthFields.append(grid); research.append(strengthFields);
           const strengthOutput = el('p', 'strength-output hint'); strengthOutput.dataset.strengthOutput = data.id; research.append(strengthOutput); row.append(research);
+          const revDrawer = el('details', 'extras reverse-signal-drawer');
+          const hasRevData = M.REVERSE_SIGNAL.some(def => data[def.name] !== undefined && data[def.name] !== null && data[def.name] !== '');
+          revDrawer.open = data.kind === 'warning' || hasRevData;
+          revDrawer.append(el('summary', '', '反向风险信号研究区（选填 · 无操作警告也可保存，不作强制规则）'));
+          const revGrid = el('div', 'fields three mt-sm');
+          if (isWarningEvent) {
+            M.EVENT.filter(def => warningReverseNames.includes(def.name)).forEach(def => revGrid.append(definitionField(def, true)));
+          }
+          M.REVERSE_SIGNAL.forEach(def => revGrid.append(definitionField(def, true)));
+          revDrawer.append(revGrid);
+          row.append(revDrawer);
         }
         row.querySelectorAll('[data-row-field]').forEach(c => setControl(c, data[c.dataset.rowField])); box.append(row);
         if (name !== 'events') row.querySelectorAll('[data-row-field]').forEach(c => { if (['time', 'entry', 'quantity', 'evidence'].includes(c.dataset.rowField)) readonlyField(c); });
         if (name === 'events') {
-          const facts = el('p', 'execution-facts', data.kind === 'warning' ? '风险判断（非成交）' : time(data.executionTime) + ' · ' + (data.kind === 'add' ? '加仓' : data.kind === 'adjust' ? '调整止损' : '减仓 / 退出') + ' ' + qty(data.quantity) + ' @ ' + price(data.price)); header.after(facts);
+          const facts = el('p', 'execution-facts', data.kind === 'warning' ? '风险判断（非成交 · 信号时间不代替执行时间）' : time(data.executionTime) + ' · ' + (data.kind === 'add' ? '加仓' : data.kind === 'adjust' ? '调整止损' : '减仓 / 退出') + ' ' + qty(data.quantity) + ' @ ' + price(data.price)); header.after(facts);
           if (data.fillBillIds?.length) { const source = el('details', 'extras research-only'), pre = el('pre', 'json-preview', JSON.stringify((record.provenance.fills || []).filter(f => data.fillBillIds.includes(f.billId)), null, 2)); source.append(el('summary', '', '底层成交 · ' + data.fillBillIds.length + ' 笔'), pre); row.append(source); }
-          row.querySelectorAll('[data-row-field]').forEach(c => { if (['kind', 'executionTime', 'signalTime', 'price', 'quantity', 'recordedRemaining', 'newSL', 'candleSource'].includes(c.dataset.rowField)) readonlyField(c); });
+          const lockedEventFields = data.fillBillIds?.length ? ['kind', 'executionTime', 'price', 'quantity', 'recordedRemaining', 'candleSource'] : ['candleSource'];
+          row.querySelectorAll('[data-row-field]').forEach(c => { if (lockedEventFields.includes(c.dataset.rowField)) readonlyField(c); });
         }
       });
     }
@@ -1634,7 +2041,11 @@
       localStorage.setItem(KEY, JSON.stringify(record));
       const rawReviews = localStorage.getItem(REVIEWS) || '{}'; let reviews;
       try { reviews = JSON.parse(rawReviews); if (!reviews || Array.isArray(reviews) || typeof reviews !== 'object') throw Error('shape'); } catch (error) { localStorage.setItem(REVIEWS + '-backup-' + Date.now(), rawReviews); reviews = {}; }
-      reviews[record.tradeId] = { schema: 'trade-review', version: 2, tradeId: record.tradeId, values: Object.fromEntries(['tradeId', ...E.SUBJECTIVE].filter(k => record.values[k] !== undefined).map(k => [k, record.values[k]])), targets: record.targets, riskLegs: record.riskLegs.map(l => ({ id: l.id, sl: l.sl, evidence: l.evidence, note: l.note, userEditedKeys: l.userEditedKeys })), events: record.events.map(e => ({ id: e.id, kind: e.kind, fillBillIds: e.fillBillIds, userEditedKeys: e.userEditedKeys, ...Object.fromEntries(E.EVENT_NOTES.filter(k => e[k] !== undefined).map(k => [k, e[k]])) })), extensions: { removedRows: record.extensions.removedRows || [], ...(record.extensions.aiReview ? { aiReview: record.extensions.aiReview } : {}) }, provenance: { subjectivePatch: true, userEditedKeys: record.provenance.userEditedKeys || [], poiSelection: record.provenance.poiSelection }, updatedAt: record.updatedAt };
+      const savedExt = { removedRows: record.extensions.removedRows || [] };
+      for (const extKey of ['aiReview', 'finalReview', 'gdocArchive', 'screenshots', 'ruleMeta']) {
+        if (record.extensions?.[extKey] !== undefined) savedExt[extKey] = record.extensions[extKey];
+      }
+      reviews[record.tradeId] = { schema: 'trade-review', version: 2, tradeId: record.tradeId, values: Object.fromEntries(['tradeId', ...E.SUBJECTIVE].filter(k => record.values[k] !== undefined).map(k => [k, record.values[k]])), targets: record.targets, riskLegs: record.riskLegs.map(l => ({ id: l.id, sl: l.sl, evidence: l.evidence, note: l.note, userEditedKeys: l.userEditedKeys })), events: record.events.map(e => ({ id: e.id, kind: e.kind, fillBillIds: e.fillBillIds, userEditedKeys: e.userEditedKeys, ...Object.fromEntries(E.EVENT_NOTES.filter(k => e[k] !== undefined).map(k => [k, e[k]])) })), extensions: savedExt, provenance: { subjectivePatch: true, userEditedKeys: record.provenance.userEditedKeys || [], poiSelection: record.provenance.poiSelection }, updatedAt: record.updatedAt };
       localStorage.setItem(REVIEWS, JSON.stringify(reviews));
       const idx = catalogIndex.get(record.tradeId);
       if (idx !== undefined) catalog[idx] = E.mergeRecord(reviews[record.tradeId], catalog[idx]);
@@ -1642,7 +2053,9 @@
       const savedAt = shortTime();
       byId('draft-status').textContent = '已自动保存 · ' + savedAt + ' · 当前浏览器';
       const footerSave = byId('footer-save-status');
-      if (footerSave) footerSave.textContent = record.values.reviewState === 'reviewed' ? '已保存 · ' + savedAt + ' · 已复盘' : '已自动保存 · ' + savedAt;
+      const stage = M.reviewStage(record);
+      const stageLabel = stage === 'final_confirmed' ? '最终已确认' : stage === 'ai_reviewed' ? 'AI 已评价（待最终确认）' : stage === 'pending_verification' ? '待核实' : stage === 'draft_saved' ? '草稿已保存' : '';
+      if (footerSave) footerSave.textContent = stageLabel ? '已保存 · ' + savedAt + ' · ' + stageLabel : '已自动保存 · ' + savedAt;
       return true;
     } catch (e) {
       byId('draft-status').textContent = '草稿保存失败，请导出 JSON';
@@ -1661,7 +2074,7 @@
       localStorage.setItem(HISTORY, JSON.stringify(next)); return true;
     } catch (e) { notice('当前草稿无法归档，已保留页面内容。请先导出 JSON 或历史，再重试。'); return false; }
   }
-  function meaningful(r) { return Object.entries(r.values).some(([k, v]) => k !== 'tradeId' && v !== '' && v !== null && v !== undefined && (!Array.isArray(v) || v.length)) || r.events.length || r.targets.length || r.riskLegs.length || Object.keys(r.research).length; }
+  function meaningful(r) { return Object.entries(r.values).some(([k, v]) => k !== 'tradeId' && v !== '' && v !== null && v !== undefined && (!Array.isArray(v) || v.length)) || r.events.length || r.targets.length || r.riskLegs.length || Object.keys(r.research).length || Boolean(r.extensions?.aiReview || r.extensions?.finalReview || r.extensions?.gdocArchive || (r.extensions?.screenshots || []).length); }
   function stage(next, message, { confirm = true, merge = true } = {}) {
     if (merge && next.tradeId === read().tradeId) next = E.mergeRecord(read(), next);
     else if (merge) { try { const prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[next.tradeId]; if (prior) next = E.mergeRecord(prior, next); } catch (error) { /* Current draft archives independently. */ } }
@@ -1781,7 +2194,7 @@
 
     const header = el('div', 'summary-top');
     const titleWrap = el('div');
-    titleWrap.append(el('h2', '', '复盘小结与错题本'), el('p', 'hint', '自动汇总所有已评和已复盘交易。点下方任意标签可直接跳回该笔修改或补全。'));
+    titleWrap.append(el('h2', '', '复盘小结与错题本（优先采用最终确认评价）'), el('p', 'hint', '统计优先采用「C. 最终确认评价」，历史无最终评价时兼容读取原自评（不改写原记录）；每组可计 R 不足 10 笔时不进行策略排名。'));
     const scopeBar = el('div', 'scope-pills');
     for (const [key, label] of [['all', '全部交易'], ['recent10', '最近 10 笔'], ['recent20', '最近 20 笔'], ['rated', '只看已评级']]) {
       const btn = el('button', 'scope-pill', label);
@@ -1803,8 +2216,8 @@
     const adhPct = stats.adherenceRate === null ? '暂未记录' : fmt(stats.adherenceRate * 100) + '%';
     const totalRText = stats.totalR === null ? '未知' : (stats.totalR > 0 ? '+' : '') + fmt(stats.totalR) + 'R';
     for (const [title, val, sub, cls] of [
-      ['好交易占比', goodPct, '好交易 ' + stats.goodCount + ' 笔 · 坏交易 ' + stats.badCount + ' 笔', stats.goodRate !== null ? 'is-accent' : ''],
-      ['复盘进度', stats.reviewedCount + ' / ' + stats.total, '已评 / 已复盘 ' + stats.reviewedCount + ' 笔 · 待复盘 ' + stats.pendingCount + ' 笔', ''],
+      ['好交易占比（四象限）', goodPct, `好交易 ${stats.goodCount} · 坏交易 ${stats.badCount} · 保本 BE ${stats.beCount}（不计入四象限分母）`, stats.goodRate !== null ? 'is-accent' : ''],
+      ['复盘闭环进度', stats.finalConfirmedCount + ' / ' + stats.total, `最终确认 ${stats.finalConfirmedCount} · AI待确认 ${stats.aiReviewedCount} · 草稿 ${stats.draftOnlyCount} · 待核实 ${stats.pendingVerificationCount}`, ''],
       ['按计划执行', adhPct, stats.adherenceCount ? ('完全按计划 ' + stats.followedCount + ' / ' + stats.adherenceCount + ' 笔') : '写复盘时点选“是否按计划”即可统计', ''],
       ['已知净 R 合计', totalRText, '基于 ' + stats.knownRCount + ' 笔已知成本交易' + (stats.avgR !== null ? '（均 ' + (stats.avgR > 0 ? '+' : '') + fmt(stats.avgR) + 'R）' : ''), stats.totalR > 0 ? 'is-win' : stats.totalR < 0 ? 'is-loss' : '']
     ]) {
@@ -1814,29 +2227,40 @@
     }
     box.append(kpis);
 
-    // 4-quadrant quality breakdown bar
-    if (stats.ratedCount > 0) {
+    // 4-quadrant quality breakdown + separate BE breakdown
+    if (stats.ratedCount > 0 || stats.beCount > 0) {
       const qPanel = el('section', 'summary-panel quadrant-panel');
-      qPanel.append(el('h3', '', '好 / 坏交易分布（共 ' + stats.ratedCount + ' 笔已评级）'));
-      const bar = el('div', 'quadrant-bar'), legend = el('div', 'quadrant-legend');
-      for (const [key, label, cls] of [
-        ['Good Win', '好交易 · 赚了', 'q-gw'],
-        ['Good Loss', '好交易 · 亏了', 'q-gl'],
-        ['Bad Win', '坏交易 · 赚了', 'q-bw'],
-        ['Bad Loss', '坏交易 · 亏了', 'q-bl']
-      ]) {
-        const cnt = stats.qualityBreakdown[key] || 0;
-        if (cnt > 0) {
-          const seg = el('div', 'quadrant-seg ' + cls);
-          seg.style.width = (cnt / stats.ratedCount * 100) + '%';
-          seg.title = label + ' ' + cnt + ' 笔';
-          bar.append(seg);
+      qPanel.append(el('h3', '', `好 / 坏交易分布（四象限共 ${stats.ratedCount} 笔；保本 BE 另计 ${stats.beCount} 笔）`));
+      if (stats.ratedCount > 0) {
+        const bar = el('div', 'quadrant-bar'), legend = el('div', 'quadrant-legend');
+        for (const [key, label, cls] of [
+          ['Good Win', '好交易 · 赚了', 'q-gw'],
+          ['Good Loss', '好交易 · 亏了', 'q-gl'],
+          ['Bad Win', '坏交易 · 赚了', 'q-bw'],
+          ['Bad Loss', '坏交易 · 亏了', 'q-bl']
+        ]) {
+          const cnt = stats.qualityBreakdown[key] || 0;
+          if (cnt > 0) {
+            const seg = el('div', 'quadrant-seg ' + cls);
+            seg.style.width = (cnt / stats.ratedCount * 100) + '%';
+            seg.title = label + ' ' + cnt + ' 笔';
+            bar.append(seg);
+          }
+          const item = el('span', 'quadrant-item ' + cls);
+          item.append(el('i', 'q-dot'), el('span', '', label + ' ' + cnt + ' 笔'));
+          legend.append(item);
         }
-        const item = el('span', 'quadrant-item ' + cls);
-        item.append(el('i', 'q-dot'), el('span', '', label + ' ' + cnt + ' 笔'));
-        legend.append(item);
+        qPanel.append(bar, legend);
       }
-      qPanel.append(bar, legend);
+      if (stats.beCount > 0) {
+        const beLine = el('div', 'quadrant-legend mt-xs');
+        for (const [key, label, cls] of [['Good BE', '好交易 · 保本 (Good BE)', 'q-gbe'], ['Bad BE', '坏交易 · 保本 (Bad BE)', 'q-bbe']]) {
+          const item = el('span', 'quadrant-item ' + cls);
+          item.append(el('i', 'q-dot'), el('span', '', label + ' ' + (stats.beBreakdown[key] || 0) + ' 笔'));
+          beLine.append(item);
+        }
+        qPanel.append(beLine);
+      }
       box.append(qPanel);
     }
 
@@ -1867,9 +2291,14 @@
     }
 
     const badCol = el('section', 'summary-panel');
-    badCol.append(el('h3', '', '错题本 · 最常踩的坑（重点盯防）'));
+    badCol.append(el('h3', '', '错题本 · 已确认问题（不去重总亏损防误判）'));
+    if (stats.dedupedMistakeSummary.tradeCount > 0) {
+      const dSum = stats.dedupedMistakeSummary;
+      const rTxt = dSum.totalR === null ? '净 R 未知' : ((dSum.totalR > 0 ? '+' : '') + fmt(dSum.totalR) + 'R（已知 ' + dSum.knownRCount + ' 笔）');
+      badCol.append(el('p', 'compare-footnote', `按交易去重共 ${dSum.tradeCount} 笔涉及问题，去重合计净 R：${rTxt}（下方按单标签分别统计，不把多标签重复亏损累加）。`));
+    }
     if (!stats.topMistakes.length) {
-      badCol.append(el('p', 'empty-state', '暂未记录踩坑标签或心态干扰。遇到亏单或乱动单时点选“踩的坑”，这里会帮你抓出重复毛病。'));
+      badCol.append(el('p', 'empty-state', '暂未记录已确认的踩坑标签或心态干扰。待验证研究假设不自动计入违规。'));
     } else {
       const maxBad = Math.max(...stats.topMistakes.map(x => x.count));
       for (const item of stats.topMistakes.slice(0, 8)) {
@@ -1892,7 +2321,7 @@
     board.append(goodCol, badCol);
     box.append(board);
 
-    // Clean, zero-scrollbar metric-row comparison cards
+    // Five-tier issue distinction & optional research studies
     const buildCompareCard = (title, rows, emptyHint) => {
       const sec = el('section', 'summary-panel');
       sec.append(el('h3', '', title));
@@ -1904,6 +2333,7 @@
         return sec;
       }
       const list = el('div', 'compare-list');
+      let anyLowSample = false;
       for (const row of activeRows) {
         const line = el('div', 'compare-row');
         line.append(el('strong', 'compare-name', row.label));
@@ -1914,10 +2344,15 @@
           const rCls = row.totalR > 0 ? 'is-win' : row.totalR < 0 ? 'is-loss' : '';
           metrics.append(el('span', 'metric-pill ' + rCls, '净 ' + (row.totalR > 0 ? '+' : '') + fmt(row.totalR) + 'R'));
         }
+        if (row.knownRCount < 10) {
+          anyLowSample = true;
+          metrics.append(el('span', 'metric-pill', '样本<10不排名'));
+        }
         line.append(metrics);
         list.append(line);
       }
       sec.append(list);
+      if (anyLowSample) sec.append(el('p', 'compare-footnote', '注：部分分组可计 R 样本不足 10 笔，不进行策略优劣排名。'));
       if (untagged && untagged.count > 0) sec.append(el('p', 'compare-footnote', '另有 ' + untagged.count + ' 笔暂未标注此项（未计入对比）。'));
       return sec;
     };
@@ -1934,6 +2369,29 @@
       buildCompareCard('下单方式对比（回调挂限价 vs 直接市价）', stats.executionStats, '还没有标注下单方式。选“回调挂限价单”或“直接市价进”后这里会自动对比。')
     );
     box.append(compareGrid);
+
+    // Optional V3 research studies (collapsible)
+    const researchWrap = el('details', 'summary-panel');
+    researchWrap.append(el('summary', 'sub-drawer-summary', '进阶研究统计（自评与最终评价差异 / 管理偏差 / 反向 Sweep / 固定 SLTP 对照 / DOL 后风险）'));
+    const researchBody = el('div', 'mt-sm');
+    const diff = stats.evaluationDiffStats;
+    const fva = stats.fixedVsActualStats;
+    const defBal = stats.defenseBalanceStats;
+    const postDol = stats.postDolRiskStats;
+    const researchGrid = el('div', 'compare-list');
+    researchGrid.append(
+      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '1. 自评 vs AI vs 最终确认认知差异'), el('span', 'metric-pill', `自评vsAI 分歧 ${diff.selfVsAiDiffCount}/${diff.selfVsAiTotal} · 自评vs最终 分歧 ${diff.selfVsFinalDiffCount}/${diff.selfVsFinalTotal}`)); return row; })(),
+      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '2. 待验证研究假设 & 重复管理偏差'), el('span', 'metric-pill', `研究假设 ${stats.researchHypotheses.length} 类 · 管理偏差 ${stats.managementBiasStats.length} 类`)); return row; })(),
+      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '3. 过度防御 vs 防御不足'), el('span', 'metric-pill', `过度防御 ${defBal.overDefense.tradeCount} 笔（${defBal.overDefense.totalR === null ? 'R未知' : fmt(defBal.overDefense.totalR) + 'R'}） · 防御不足 ${defBal.underDefense.tradeCount} 笔（${defBal.underDefense.totalR === null ? 'R未知' : fmt(defBal.underDefense.totalR) + 'R'}）`)); return row; })(),
+      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '4. 实际持仓窗口 vs 反事实固定 SL/TP 窗口（独立统计）'), el('span', 'metric-pill', `实际已知 ${fva.actualKnownCount} 笔 · 模拟已解 ${fva.fixedResolvedCount} 笔 · 同样本对照 ${fva.bothCompareCount} 笔（均毛R 实际 ${fva.actualAvgGrossR === null ? '未知' : fmt(fva.actualAvgGrossR) + 'R'} vs 固定 ${fva.fixedAvgGrossR === null ? '未知' : fmt(fva.fixedAvgGrossR) + 'R'}）`)); return row; })(),
+      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '5. 近期 DOL 兑现后的反向风险表现'), el('span', 'metric-pill', `共 ${postDol.totalEvents} 条信号（仅观察 ${postDol.warningOnlyCount} · 减仓 ${postDol.exitCount} · 移损 ${postDol.adjustCount}）`)); return row; })()
+    );
+    researchBody.append(researchGrid);
+    if (stats.reverseSignalStats.length) {
+      researchBody.append(buildCompareCard('6. 反向 Sweep 质量 × 实际管理决策', stats.reverseSignalStats.map(x => ({ ...x, label: x.key })), '暂无反向风险信号样本。'));
+    }
+    researchWrap.append(researchBody);
+    box.append(researchWrap);
 
     // "Next Action" checklist
     const actionSec = el('section', 'summary-panel');
@@ -2147,24 +2605,25 @@
     byId('risk-legs-panel').hidden = v.entryComposition !== 'multiple';
     byId('add-leg').hidden = true;
     const auto = s.research.automatic || {}, target = risk.targets[0];
+    if (byId('plan-actual-entry')) byId('plan-actual-entry').textContent = M.noFill(v) || !(M.n(v.entry) > 0) ? '待确认' : price(v.entry);
     byId('planned-r').textContent = target?.planned === null || !target ? '待确认' : fmt(target.planned) + 'R';
     byId('target-r').textContent = target?.actual === null || !target ? '待确认' : fmt(target.actual) + 'R';
     byId('computed-risk').textContent = risk.initialRisk === null ? '待确认' : price(risk.initialRisk) + ' USDT';
     byId('target-r-note').textContent = '计划 RR 只用计划 Entry；实际目标 RR 只用实际 Entry。计算需确认原始 SL / TP；多档目标分别保存。';
     byId('stop-metrics').textContent = '止损距离 ' + price(risk.distance) + '；占实际 Entry ' + fmt(risk.percent) + '%；ATR 倍数 ' + fmt(auto.slAtrMultiple) + '。' + (risk.legs.length ? '逐腿风险：' + risk.legs.map(fmt).join(' / ') + ' USDT（不反推初始 1R）' : '');
-    renderIssues(s.warnings); updateBasicLocks(r); renderSummary(r, s); renderAiReviewSection(r);
+    renderIssues(s.warnings); updateBasicLocks(r); renderSummary(r, s); renderAiReviewSection(r); renderFinalReviewSection(r); renderArchiveSection(r);
     const hasOpening = !M.noFill(v) && Boolean(v.entryTime);
     const addCount = r.events.filter(e => e.kind === 'add').length;
     const exitCount = r.events.filter(e => e.kind === 'exit').length;
     const otherCount = r.events.length - addCount - exitCount;
     const summaryParts = ['开仓', addCount ? addCount + ' 次加仓' : '', exitCount ? exitCount + ' 次平仓' : '', otherCount ? otherCount + ' 条备注' : ''].filter(Boolean).join(' + ');
     byId('management-toggle').textContent = hasOpening && r.events.length
-      ? '③ 完整操作与持仓管理 · 共 ' + (r.events.length + 1) + ' 笔操作（' + summaryParts + '）'
+      ? '③ 持仓管理 · 共 ' + (r.events.length + 1) + ' 笔操作（' + summaryParts + '）'
       : hasOpening
-        ? '③ 完整操作与持仓管理 · 1 笔开仓（无中途加减仓）'
+        ? '③ 持仓管理 · 1 笔开仓（无中途加减仓）'
         : r.events.length
-          ? '③ 完整操作与持仓管理 · ' + r.events.length + ' 条记录'
-          : '③ 完整操作与持仓管理（无中途操作可略过）';
+          ? '③ 持仓管理 · ' + r.events.length + ' 条记录'
+          : '③ 持仓管理（无中途操作可跳过）';
     byId('section-4').classList.toggle('has-events', r.events.length > 0 || hasOpening);
     const openingEl = byId('opening-event');
     if (openingEl) {
@@ -2285,16 +2744,35 @@
     appendFacts(card, '已记录补充', [['是否按计划', displayValue('adherence', v.adherence)], ['该不该做', v.shouldTake], ['管理补充', v.managementNotes]]);
     const study = byId('research-detail').cloneNode(true); study.removeAttribute('id'); study.querySelectorAll('pre').forEach(p => p.closest('details').remove()); card.append(study);
     const review = el('div', 'review-lines');
-    for (const [label, value, cls] of [['做得好的地方', v.didWell, ''], ['踩的坑', [plainMistakeText(v.mistake), v.cause].filter(Boolean).join(' · '), ''], ['心态干扰', v.psychology?.join(' + '), ''], ['评级依据', v.qualityBasis, ''], ['下次只改一件事', v.nextAction, 'next']]) {
+    const ev = M.effectiveEvaluation(r);
+    const activeQualityLabel = ev.quality ? (displayValue('quality', ev.quality) + (ev.tier === 'final' ? '（最终确认）' : '（自评草稿）')) : '未判定';
+    for (const [label, value, cls] of [
+      ['最终 / 有效评级', activeQualityLabel, ''],
+      ['我的原始自评', v.quality ? (displayValue('quality', v.quality) + (v.adherence ? ' · ' + displayValue('adherence', v.adherence) : '')) : '', ''],
+      ['做得好的地方', ev.didWell || v.didWell, ''],
+      ['踩的坑', [plainMistakeText(ev.mistake || v.mistake), ev.cause || v.cause].filter(Boolean).join(' · '), ''],
+      ['心态干扰', (ev.psychology?.length ? ev.psychology : v.psychology)?.join(' + '), ''],
+      ['管理研究标签', (ev.managementIssues?.length ? ev.managementIssues : v.managementIssues)?.join(' + '), ''],
+      ['评级依据', ev.qualityBasis || v.qualityBasis, ''],
+      ['下次只改一件事', ev.nextAction || v.nextAction, 'next']
+    ]) {
       if (!value && cls !== 'next') continue; const line = el('div', 'review-line ' + cls); line.append(el('b', '', label), el('p', '', value || '未记录')); review.append(line);
     }
     card.append(review);
+    const fr = r.extensions?.finalReview, g = r.extensions?.gdocArchive;
+    if (fr && fr.status === 'confirmed') {
+      appendFacts(card, 'C. 最终确认评价', [['来源 / 确认时间', (fr.source || 'final') + ' · ' + (fr.confirmedAt || '')], ['最终评级', displayValue('quality', fr.quality)], ['执行遵循', displayValue('adherence', fr.adherence)], ['评级依据', fr.qualityBasis]]);
+    }
+    if (g && g.status) {
+      appendFacts(card, 'D. Google Docs 归档状态', [['归档状态', M.ARCHIVE_STATUS_DISPLAY[g.status] || g.status], ['归档日期', g.archivedDate || '未记录'], ['图片核验', `${M.n(g.embeddedImages) ?? 0} / ${M.n(g.expectedImages) ?? (r.extensions?.screenshots?.length || 0)} 张` + (g.verified ? ' · 已核验' : ' · 未核验')]]);
+    }
     const alerts = s.warnings.filter(w => issueLevel(w) === 'warning'); if (alerts.length) { const list = el('ul', 'card-alert'); alerts.forEach(w => list.append(el('li', '', w))); card.append(list); }
     const foot = el('footer', 'card-foot'); foot.append(el('span', '', '北京时间 UTC+8 · 未知保留未知'), el('span', '', '整理于 ' + generatedAt)); card.append(foot);
   }
 
   function renderCompactCard(r, card, s) {
     const v = r.values, a = s.research.actual || {}, c = s.research.account || {}, actual = c.netR ?? c.afterFeesR ?? s.cost.net ?? s.cost.beforeFunding;
+    const ev = M.effectiveEvaluation(r), fr = r.extensions?.finalReview, g = r.extensions?.gdocArchive;
     const locs = Array.isArray(v.entryLocation) && v.entryLocation.length ? v.entryLocation.map(x => PLAIN_LOCATION_DISPLAY[x] || x).join(' + ') : '';
     const zones = Array.isArray(v.poi) ? v.poi.filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x]).join(' + ') : '';
     const sigs = M.entrySelections(r, 'entryConditions').map(x => PLAIN_SIGNAL_DISPLAY[x] || M.entryChoiceText('entryConditions', x)).join(' + ');
@@ -2308,30 +2786,32 @@
     appendFacts(card, isSingleTf ? '① 技术分析（单一周期）' : '① 技术分析（大周期 → 小周期）', [
       ['分析方式', fwText ? (tfText ? fwText + '（' + tfText + '）' : fwText) : tfText],
       [isSingleTf ? '趋势与关键位' : '大周期判断', htfSummary],
+      ['原始目标 DOL', v.originalDOL],
       [isSingleTf ? '盘面情况' : '大周期描述', v.originalPlan],
       [isSingleTf ? '盘面反应' : '小周期反应', sigs],
       [isSingleTf ? '补充说明' : '小周期描述', v.logicNotes]
     ]);
     appendFacts(card, '② 入场与执行', [
       ['下单方式', methods],
+      ['SL / TP 依据', [v.invalidation ? 'SL:' + v.invalidation : '', v.tpBasis ? 'TP:' + v.tpBasis : ''].filter(Boolean).join(' ｜ ')],
       ['入场补充', v.thesis]
     ]);
     const timelineRows = [];
     if (!M.noFill(v) && v.entryTime) timelineRows.push([v.entryTime.slice(5, 16).replace('T', ' '), '开仓 · ' + qty(v.quantity) + ' @ ' + price(v.entry)]);
-    for (const e of r.events) timelineRows.push([e.executionTime ? e.executionTime.slice(5, 16).replace('T', ' ') : '风险备注', [e.kind === 'add' ? '加仓' : e.kind === 'warning' ? '观察' : e.kind === 'adjust' ? '调整止损' : '减仓 / 退出', e.quantity ? fmt(e.quantity) + ' @ ' + fmt(e.price) : '', e.reason, e.note].filter(Boolean).join(' · ')]);
+    for (const e of r.events) timelineRows.push([e.executionTime ? e.executionTime.slice(5, 16).replace('T', ' ') : '风险信号', [e.kind === 'add' ? '加仓' : e.kind === 'warning' ? '风险观察' : e.kind === 'adjust' ? '调整止损' : '减仓 / 退出', e.quantity ? fmt(e.quantity) + ' @ ' + fmt(e.price) : '', e.signalStage || e.reason, e.actualAction, e.note].filter(Boolean).join(' · ')]);
     if (timelineRows.length) appendFacts(card, '真实管理时间轴', timelineRows);
     const results = el('div', 'card-result-grid');
-    for (const [label, value] of [[(c.netR ?? s.cost.net) !== null && (c.netR ?? s.cost.net) !== undefined ? '已核实净 R' : '扣成交费未含资金费 R', actual === null ? '未知' : (actual > 0 ? '+' : '') + fmt(actual) + 'R'], ['最高浮盈 / 浮亏', metric(a.mfe) + ' / ' + metric(a.mae)], ['收益峰值 / 回吐', metric(c.peak) + ' / ' + metric(c.giveback)], ['这笔单算什么', displayValue('quality', v.quality)]]) {
+    for (const [label, value] of [[(c.netR ?? s.cost.net) !== null && (c.netR ?? s.cost.net) !== undefined ? '已核实净 R' : '扣成交费未含资金费 R', actual === null ? '未知' : (actual > 0 ? '+' : '') + fmt(actual) + 'R'], ['最高浮盈 / 浮亏', metric(a.mfe) + ' / ' + metric(a.mae)], ['收益峰值 / 回吐', metric(c.peak) + ' / ' + metric(c.giveback)], [ev.tier === 'final' ? '最终确认评级' : '自评草稿评级', ev.quality ? displayValue('quality', ev.quality) : '未判定']]) {
       const item = el('div', 'result-item'); item.append(el('span', '', label), el('b', '', value)); results.append(item);
     }
     card.append(results);
     const review = el('div', 'review-lines');
     for (const [label, value, cls] of [
-      ['是否按计划', v.adherence ? displayValue('adherence', v.adherence) : '', ''],
-      ['做得好的地方', v.didWell, ''],
-      ['踩的坑', [plainMistakeText(v.mistake), v.cause].filter(Boolean).join(' · '), ''],
-      ['心态干扰', v.psychology?.join(' + '), ''],
-      ['下次只改一件事', v.nextAction, 'next']
+      ['是否按计划', ev.adherence ? displayValue('adherence', ev.adherence) : '', ''],
+      ['做得好的地方', ev.didWell, ''],
+      ['踩的坑', [plainMistakeText(ev.mistake), ev.cause].filter(Boolean).join(' · '), ''],
+      ['心态干扰', ev.psychology?.join(' + '), ''],
+      ['下次只改一件事', ev.nextAction, 'next']
     ]) {
       if (!value && cls !== 'next') continue;
       const line = el('div', 'review-line ' + cls); line.append(el('b', '', label), el('p', '', value || '未记录')); review.append(line);
@@ -2339,13 +2819,19 @@
     card.append(review);
     const ai = r.extensions?.aiReview;
     if (ai && typeof ai === 'object' && Object.keys(ai).length) {
-      appendFacts(card, 'B. AI 教练评测', [
+      appendFacts(card, 'B. AI 独立评测', [
         ['AI 评级', ai.quality ? displayValue('quality', ai.quality) : ''],
         ['是否按计划', ai.adherence ? displayValue('adherence', ai.adherence) : ''],
         ['AI 简评', ai.summary],
         ['AI 指出的踩坑', [plainMistakeText(ai.mistake), ai.cause].filter(Boolean).join(' · ')],
         ['AI 建议改进', ai.nextAction]
       ]);
+    }
+    if (fr?.status === 'confirmed') {
+      appendFacts(card, 'C. 最终确认评价', [['来源', fr.source || 'final'], ['确认时间', fr.confirmedAt || ''], ['评级依据', fr.qualityBasis]]);
+    }
+    if (g?.status) {
+      appendFacts(card, 'D. 归档状态', [['状态', M.ARCHIVE_STATUS_DISPLAY[g.status] || g.status], ['原图核验', `${M.n(g.embeddedImages) ?? 0} / ${M.n(g.expectedImages) ?? (r.extensions?.screenshots?.length || 0)}`]]);
     }
     const foot = el('footer', 'card-foot'); foot.append(el('span', '', '北京时间 UTC+8 · 未知保留未知'), el('span', '', '整理于 ' + generatedAt)); card.append(foot);
   }
@@ -2390,9 +2876,10 @@
     const field = event.target;
     if (!field.name && !field.dataset.rowField) return;
     if (field.name === 'psychology' && field.checked) {
-      const group = flatControls().filter(c => c.name === 'psychology');
-      if (field.value === '无明显心理干扰') group.forEach(c => c.checked = c.value === field.value);
-      else group.filter(c => c.value === '无明显心理干扰').forEach(c => c.checked = false);
+      const checked = flatControls().filter(c => c.name === 'psychology' && c.checked).map(c => c.value);
+      if (checked.includes('无明显心理干扰') && checked.length > 1) {
+        notice('“无明显心理干扰”与其他心理标签冲突，已保留所有勾选项，请人工核对取舍。', 'info');
+      }
     }
     if (['required', 'structure'].includes(field.name) && field.checked) {
       const same = flatControls().filter(c => c.name === field.name);
@@ -2452,7 +2939,7 @@
   byId('next-unreviewed').onclick = () => goToNextUnreviewed({ button: byId('next-unreviewed') });
 
   // AI Coach loop handlers
-  if (byId('ai-rules-input')) byId('ai-rules-input').value = loadAiRules();
+  if (byId('ai-rules-input')) byId('ai-rules-input').value = loadPersonalAiNote();
   const copyTextWithFallback = async (text, okMessage, { button = null, doneLabel = '✓ 已复制' } = {}) => {
     let copied = false;
     try {
@@ -2481,15 +2968,15 @@
     }
   };
   byId('copy-ai-prompt').onclick = () => copyTextWithFallback(
-    buildAiTradePrompt(read()),
-    '已复制本笔复盘内容给 AI（不含重复大背景），直接粘贴并附上 K 线图即可。',
+    buildAiTradePrompt(read(), loadPersonalAiNote()),
+    '已复制本笔复盘给 AI（含分析手册链接、7 字段 JSON 协议与当前交易数据），请附上原始 K 线截图。',
     { button: byId('copy-ai-prompt'), doneLabel: '✓ 已复制复盘' }
   );
   if (byId('copy-ai-context')) {
     byId('copy-ai-context').onclick = () => copyTextWithFallback(
-      buildAiContextPrompt(catalog, loadAiRules()),
-      '已复制大背景与交易规则（含错题本画像与回复格式），新开 AI 对话发一次即可。',
-      { button: byId('copy-ai-context'), doneLabel: '✓ 已复制规则' }
+      buildAiContextPrompt(catalog, loadPersonalAiNote()),
+      '已复制 AI 工作流与文档入口（含分析手册、档案库、审计表链接与 7 字段格式）。',
+      { button: byId('copy-ai-context'), doneLabel: '✓ 已复制入口' }
     );
   }
   byId('toggle-ai-paste').onclick = () => {
@@ -2498,9 +2985,16 @@
     if (!panel.hidden) {
       byId('ai-rules-panel').hidden = true;
       byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
-      byId('ai-paste-input').focus();
+      const pasteInput = byId('ai-paste-input');
+      if (pasteInput) {
+        pasteInput.dataset.targetTradeId = read().tradeId;
+        pasteInput.focus();
+      }
     }
   };
+  byId('ai-paste-input')?.addEventListener('input', event => {
+    event.target.dataset.targetTradeId = read().tradeId;
+  });
   byId('close-ai-paste').onclick = () => {
     byId('ai-paste-panel').hidden = true;
     byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
@@ -2511,7 +3005,7 @@
     if (!panel.hidden) {
       byId('ai-paste-panel').hidden = true;
       byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
-      byId('ai-rules-input').value = loadAiRules();
+      byId('ai-rules-input').value = loadPersonalAiNote();
     }
   };
   byId('close-ai-rules').onclick = () => {
@@ -2519,18 +3013,70 @@
     byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
   };
   byId('save-ai-rules').onclick = () => {
-    try { localStorage.setItem(AI_RULES_KEY, byId('ai-rules-input').value.trim() || DEFAULT_AI_RULES); } catch (e) {}
+    try { localStorage.setItem(PERSONAL_NOTE_KEY, byId('ai-rules-input').value.trim()); } catch (e) {}
     byId('ai-rules-panel').hidden = true;
     byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
-    flashButton(byId('toggle-ai-rules'), '✓ 规则已保存', 'done', 2200);
-    notice('交易规则已保存到本机浏览器，下次复制给 AI 时会自动带上。', 'success');
+    flashButton(byId('toggle-ai-rules'), '✓ 已存个人补充', 'done', 2200);
+    notice('已保存个人补充说明（不会替代 Google Docs 分析手册中的正式规则）。', 'success');
   };
   byId('reset-ai-rules').onclick = () => {
-    byId('ai-rules-input').value = DEFAULT_AI_RULES;
-    try { localStorage.removeItem(AI_RULES_KEY); } catch (e) {}
-    flashButton(byId('reset-ai-rules'), '✓ 已恢复默认', 'done', 2000);
-    notice('已恢复默认交易规则。', 'success');
+    try { localStorage.removeItem(PERSONAL_NOTE_KEY); } catch (e) {}
+    byId('ai-rules-input').value = loadPersonalAiNote();
+    flashButton(byId('reset-ai-rules'), '✓ 已重置补充', 'done', 2000);
+    notice('已清除个人补充说明，正式规则继续以 Google Docs 分析手册为准（旧版规则备份保留在浏览器中）。', 'success');
   };
+
+  function openFinalReviewEditor(prefill = null, sourceOverride = null) {
+    const editor = byId('final-review-editor');
+    if (!editor) return;
+    const base = prefill || read().extensions?.finalReview || {};
+    const setFinalField = (name, val) => {
+      const ctrl = editor.querySelector(`[data-final-field="${name}"]`);
+      if (ctrl) ctrl.value = asValue(val);
+    };
+    setFinalField('adherence', base.adherence || '');
+    setFinalField('quality', base.quality || '');
+    setFinalField('source', sourceOverride || base.source || 'discussed');
+    setFinalField('pendingReason', base.pendingReason || '');
+    setFinalField('didWell', base.didWell || '');
+    setFinalField('mistake', base.mistake || '');
+    setFinalField('psychology', Array.isArray(base.psychology) ? base.psychology.join(' + ') : (base.psychology || ''));
+    setFinalField('managementIssues', Array.isArray(base.managementIssues) ? base.managementIssues.join(' + ') : (base.managementIssues || ''));
+    setFinalField('cause', base.cause || '');
+    setFinalField('nextAction', base.nextAction || '');
+    setFinalField('qualityBasis', base.qualityBasis || '');
+    editor.hidden = false;
+    byId('toggle-final-editor')?.setAttribute('aria-expanded', 'true');
+  }
+
+  function commitFinalReview({ status, source, fields }) {
+    const next = read();
+    next.extensions = next.extensions || {};
+    next.extensions.finalReview = {
+      status,
+      source: source || fields.source || 'discussed',
+      adherence: fields.adherence || '',
+      quality: fields.quality || '',
+      didWell: fields.didWell || '',
+      mistake: fields.mistake || '',
+      psychology: Array.isArray(fields.psychology) ? [...fields.psychology] : splitTokens(fields.psychology, /[；;、+,，]+/),
+      managementIssues: Array.isArray(fields.managementIssues) ? [...fields.managementIssues] : splitTokens(fields.managementIssues, /[；;、+,，]+/),
+      cause: fields.cause || '',
+      nextAction: fields.nextAction || '',
+      qualityBasis: fields.qualityBasis || '',
+      pendingReason: fields.pendingReason || '',
+      confirmedAt: status === 'confirmed' ? stamp() : '',
+      updatedAt: stamp(),
+      ruleVersion: M.RULE_VERSION_META.version
+    };
+    if (status === 'confirmed' && M.VALID_QUALITIES.includes(next.extensions.finalReview.quality)) {
+      next.values.reviewState = 'reviewed';
+    } else if (status === 'pending_verification') {
+      next.values.reviewState = 'needs_info';
+    }
+    restore(next); save(); renderCatalog();
+  }
+
   function renderAiReviewSection(r) {
     const v = r.values || {}, ai = r.extensions?.aiReview;
     const badge = byId('ai-review-diff-badge'), box = byId('ai-review-display');
@@ -2538,7 +3084,7 @@
     box.replaceChildren();
     if (!ai || typeof ai !== 'object' || !Object.keys(ai).length) {
       if (badge) { badge.hidden = true; badge.textContent = ''; badge.className = 'ai-diff-badge'; }
-      box.append(el('p', 'ai-empty-hint', '还没有 AI 评测。点上方「复制本笔复盘给 AI」发给 AI 点评，再点「粘贴 AI 评价」即可在这里独立存档对照。'));
+      box.append(el('p', 'ai-empty-hint', '暂无 AI 评测：复制给 AI → 粘贴回来。'));
       return;
     }
     const qualityDiff = Boolean(v.quality && ai.quality && v.quality !== ai.quality);
@@ -2560,6 +3106,7 @@
     if (ai.quality) {
       const c2 = el('span', 'ai-chip'); c2.append('AI 评级：', el('b', '', QUALITY_DISPLAY[ai.quality] || ai.quality)); meta.append(c2);
     }
+    if (ai.ruleVersion) meta.append(el('span', 'ai-chip', '规则 ' + ai.ruleVersion));
     if (ai.updatedAt) meta.append(el('span', 'ai-time', '保存于 ' + ai.updatedAt));
     if (meta.children.length) box.append(meta);
 
@@ -2567,15 +3114,18 @@
       const diffs = [];
       if (adherenceDiff) diffs.push(`按计划：你评「${ADHERENCE_DISPLAY[v.adherence] || v.adherence}」 vs AI 评「${ADHERENCE_DISPLAY[ai.adherence] || ai.adherence}」`);
       if (qualityDiff) diffs.push(`评级：你评「${QUALITY_DISPLAY[v.quality] || v.quality}」 vs AI 评「${QUALITY_DISPLAY[ai.quality] || ai.quality}」`);
-      box.append(el('div', 'ai-diff-callout', '⚠️ 与你的自评存在分歧：' + diffs.join(' ｜ ')));
+      box.append(el('div', 'ai-diff-callout', '⚠️ 与你的原始自评存在分歧（你的原始自评已完整保留）：' + diffs.join(' ｜ ')));
+    }
+    if (Array.isArray(ai.warnings) && ai.warnings.length) {
+      box.append(el('div', 'ai-diff-callout', 'ℹ️ 解析提示：' + ai.warnings.join('；')));
     }
 
     const lines = el('div', 'ai-review-lines');
     for (const [label, value] of [
       ['AI 简评', ai.summary],
       ['AI 看到的优点', ai.didWell],
-      ['AI 指出的踩坑', [ai.mistake ? plainMistakeText(ai.mistake) : '', ai.cause].filter(Boolean).join(' · ')],
-      ['AI 识别心态', Array.isArray(ai.psychology) ? ai.psychology.join(' + ') : ''],
+      ['AI 指出的问题', [ai.mistake ? plainMistakeText(ai.mistake) : '', ai.cause].filter(Boolean).join(' · ')],
+      ['AI 研究备注心态（未自动确认）', Array.isArray(ai.psychology) && ai.psychology.length ? ai.psychology.join(' + ') : '无（[]）'],
       ['AI 建议改一件事', ai.nextAction]
     ]) {
       if (!value) continue;
@@ -2584,27 +3134,53 @@
       lines.append(row);
     }
     if (lines.children.length) box.append(lines);
+    if (ai.rawText && ai.rawText.length > (ai.summary || '').length) {
+      const fullDet = el('details', 'extras');
+      fullDet.append(el('summary', '', '展开 AI 完整自然语言评价'), el('pre', 'json-preview', ai.rawText));
+      box.append(fullDet);
+    }
 
     const actions = el('div', 'ai-review-actions');
-    const adoptBtn = el('button', '', '采用 AI 结论到我的自评');
-    adoptBtn.type = 'button'; adoptBtn.id = 'adopt-ai-review';
-    adoptBtn.onclick = () => {
-      const next = read();
-      next.provenance.userEditedKeys = next.provenance.userEditedKeys || [];
-      for (const k of ['adherence', 'quality', 'didWell', 'mistake', 'psychology', 'cause', 'nextAction']) {
-        if (ai[k] === undefined) continue;
-        next.values[k] = Array.isArray(ai[k]) ? [...ai[k]] : ai[k];
-        if (!next.provenance.userEditedKeys.includes(k)) next.provenance.userEditedKeys.push(k);
+    const confirmFinalBtn = el('button', 'primary', '确认 AI 评价为最终结论');
+    confirmFinalBtn.type = 'button'; confirmFinalBtn.id = 'confirm-ai-as-final';
+    confirmFinalBtn.onclick = () => {
+      if (!M.VALID_QUALITIES.includes(ai.quality)) {
+        openFinalReviewEditor({
+          ...ai,
+          qualityBasis: ai.qualityBasis || '经审阅后待补选最终评级'
+        }, 'discussed');
+        byId('final-review-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        notice('AI 评测尚未给出有效最终评级，已预填至「C. 最终确认评价」，请选择最终评级后再保存确认。', 'info');
+        return;
       }
-      if (ai.quality && ai.quality !== 'N/A' && !next.values.qualityBasis) {
-        next.values.qualityBasis = '采用 AI 教练评测结论';
-        if (!next.provenance.userEditedKeys.includes('qualityBasis')) next.provenance.userEditedKeys.push('qualityBasis');
-      }
-      next.values.reviewState = reviewStatus(next) === 'needs_info' ? 'needs_info' : 'reviewed';
-      restore(next); save(); renderCatalog();
-      flashButton(byId('adopt-ai-review'), '✓ 已同步到自评', 'done', 2200);
-      pulseElement(byId('self-review-card'));
-      notice('已把 AI 评测结论同步到「A. 我的自评」，你仍可随时修改。', 'success');
+      commitFinalReview({
+        status: 'confirmed',
+        source: 'ai',
+        fields: {
+          adherence: ai.adherence || '',
+          quality: ai.quality || '',
+          didWell: ai.didWell || '',
+          mistake: ai.mistake || '',
+          psychology: Array.isArray(ai.psychology) ? ai.psychology : [],
+          managementIssues: [],
+          cause: ai.cause || '',
+          nextAction: ai.nextAction || '',
+          qualityBasis: ai.qualityBasis || '经审阅后确认 AI 独立评测为最终结论'
+        }
+      });
+      flashButton(byId('confirm-ai-as-final'), '✓ 已确认为最终结论', 'done', 2200);
+      pulseElement(byId('final-review-card'));
+      notice('已将 AI 评测确认为「C. 最终确认评价」，你的「A. 原始自评」完全保留不被覆盖。', 'success');
+    };
+    const editFinalBtn = el('button', '', '带入最终评价区微调');
+    editFinalBtn.type = 'button'; editFinalBtn.id = 'edit-ai-in-final';
+    editFinalBtn.onclick = () => {
+      openFinalReviewEditor({
+        ...ai,
+        qualityBasis: ai.qualityBasis || '参考 AI 评测并与个人自评对照后调整'
+      }, 'discussed');
+      byId('final-review-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      notice('已将 AI 评测预填到「C. 最终确认评价」编辑区，修改保存后不会覆盖原始自评。', 'info');
     };
     const clearBtn = el('button', 'custom-tag-del', '清空 AI 评测');
     clearBtn.type = 'button'; clearBtn.id = 'clear-ai-review';
@@ -2615,27 +3191,345 @@
       if (idx !== undefined && catalog[idx]?.extensions) delete catalog[idx].extensions.aiReview;
       restore(next); save(); renderCatalog();
       pulseElement(byId('ai-review-card'));
-      notice('已清空本笔的「B. AI 教练评测」，你的自评保持不变。', 'info');
+      notice('已清空本笔的「B. AI 独立评测」，你的自评与最终评价保持不变。', 'info');
     };
-    actions.append(adoptBtn, clearBtn);
+    actions.append(confirmFinalBtn, editFinalBtn, clearBtn);
     box.append(actions);
   }
 
+  function renderFinalReviewSection(r) {
+    const v = r.values || {}, fr = r.extensions?.finalReview, stage = M.reviewStage(r);
+    const badge = byId('final-review-status-badge'), box = byId('final-review-display');
+    if (!box) return;
+    box.replaceChildren();
+    const sourceNames = { ai: '采纳 AI 评测', self: '个人原始自评', discussed: '与 AI 讨论后确认' };
+    if (badge) {
+      if (fr?.status === 'confirmed') {
+        badge.textContent = `最终已确认 · ${sourceNames[fr.source] || fr.source || '已确认'}`;
+        badge.className = 'conclusion-badge is-confirmed';
+      } else if (fr?.status === 'pending_verification' || stage === 'pending_verification') {
+        badge.textContent = '待核实';
+        badge.className = 'conclusion-badge is-pending';
+      } else if (stage === 'ai_reviewed') {
+        badge.textContent = 'AI 已评价 · 待最终确认';
+        badge.className = 'conclusion-badge is-ai';
+      } else if (stage === 'draft_saved') {
+        badge.textContent = '草稿已保存 · 未最终确认';
+        badge.className = 'conclusion-badge';
+      } else {
+        badge.textContent = '未确认最终评价';
+        badge.className = 'conclusion-badge';
+      }
+    }
+    if (!fr || typeof fr !== 'object' || (!fr.quality && !fr.adherence && !fr.pendingReason)) {
+      const hint = v.quality
+        ? '已有自评，尚未定稿。'
+        : '尚未定稿。';
+      box.append(el('p', 'ai-empty-hint', hint));
+      return;
+    }
+    const meta = el('div', 'ai-meta-row');
+    if (fr.adherence) { const c1 = el('span', 'ai-chip'); c1.append('最终遵循：', el('b', '', ADHERENCE_DISPLAY[fr.adherence] || fr.adherence)); meta.append(c1); }
+    if (fr.quality) { const c2 = el('span', 'ai-chip'); c2.append('最终评级：', el('b', '', QUALITY_DISPLAY[fr.quality] || fr.quality)); meta.append(c2); }
+    if (fr.source) meta.append(el('span', 'ai-chip', '来源：' + (sourceNames[fr.source] || fr.source)));
+    if (fr.confirmedAt) meta.append(el('span', 'ai-time', '确认于 ' + fr.confirmedAt));
+    box.append(meta);
+    const lines = el('div', 'ai-review-lines');
+    for (const [label, value] of [
+      ['待核实原因', fr.pendingReason],
+      ['评级依据', fr.qualityBasis],
+      ['做得好的地方', fr.didWell],
+      ['最终确认问题', [fr.mistake ? plainMistakeText(fr.mistake) : '', fr.cause].filter(Boolean).join(' · ')],
+      ['已确认心态标签', Array.isArray(fr.psychology) && fr.psychology.length ? fr.psychology.join(' + ') : ''],
+      ['管理研究标签', Array.isArray(fr.managementIssues) && fr.managementIssues.length ? fr.managementIssues.join(' + ') : ''],
+      ['下次只改一件事', fr.nextAction]
+    ]) {
+      if (!value) continue;
+      const row = el('div', 'ai-review-line');
+      row.append(el('b', '', label), el('span', '', value));
+      lines.append(row);
+    }
+    if (lines.children.length) box.append(lines);
+  }
+
+  // Lightweight IndexedDB helper for optional local original-screenshot drafts (never LocalStorage Base64)
+  const ScreenshotDB = {
+    open() {
+      if (typeof indexedDB === 'undefined') return Promise.reject(Error('浏览器不支持 IndexedDB'));
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('tr-review-screenshots-v3', 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('files')) req.result.createObjectStore('files', { keyPath: 'key' }); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async put(tradeId, id, file) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').put({ key: tradeId + '::' + id, tradeId, id, name: file.name, type: file.type, size: file.size, blob: file, savedAt: new Date().toISOString() });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+    async get(tradeId, id) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').get(tradeId + '::' + id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async remove(tradeId, id) {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').delete(tradeId + '::' + id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+  };
+
+  function renderArchiveSection(r) {
+    const g = r.extensions?.gdocArchive || {};
+    const screenshots = Array.isArray(r.extensions?.screenshots) ? r.extensions.screenshots : [];
+    const badge = byId('gdoc-archive-badge');
+    const st = g.status || 'unarchived';
+    const check = M.validateArchiveState(r);
+    if (badge) {
+      const text = M.ARCHIVE_STATUS_DISPLAY[st] || st;
+      const expected = M.n(g.expectedImages) ?? screenshots.length;
+      const embedded = M.n(g.embeddedImages) ?? 0;
+      badge.textContent = expected > 0 ? `${text} · 图 ${embedded}/${expected}` : text;
+      badge.className = 'conclusion-badge ' + (st === 'complete' && check.ok ? 'is-confirmed' : st === 'failed' ? 'is-error' : st === 'text_archived_images_pending' || st === 'pending_verification' ? 'is-pending' : '');
+    }
+    const panel = byId('archive-panel');
+    if (panel) {
+      const setArchiveField = (name, val) => {
+        const ctrl = panel.querySelector(`[data-archive-field="${name}"]`);
+        if (!ctrl) return;
+        if (ctrl.type === 'checkbox') ctrl.checked = Boolean(val);
+        else ctrl.value = val ?? '';
+      };
+      setArchiveField('status', st);
+      setArchiveField('archivedDate', g.archivedDate || '');
+      setArchiveField('docUrl', g.docUrl || M.WORKFLOW_DOCS.archive.url);
+      setArchiveField('expectedImages', g.expectedImages !== undefined && g.expectedImages !== null ? g.expectedImages : (screenshots.length ? String(screenshots.length) : ''));
+      setArchiveField('embeddedImages', g.embeddedImages !== undefined && g.embeddedImages !== null ? g.embeddedImages : '');
+      setArchiveField('verified', Boolean(g.verified));
+      setArchiveField('note', g.note || '');
+    }
+    const list = byId('screenshot-list');
+    if (list) {
+      list.replaceChildren();
+      if (!screenshots.length) {
+        list.append(el('p', 'hint', '尚未登记原始截图。选择原图文件后仅在记录中保留元信息清单（可选暂存到当前浏览器 IndexedDB，绝不写入 LocalStorage）。'));
+      } else {
+        screenshots.forEach(item => {
+          const row = el('div', 'screenshot-item');
+          const sizeKB = item.size ? Math.max(1, Math.round(item.size / 1024)) + ' KB' : '大小未知';
+          row.append(el('span', '', `${item.role || '原图'} · ${item.name} (${sizeKB})` + (item.localDraftStored ? ' · 已暂存本地草稿' : ' · 仅清单')));
+          const btns = el('div', 'actions');
+          if (item.localDraftStored) {
+            const dl = el('button', '', '导出原图');
+            dl.type = 'button';
+            dl.onclick = async () => {
+              try {
+                const entry = await ScreenshotDB.get(r.tradeId, item.id);
+                if (!entry?.blob) { notice('浏览器 IndexedDB 中未找到该原图缓存，请重新选择原文件。', 'info'); return; }
+                const url = URL.createObjectURL(entry.blob), a = el('a');
+                a.href = url; a.download = item.name || 'screenshot.png'; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+              } catch (err) { notice('读取原图失败：' + err.message, 'error'); }
+            };
+            btns.append(dl);
+          }
+          const del = el('button', 'custom-tag-del', '移除清单');
+          del.type = 'button';
+          del.onclick = async () => {
+            const next = read();
+            next.extensions = next.extensions || {};
+            next.extensions.screenshots = (next.extensions.screenshots || []).filter(x => x.id !== item.id);
+            if (item.localDraftStored) { try { await ScreenshotDB.remove(next.tradeId, item.id); } catch (e) {} }
+            restore(next); save(); renderCatalog();
+            notice('已从清单移除「' + item.name + '」。', 'info');
+          };
+          btns.append(del);
+          row.append(btns);
+          list.append(row);
+        });
+      }
+    }
+  }
+
+  byId('confirm-self-as-final')?.addEventListener('click', () => {
+    const current = read(), v = current.values || {};
+    if (!M.VALID_QUALITIES.includes(v.quality)) {
+      notice('请先在「A. 我的原始自评」中选择有效评级（含 Good BE / Bad BE / N/A）后再确认最终结论。', 'info');
+      return;
+    }
+    commitFinalReview({
+      status: 'confirmed',
+      source: 'self',
+      fields: {
+        adherence: v.adherence || '',
+        quality: v.quality || '',
+        didWell: v.didWell || '',
+        mistake: v.mistake || '',
+        psychology: Array.isArray(v.psychology) ? v.psychology : [],
+        managementIssues: Array.isArray(v.managementIssues) ? v.managementIssues : [],
+        cause: v.cause || '',
+        nextAction: v.nextAction || '',
+        qualityBasis: v.qualityBasis || '以个人原始自评确认为最终结论'
+      }
+    });
+    flashButton(byId('confirm-self-as-final'), '✓ 已确认为最终结论', 'done', 2200);
+    pulseElement(byId('final-review-card'));
+    notice('已将你的原始自评确认为最终结论，并保留原始自评独立不变。', 'success');
+  });
+
+  byId('toggle-final-editor')?.addEventListener('click', () => {
+    const editor = byId('final-review-editor');
+    if (!editor) return;
+    if (editor.hidden) {
+      const r = read();
+      const base = r.extensions?.finalReview?.quality || r.extensions?.finalReview?.adherence ? r.extensions.finalReview : r.values;
+      openFinalReviewEditor(base, r.extensions?.finalReview?.source || 'discussed');
+    } else {
+      editor.hidden = true;
+      byId('toggle-final-editor').setAttribute('aria-expanded', 'false');
+    }
+  });
+  byId('close-final-editor')?.addEventListener('click', () => {
+    if (byId('final-review-editor')) byId('final-review-editor').hidden = true;
+    byId('toggle-final-editor')?.setAttribute('aria-expanded', 'false');
+  });
+  byId('mark-final-pending')?.addEventListener('click', () => {
+    const r = read();
+    openFinalReviewEditor(r.extensions?.finalReview || r.values, r.extensions?.finalReview?.source || 'discussed');
+    byId('final-review-editor')?.querySelector('[data-final-field="pendingReason"]')?.focus();
+    notice('请填写“待核实原因”后点「保存为待核实」。', 'info');
+  });
+
+  const collectFinalEditorFields = () => {
+    const editor = byId('final-review-editor'), out = {};
+    if (!editor) return out;
+    editor.querySelectorAll('[data-final-field]').forEach(ctrl => { out[ctrl.dataset.finalField] = ctrl.value.trim(); });
+    return out;
+  };
+  byId('save-final-review')?.addEventListener('click', () => {
+    const fields = collectFinalEditorFields();
+    if (!fields.quality) { notice('请选择最终评级（含 Good BE / Bad BE / N/A）后再确认。', 'error'); return; }
+    commitFinalReview({ status: 'confirmed', source: fields.source || 'discussed', fields });
+    byId('final-review-editor').hidden = true;
+    byId('toggle-final-editor')?.setAttribute('aria-expanded', 'false');
+    flashButton(byId('save-final-review'), '✓ 已确认最终评价', 'done', 2200);
+    notice('已保存最终确认评价（原始自评与 AI 评测均保持独立不被覆盖）。', 'success');
+  });
+  byId('save-final-pending')?.addEventListener('click', () => {
+    const fields = collectFinalEditorFields();
+    if (!fields.pendingReason) { notice('标记为待核实时必须填写“待核实原因”。', 'error'); return; }
+    commitFinalReview({ status: 'pending_verification', source: fields.source || 'discussed', fields });
+    byId('final-review-editor').hidden = true;
+    byId('toggle-final-editor')?.setAttribute('aria-expanded', 'false');
+    flashButton(byId('save-final-pending'), '✓ 已标为待核实', 'done', 2200);
+    notice('已保存为待核实，并保留原因说明。', 'info');
+  });
+
+  byId('copy-archive-prompt')?.addEventListener('click', () => copyTextWithFallback(
+    buildGdocArchivePrompt(read()),
+    '已复制 Google Docs 归档任务给 AI；注意：点击复制不代表已归档，请写入并核验后再更新下方归档状态。',
+    { button: byId('copy-archive-prompt'), doneLabel: '✓ 已复制归档任务' }
+  ));
+  byId('toggle-archive-panel')?.addEventListener('click', () => {
+    const panel = byId('archive-panel');
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    byId('toggle-archive-panel').setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  byId('save-archive-state')?.addEventListener('click', () => {
+    const panel = byId('archive-panel'), next = read();
+    if (!panel) return;
+    const g = {};
+    panel.querySelectorAll('[data-archive-field]').forEach(ctrl => {
+      g[ctrl.dataset.archiveField] = ctrl.type === 'checkbox' ? ctrl.checked : ctrl.value.trim();
+    });
+    const draftArchive = {
+      status: g.status || 'unarchived',
+      docUrl: g.docUrl || M.WORKFLOW_DOCS.archive.url,
+      archivedDate: g.archivedDate || '',
+      tradeId: next.tradeId,
+      expectedImages: M.n(g.expectedImages) ?? (next.extensions?.screenshots?.length || 0),
+      embeddedImages: M.n(g.embeddedImages) ?? 0,
+      verified: Boolean(g.verified),
+      verifiedAt: g.verified ? stamp() : '',
+      note: g.note || ''
+    };
+    const testRec = { ...next, extensions: { ...(next.extensions || {}), gdocArchive: draftArchive } };
+    const check = M.validateArchiveState(testRec);
+    if (!check.ok) {
+      notice(check.reason, 'error');
+      flashButton(byId('save-archive-state'), '✕ 核验未通过', 'error', 2200);
+      return;
+    }
+    next.extensions = testRec.extensions;
+    restore(next); save(); renderCatalog();
+    flashButton(byId('save-archive-state'), '✓ 已保存归档状态', 'done', 2200);
+    notice('已更新 Google Docs 归档状态：' + (M.ARCHIVE_STATUS_DISPLAY[draftArchive.status] || draftArchive.status), 'success');
+  });
+  byId('screenshot-picker')?.addEventListener('change', async event => {
+    const files = [...(event.target.files || [])];
+    if (!files.length) return;
+    const role = byId('screenshot-role')?.value || 'Other';
+    const saveIdb = Boolean(byId('save-screenshot-idb')?.checked);
+    const next = read();
+    next.extensions = next.extensions || {};
+    next.extensions.screenshots = Array.isArray(next.extensions.screenshots) ? [...next.extensions.screenshots] : [];
+    for (const file of files) {
+      const sid = M.id();
+      let stored = false;
+      if (saveIdb) {
+        try { await ScreenshotDB.put(next.tradeId, sid, file); stored = true; } catch (e) { notice('IndexedDB 暂存失败（仅保留清单）：' + e.message, 'info'); }
+      }
+      next.extensions.screenshots.push({ id: sid, name: file.name, size: file.size, type: file.type, role, addedAt: stamp(), localDraftStored: stored });
+    }
+    next.extensions.gdocArchive = { ...(next.extensions.gdocArchive || {}), tradeId: next.tradeId, expectedImages: Math.max(M.n(next.extensions?.gdocArchive?.expectedImages) ?? 0, next.extensions.screenshots.length) };
+    event.target.value = '';
+    restore(next); save(); renderCatalog();
+    notice(`已登记 ${files.length} 张原始截图清单` + (saveIdb ? '（已同步暂存浏览器 IndexedDB 草稿，不等于 Google Docs 归档）' : ''), 'success');
+  });
+
   byId('apply-ai-paste').onclick = () => {
     try {
-      const patch = parseAiEvaluation(byId('ai-paste-input').value);
+      const pasteInput = byId('ai-paste-input'), rawText = pasteInput.value;
       const next = read();
+      const targetId = pasteInput.dataset.targetTradeId;
+      if (targetId && targetId !== next.tradeId) {
+        throw Error('当前已切换到另一笔交易（' + next.tradeId + '），已阻止将旧交易评价写入本笔。');
+      }
+      const matchedIds = [...rawText.matchAll(/\b(?:TR-[A-Za-z0-9-]+|OKX-[A-Z0-9-]+-\d+)\b/g)].map(m => m[0]);
+      if (matchedIds.length > 0 && !matchedIds.includes(next.tradeId)) {
+        throw Error('粘贴文本中的 Trade ID（' + matchedIds[0] + '）与当前交易（' + next.tradeId + '）不匹配，已阻止串写。');
+      }
+      const patch = parseAiEvaluation(rawText);
+      const jsonTradeId = typeof patch.unknownFields?.tradeId === 'string' ? patch.unknownFields.tradeId.trim() : '';
+      if (jsonTradeId && jsonTradeId !== next.tradeId) {
+        throw Error('AI JSON 中的 tradeId（' + jsonTradeId + '）与当前交易（' + next.tradeId + '）不匹配，已阻止串写。');
+      }
       next.extensions = next.extensions || {};
-      next.extensions.aiReview = { ...patch, updatedAt: stamp() };
+      next.extensions.aiReview = { ...patch, tradeId: next.tradeId, ruleVersion: M.RULE_VERSION_META.version, updatedAt: stamp() };
       restore(next); save(); renderCatalog();
-      byId('ai-paste-input').value = '';
+      pasteInput.value = '';
+      delete pasteInput.dataset.targetTradeId;
       byId('ai-paste-panel').hidden = true;
       byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
       flashButton(byId('toggle-ai-paste'), '✓ 已保存评测', 'done', 2200);
       pulseElement(byId('ai-review-display'));
-      notice('已保存到「B. AI 教练评测」独立展示，你的自评未被覆盖！', 'success');
+      notice('已保存到「B. AI 独立评测」，你的「A. 原始自评」未被覆盖！', 'success');
     } catch (e) {
-      flashButton(byId('apply-ai-paste'), '✕ 格式有误', 'error', 2200);
+      flashButton(byId('apply-ai-paste'), '✕ 格式或对象有误', 'error', 2200);
       notice(e.message, 'error');
       byId('ai-paste-input')?.focus();
     }
@@ -2644,14 +3538,15 @@
   for (const [id, name, addedMsg] of [
     ['add-target', 'targets', '已添加原始目标'],
     ['add-leg', 'riskLegs', '已添加建仓风险'],
-    ['add-event', 'events', '已添加一条操作 / 风险备注']
-  ]) byId(id).onclick = () => {
-    const next = read(); next[name].push({ id: M.id(), ...(name === 'events' ? { kind: 'warning' } : {}) }); restore(next); save();
+    ['add-event', 'events', '已添加一条操作 / 风险备注'],
+    ['add-reverse-signal', 'events', '已添加一条反向风险信号研究记录（无需操作）']
+  ]) byId(id)?.addEventListener('click', () => {
+    const next = read(); next[name].push({ id: M.id(), ...(name === 'events' ? { kind: 'warning', ...(id === 'add-reverse-signal' ? { signalStage: '反转警告', actualAction: '继续持有（无操作）' } : {}) } : {}) }); restore(next); save();
     if (name === 'events') byId('section-4').open = true;
     flashButton(byId(id), '✓ 已添加', 'done', 1400);
     pulseElement(byId(name).lastElementChild);
     notice(addedMsg, 'success');
-  };
+  });
   form.onsubmit = event => event.preventDefault();
   ['generate-bottom', 'card-mode'].forEach(id => byId(id).onclick = () => { fullCard = false; setMode('card'); });
   byId('research-card-mode').onclick = () => { fullCard = true; setMode('card'); };
@@ -2759,14 +3654,25 @@
     }
   };
   byId('save-review').onclick = () => {
-    record = read(); record.values.reviewState = reviewStatus(record) === 'needs_info' ? 'needs_info' : 'reviewed';
+    record = read();
+    const st = reviewStatus(record), finalized = M.isFinalizedReview(record) || M.reviewStage(record) === 'non_applicable';
+    record.values.reviewState = st === 'needs_info' ? 'needs_info' : finalized ? 'reviewed' : 'draft';
     save(); renderCatalog();
-    const isReviewed = record.values.reviewState === 'reviewed';
-    flashButton(byId('save-review'), isReviewed ? '✓ 已完成复盘' : '✓ 已保存待补充', 'done', 2200);
-    notice(isReviewed ? '复盘已保存，标记为已复盘。' : '已保存为待补充；不用重复填写交易所已有数据。', 'success');
+    if (st === 'needs_info') {
+      flashButton(byId('save-review'), '✓ 已保存待补充', 'done', 2200);
+      notice('已保存为待补充；不用重复填写交易所已有数据。', 'info');
+    } else if (finalized) {
+      flashButton(byId('save-review'), '✓ 已完成复盘', 'done', 2200);
+      notice('复盘已保存并完成闭环（最终评价已确认）。', 'success');
+    } else {
+      flashButton(byId('save-review'), '✓ 已保存草稿', 'done', 2200);
+      notice('草稿已保存；如需完整闭环，请在「C. 最终确认评价」确认最终结论。', 'info');
+    }
   };
   byId('save-and-next').onclick = () => {
-    record = read(); record.values.reviewState = reviewStatus(record) === 'needs_info' ? 'needs_info' : 'reviewed';
+    record = read();
+    const st = reviewStatus(record), finalized = M.isFinalizedReview(record) || M.reviewStage(record) === 'non_applicable';
+    record.values.reviewState = st === 'needs_info' ? 'needs_info' : finalized ? 'reviewed' : 'draft';
     save(); renderCatalog();
     goToNextUnreviewed({ fromSave: true, button: byId('save-and-next') });
   };

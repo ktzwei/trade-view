@@ -29,6 +29,9 @@ button.is-btn-loading { cursor: progress; opacity: .78; }
 .page-head,.header-links,.mode-bar,.actions,.editor-footer { display: flex; align-items: center; gap: 12px; }
 .page-head { justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; }
 .header-links { min-width: 0; gap: 14px; }
+.workflow-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.workflow-links a,.button-link { display: inline-flex; align-items: center; font-size: 11px; padding: 4px 9px; border: 1px solid #cbd8cf; border-radius: 6px; background: #fff; color: var(--accent); font-weight: 500; white-space: nowrap; }
+.workflow-links a:hover,.button-link:hover { background: var(--soft); border-color: var(--accent); }
 h1 { font-size: 15px; font-weight: 600; white-space: nowrap; }
 .back,.legacy-link { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .draft-status { font-size: 10px; color: var(--muted); }
@@ -76,6 +79,8 @@ h1 { font-size: 15px; font-weight: 600; white-space: nowrap; }
 .drawer-tag.is-reviewed,.drawer-tag.q-goodwin,.drawer-tag.q-goodloss { background: #e8f5ee; color: var(--win); }
 .drawer-tag.q-badwin { background: #fdf5e7; color: var(--amber); }
 .drawer-tag.q-badloss { background: #fceceb; color: var(--loss); }
+.drawer-tag.q-goodbe { background: #eaf3ef; color: #3d6b58; }
+.drawer-tag.q-badbe { background: #f8efe8; color: #8c5a3c; }
 .drawer-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .drawer-footer .hint { margin-top: 0; }
 .load-more-btn { padding: 6px 12px; }
@@ -116,6 +121,8 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
 .quality-pills input[value="Good Loss"]:checked+span { border-color: #6c9ea4; background: #e8f3f5; color: #245c66; }
 .quality-pills input[value="Bad Win"]:checked+span { border-color: #cfa15a; background: #fdf5e7; color: var(--amber); }
 .quality-pills input[value="Bad Loss"]:checked+span { border-color: #cc7b72; background: #fceceb; color: var(--loss); }
+.quality-pills input[value="Good BE"]:checked+span { border-color: #7ea392; background: #eaf3ef; color: #35614e; }
+.quality-pills input[value="Bad BE"]:checked+span { border-color: #c2957a; background: #f8efe8; color: #8c5a3c; }
 
 .trade-summary,.form-section { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; }
 .trade-summary { padding: 22px 26px 20px; }
@@ -212,6 +219,23 @@ legend { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
 .conclusion-card-head h3 { font-size: 13px; font-weight: 600; color: var(--accent); margin: 0; }
 .conclusion-badge,.ai-diff-badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }
 .conclusion-badge { background: #f1f4f2; color: var(--muted); }
+.conclusion-badge.is-confirmed { background: #e8f5ee; color: var(--win); font-weight: 600; }
+.conclusion-badge.is-pending { background: #fff3e8; color: var(--warn); font-weight: 600; }
+.conclusion-badge.is-ai { background: #eaf1fa; color: #245780; font-weight: 600; }
+.conclusion-badge.is-error { background: #fceceb; color: var(--loss); font-weight: 600; }
+.sub-drawer { border: 1px dashed #c8d6cd; border-radius: 7px; padding: 9px 12px; background: #fcfdfb; }
+.sub-drawer>summary,.sub-drawer-summary { font-size: 12px; color: var(--accent); font-weight: 550; cursor: pointer; }
+.drawer-count-badge { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 10px; background: var(--soft); color: var(--accent); font-weight: 600; }
+.manual-link-box { padding: 9px 11px; border-radius: 6px; background: #f3f8f4; border: 1px solid #d4e3d9; }
+.manual-link-box a { font-weight: 600; text-decoration: underline; }
+.final-review-card { background: #f9fcfa; border-color: #cde0d4; }
+.archive-card { background: #fbfcfa; border-color: #d6dfd9; }
+.checkbox-inline { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; cursor: pointer; }
+.checkbox-inline input { width: auto; min-height: 0; margin: 0; accent-color: var(--accent); }
+.screenshot-list { display: grid; gap: 6px; }
+.screenshot-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: 12px; }
+.quadrant-item.q-gbe .q-dot { background: #5a8573; }
+.quadrant-item.q-bbe .q-dot { background: #b48264; }
 .ai-diff-badge.is-match { background: #e8f5ee; color: var(--win); }
 .ai-diff-badge.is-diff { background: #fff3e8; color: var(--warn); font-weight: 600; }
 .ai-review-display { display: grid; gap: 10px; }
@@ -482,6 +506,8 @@ body.capture .review-app { width: min(100%,1060px); }
   .page-head { gap: 5px; }
   .header-links { gap: 10px; }
   .header-links h1 { font-size: 14px; }
+  .workflow-links { gap: 5px; }
+  .workflow-links a { font-size: 10px; padding: 3px 7px; }
   .draft-status { font-size: 9px; }
   .mode-bar { gap: 8px; }
   .mode-tabs { gap: 14px; }
