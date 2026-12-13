@@ -779,6 +779,7 @@
   }
 
   M.canCompleteReview = canCompleteReview;
+  M.entryReference = entryReference;
   M.isTradeReviewed = isTradeReviewed;
   M.buildAiTradePrompt = buildAiTradePrompt;
   M.buildAiPrompt = buildAiTradePrompt;
@@ -1718,6 +1719,7 @@
       if (pasteInput) { pasteInput.value = ''; delete pasteInput.dataset.targetTradeId; }
       if (pastePanel) pastePanel.hidden = true;
       byId('toggle-ai-paste')?.setAttribute('aria-expanded', 'false');
+      byId('price-options').open = false;
       const archivePanel = byId('archive-panel');
       if (archivePanel) archivePanel.hidden = true;
       byId('toggle-archive-panel')?.setAttribute('aria-expanded', 'false');
@@ -2280,6 +2282,34 @@
     return Number(num.toPrecision(6)).toString();
   }
 
+  // The sync matches orders within five seconds of entry. A first-seen
+  // trigger can already have been amended, so it remains a reference only.
+  function entryReference(orders, key) {
+    const matches = orders.filter(o => o.isAtEntry && M.n(o[key]) > 0);
+    if (matches.length !== 1) return null;
+    const order = matches[0];
+    return { price: order[key], modified: !!order.modifiedBeforeFirstSeen, canceled: order.state === 'canceled' };
+  }
+
+  function renderOrderReference(id, ref, field, value, apply) {
+    const row = byId(id);
+    row.replaceChildren();
+    row.hidden = !ref;
+    if (!ref) return;
+    const matches = M.n(value) === M.n(ref.price);
+    const source = ref.modified ? 'OKX 首见价（曾改）' : 'OKX 开仓委托';
+    row.append(el('span', '', source), el('strong', '', ref.price));
+    if (ref.canceled) row.append(el('span', '', '已撤'));
+    if (matches) row.append(el('span', '', '✓ 一致'));
+    else {
+      const btn = el('button', M.n(value) > 0 ? 'differs' : '', M.n(value) > 0 ? '改用此价' : '填入');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', (field === 'initialSL' ? '止损' : '止盈') + '填入 OKX 参考价 ' + ref.price);
+      btn.onclick = () => apply(field, ref.price);
+      row.append(btn);
+    }
+  }
+
   function renderPlanCandidates(r) {
     const box = byId('plan-order-candidates');
     if (!box) return;
@@ -2299,7 +2329,7 @@
       const fullTime = c.cTime || '';
       const shortTime = fullTime ? fullTime.slice(5, 16) : '';
       const stText = stateLabel[c.state] || c.state || '';
-      const firstTag = c.modifiedBeforeFirstSeen ? '曾改' : '初版';
+      const firstTag = c.modifiedBeforeFirstSeen ? '首见前已改' : c.isAtEntry ? '开仓' : '后挂';
       pushItem(slItems, seenSl, c.initialSl, { tag: firstTag, time: shortTime, fullTime, state: stText, rawState: c.state, modified: Boolean(c.modifiedBeforeFirstSeen), initial: !c.modifiedBeforeFirstSeen && c.isAtEntry });
       pushItem(tpItems, seenTp, c.initialTp, { tag: firstTag, time: shortTime, fullTime, state: stText, rawState: c.state, sz: c.sz, modified: Boolean(c.modifiedBeforeFirstSeen), initial: !c.modifiedBeforeFirstSeen && c.isAtEntry });
       for (const rev of (c.revisions || []).slice(1)) {
@@ -2319,6 +2349,9 @@
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       pulseElement(inp.closest('label'));
     };
+
+    renderOrderReference('sl-reference', entryReference(candidates, 'initialSl'), 'initialSL', v.initialSL, applyField);
+    renderOrderReference('tp-reference', entryReference(candidates, 'initialTp'), 'initialTP', v.initialTP, applyField);
 
     const appendRow = (labelText, chipsBuilder) => {
       const row = el('div', 'candidate-row');
@@ -2343,11 +2376,11 @@
 
     if (slItems.length) {
       appendRow('SL 委托', chips => {
-        for (const [idx, item] of slItems.entries()) {
-          const badge = idx === 0 && !item.modified ? '初版' : item.tag;
-          const metaText = [item.time, item.modified ? badge : '', item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
+        for (const item of slItems) {
+          const badge = item.tag;
+          const metaText = [item.time, badge, item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
           const tooltip = ['OKX 止损委托', badge, item.fullTime || item.time, item.state].filter(Boolean).join(' · ');
-          const cls = 'candidate-pill' + (item.initial || (idx === 0 && !item.modified) ? ' is-initial' : '') + (item.modified ? ' is-modified' : '') + (M.n(v.initialSL) === M.n(item.price) ? ' is-active' : '');
+          const cls = 'candidate-pill' + (item.initial ? ' is-initial' : '') + (item.modified ? ' is-modified' : '') + (M.n(v.initialSL) === M.n(item.price) ? ' is-active' : '');
           chips.append(makeCandidateBtn(cls, item.price, metaText, tooltip, () => {
             applyField('initialSL', item.price);
             notice('已从 OKX 委托填入原始 SL：' + item.price, 'success');
@@ -2358,11 +2391,11 @@
 
     if (tpItems.length) {
       appendRow('TP 委托', chips => {
-        for (const [idx, item] of tpItems.entries()) {
-          const badge = idx === 0 && !item.modified ? '初版' : item.tag;
-          const metaText = [item.time, item.modified ? badge : '', item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
+        for (const item of tpItems) {
+          const badge = item.tag;
+          const metaText = [item.time, badge, item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
           const tooltip = ['OKX 止盈委托', badge, item.sz ? '数量 ' + item.sz : '', item.fullTime || item.time, item.state].filter(Boolean).join(' · ');
-          const cls = 'candidate-pill' + (item.initial || (idx === 0 && !item.modified) ? ' is-initial' : '') + (item.modified ? ' is-modified' : '') + (M.n(v.initialTP) === M.n(item.price) ? ' is-active' : '');
+          const cls = 'candidate-pill' + (item.initial ? ' is-initial' : '') + (item.modified ? ' is-modified' : '') + (M.n(v.initialTP) === M.n(item.price) ? ' is-active' : '');
           chips.append(makeCandidateBtn(cls, item.price, metaText, tooltip, () => {
             applyField('initialTP', item.price);
             notice('已从 OKX 委托填入原始 TP：' + item.price, 'success');
@@ -2429,7 +2462,7 @@
     const sgn = v.direction === 'Long' ? 1 : v.direction === 'Short' ? -1 : 0;
     const dist = entryPx > 0 && slPx > 0 && sgn ? sgn * (entryPx - slPx) : 0;
     if (dist > 0) {
-      appendRow('SL 试算', chips => {
+      appendRow('TP 试算', chips => {
         for (const mult of [1.5, 2, 3]) {
           const targetPx = formatCandidatePrice(entryPx + sgn * mult * dist);
           const btn = el('button', 'candidate-pill' + (M.n(v.initialTP) === M.n(targetPx) ? ' is-active' : ''));
@@ -2442,7 +2475,7 @@
       });
     }
 
-    box.hidden = box.children.length === 0;
+    byId('price-options').hidden = box.children.length === 0;
   }
 
   function update() {

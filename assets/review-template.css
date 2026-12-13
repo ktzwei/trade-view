@@ -280,6 +280,16 @@ body[data-review-scope=research] #review-form .editor-footer { display: none !im
 .derived-grid>div { display: flex; gap: 10px; align-items: baseline; }
 .derived-grid span { font-size: 11px; color: var(--muted); }
 .derived-grid strong { font-size: 12px; font-weight: 500; color: var(--ink); }
+.plan-side { min-width: 0; }
+.plan-side label { font-weight: 600; }
+.plan-sl label { color: var(--loss); }
+.plan-tp label { color: var(--win); }
+.plan-side input[type=number] { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.order-reference { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-top: 5px; font-size: 12px; color: var(--muted); }
+.order-reference strong { font-variant-numeric: tabular-nums; color: var(--ink); overflow-wrap: anywhere; }
+.order-reference button { padding: 3px 7px; color: var(--accent); background: var(--soft); border: none; }
+.order-reference .differs { color: var(--amber); }
+.price-options { margin-top: 8px; font-size: 12px; color: var(--muted); }
 .plan-candidates { display: grid; gap: 6px; padding: 8px 11px; border-radius: 6px; border: 1px solid #e4ece7; background: #fafcfa; }
 .candidate-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .candidate-label { font-size: 11px; color: var(--muted); min-width: 56px; flex-shrink: 0; }
@@ -528,6 +538,8 @@ body.capture .review-app { width: min(100%,1060px); }
   .tf-select-wrap select,.custom-tag-inline input { font-size: 14px; min-height: 36px; }
   .choices span { padding: 8px 10px; font-size: 12px; }
   .three,.two,.four,.repeat-row>.fields { grid-template-columns: 1fr; }
+  .order-reference > span:first-child { flex-basis: 100%; }
+  .order-reference button { min-height: 32px; padding: 5px 10px; }
   .plan-prices { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
   .review-decisions { gap: 15px; }
   .span-two { grid-column: 1/-1; }

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>交易复盘 · V3</title>
-<link rel="stylesheet" href="assets/review-template.css?v=3.1">
+<link rel="stylesheet" href="assets/review-template.css?v=3.2">
 <script src="assets/review-template-model.js?v=3.0" defer></script>
 <script src="assets/review-template-engine.js?v=3.0" defer></script>
 <script src="assets/review-template-chart.js?v=3.0" defer></script>
-<script src="assets/review-template.js?v=3.1.1" defer></script>
+<script src="assets/review-template.js?v=3.2" defer></script>
 </head>
 <body data-review-scope="simple">
 <main class="review-app">
@@ -77,7 +77,7 @@
     </div>
   </section>
   <form id="review-form" novalidate>
-    <section class="trade-summary" id="section-1" aria-label="只读交易摘要">
+    <section class="trade-summary" id="section-1" aria-label="交易摘要与止盈止损">
       <div id="summary-line" class="summary-strip" aria-live="polite"></div>
       <details id="manual-basic" class="manual-basic" hidden><summary>填写新交易的基础信息</summary><div class="fields three mt"><label>品种<select name="symbol"><option value="">未记录</option><option>BTC/USDT</option><option>ETH/USDT</option><option>HYPE/USDT</option><option>ZEC/USDT</option><option>QQQ/USDT</option><option>EWY/USDT</option><option>EWT/USDT</option><option>XAU/USDT</option><option>CL/USDT</option><option>JP225/USDT</option><option>KR200/USDT</option><option>ZHONGJI/USDT</option><option>TTWO/USDT</option><option>GIGADEV/USDT</option><option value="other">其他（填写具体代码）</option></select></label>
 <label id="custom-symbol-field" hidden>具体品种 / 合约代码<input name="customSymbol" maxlength="45" placeholder="填写实际交易的代码"></label>
@@ -90,6 +90,20 @@
 <label>实际出场均价<input type="number" name="exit" min="0" step="any" placeholder="未记录"></label>
 <label>初始数量（首单）<input type="number" name="quantity" min="0" step="any" placeholder="未记录"></label></div><div class="research-only fields three mt"><label>交易品种类型<select name="instrumentType"><option value="">未记录</option><option>USDT 永续</option><option>现货</option><option>期货 / CFD</option><option>其他</option></select></label>
 <label>入场构成<select name="entryComposition"><option value="">未记录</option><option value="single">单次入场（同一订单可分笔成交）</option><option value="multiple">多次建仓 / 加仓</option></select></label></div></details>
+      <div class="fields two plan-prices mt">
+        <div class="plan-side plan-sl">
+          <label>原始止损 SL<input type="number" name="initialSL" min="0" step="any" placeholder="未记录"></label>
+          <div class="order-reference" id="sl-reference" hidden></div>
+        </div>
+        <div class="plan-side plan-tp">
+          <label>原始止盈 TP<input type="number" name="initialTP" min="0" step="any" placeholder="未记录"></label>
+          <div class="order-reference" id="tp-reference" hidden></div>
+        </div>
+      </div>
+      <details id="price-options" class="price-options" hidden>
+        <summary>其他委托与价格参考</summary>
+        <div id="plan-order-candidates" class="plan-candidates mt-sm"></div>
+      </details>
     </section>
     <section class="form-section simple-step" id="section-3"><header class="section-head"><h2>① 技术分析</h2></header>
       <div id="strategy-fields" class="entry-cards framework-cards"></div>
@@ -126,33 +140,14 @@
         </div>
         <div id="entry-condition-wrap" class="entry-subblock mt-sm"><div id="entry-condition-fields" class="quick-tags chip-tags"></div><div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="signals">＋ 自定义信号</button></div></div>
         <div id="ltf-notes-field" class="mt-sm"></div>
-        <details id="ltf-detail-drawer" class="sub-drawer mt-sm">
-          <summary>更多结构 / PA 细节<span class="drawer-count-badge" id="ltf-detail-badge" hidden></span></summary>
-          <div class="sub-drawer-body">
-            <div id="ltf-model-fields" class="fields two mt-sm"></div>
-            <div class="fields two mt-sm">
-              <label>实际扫流动性（Sweep）<select name="sweep"><option value="">未知 / 未记录</option><option value="Yes">Yes · 已出现</option><option value="Partial">Partial · 不充分</option><option value="No">No · 未出现</option><option value="N/A">N/A · 不适用</option></select></label>
-              <label>实际方向位移（Displacement）<select name="displacement"><option value="">未知 / 未记录</option><option value="Yes">Yes · 已出现</option><option value="Partial">Partial · 局部 / 中等</option><option value="No">No · 未出现</option><option value="N/A">N/A · 不适用</option></select></label>
-              <label>实际入场触发（Entry Trigger）<select name="trigger"><option value="">未知 / 未记录</option><option value="POI Touch">POI Touch</option><option value="FVG Retest">FVG Retest</option><option value="OB Retest">OB Retest</option><option value="Breaker Retest">Breaker Retest</option><option value="First Retracement">First Retracement</option><option value="MSB">MSB</option><option value="MSS">MSS</option><option value="BOS">BOS</option><option value="Rejection">Rejection</option><option value="Signal Candle Close">Signal Candle Close</option><option value="Limit Fill">Limit Fill</option><option value="N/A">不适用</option></select></label>
-              <div id="ltf-pa-fields" class="fields two span-all"></div>
-            </div>
-            <div class="fields two mt-sm">
-              <fieldset class="choice-field"><legend>原计划必需确认（仅核对勾选项）· 可多选</legend><div class="choices"><label><input type="checkbox" name="required" value="None"><span>None · 无需以下条件</span></label><label><input type="checkbox" name="required" value="Sweep"><span>Sweep</span></label><label><input type="checkbox" name="required" value="Signal Candle"><span>好信号 K 线</span></label><label><input type="checkbox" name="required" value="Displacement"><span>Displacement</span></label><label><input type="checkbox" name="required" value="Follow Through"><span>Follow Through</span></label><label><input type="checkbox" name="required" value="Key Structure"><span>关键结构</span></label><label><input type="checkbox" name="required" value="Entry Trigger"><span>入场触发</span></label></div></fieldset>
-              <fieldset class="choice-field"><legend>实际结构变化 · 可多选</legend><div class="choices"><label><input type="checkbox" name="structure" value="MSB"><span>MSB</span></label><label><input type="checkbox" name="structure" value="MSS"><span>MSS</span></label><label><input type="checkbox" name="structure" value="BOS"><span>BOS</span></label><label><input type="checkbox" name="structure" value="CHOCH"><span>CHOCH</span></label><label><input type="checkbox" name="structure" value="None"><span>None · 未出现</span></label><label><input type="checkbox" name="structure" value="N/A"><span>N/A · 不适用</span></label></div></fieldset>
-            </div>
-          </div>
-        </details>
       </div>
     </section>
     <section class="form-section simple-step" id="section-2"><header class="section-head"><h2>② 入场与计划</h2><p id="missing-plan"></p></header>
       <div id="entry-execution-wrap" class="entry-subblock"><div id="logic-basic-fields" class="quick-tags execution-tags"></div></div>
-      <div class="fields two plan-prices mt"><label>原始止损 SL<input type="number" name="initialSL" min="0" step="any" placeholder="开仓时计划止损"></label>
-<label>原始目标 TP<input type="number" name="initialTP" min="0" step="any" placeholder="开仓时计划目标"></label></div>
       <div class="fields two mt-sm">
         <label>SL 结构失效依据<select name="invalidation"><option value="">未记录</option><option value="Sweep Low">Sweep Low</option><option value="Sweep High">Sweep High</option><option value="Protected Low">Protected Low</option><option value="Protected High">Protected High</option><option value="OB Invalidated">OB 失效</option><option value="Structure Invalidated">结构失效</option><option value="HTF Bias Invalidated">HTF Bias 失效</option></select></label>
         <div id="tp-basis-field"></div>
       </div>
-      <div id="plan-order-candidates" class="plan-candidates mt-sm" hidden></div>
       <div class="derived-grid" aria-live="polite"><div><span>实际 Entry</span><strong id="plan-actual-entry">待确认</strong></div><div><span>目标盈亏比</span><strong id="target-r">待确认</strong></div><div><span>1R 风险金额</span><strong id="computed-risk">待确认</strong></div><div class="research-only"><span>计划盈亏比</span><strong id="planned-r">待确认</strong></div></div>
       <details id="risk-stop-detail" class="sub-drawer mt-sm"><summary>止损执行细节（选填）</summary><p class="hint">分开记录触发价、调整后 SL 与成交价；不反推初始 1R。</p><div id="risk-stop-fields" class="fields three mt-sm"></div></details>
       <p id="entry-formula-preview" class="entry-formula mt" hidden></p>
@@ -269,6 +264,22 @@
           <h4>多档原始 TP</h4><div id="targets"></div><button type="button" id="add-target">＋ 添加原始目标</button>
           <div id="risk-legs-panel" class="mt" hidden><h4>逐腿建仓风险</h4><div id="riskLegs"></div><button type="button" id="add-leg">＋ 添加建仓风险</button></div>
 
+        <details id="ltf-detail-drawer" class="sub-drawer mt-sm">
+          <summary>历史结构与 PA 记录<span class="drawer-count-badge" id="ltf-detail-badge" hidden></span></summary>
+          <div class="sub-drawer-body">
+            <div id="ltf-model-fields" class="fields two mt-sm"></div>
+            <div class="fields two mt-sm">
+              <label>实际扫流动性（Sweep）<select name="sweep"><option value="">未知 / 未记录</option><option value="Yes">Yes · 已出现</option><option value="Partial">Partial · 不充分</option><option value="No">No · 未出现</option><option value="N/A">N/A · 不适用</option></select></label>
+              <label>实际方向位移（Displacement）<select name="displacement"><option value="">未知 / 未记录</option><option value="Yes">Yes · 已出现</option><option value="Partial">Partial · 局部 / 中等</option><option value="No">No · 未出现</option><option value="N/A">N/A · 不适用</option></select></label>
+              <label>实际入场触发（Entry Trigger）<select name="trigger"><option value="">未知 / 未记录</option><option value="POI Touch">POI Touch</option><option value="FVG Retest">FVG Retest</option><option value="OB Retest">OB Retest</option><option value="Breaker Retest">Breaker Retest</option><option value="First Retracement">First Retracement</option><option value="MSB">MSB</option><option value="MSS">MSS</option><option value="BOS">BOS</option><option value="Rejection">Rejection</option><option value="Signal Candle Close">Signal Candle Close</option><option value="Limit Fill">Limit Fill</option><option value="N/A">不适用</option></select></label>
+              <div id="ltf-pa-fields" class="fields two span-all"></div>
+            </div>
+            <div class="fields two mt-sm">
+              <fieldset class="choice-field"><legend>原计划必需确认（仅核对勾选项）· 可多选</legend><div class="choices"><label><input type="checkbox" name="required" value="None"><span>None · 无需以下条件</span></label><label><input type="checkbox" name="required" value="Sweep"><span>Sweep</span></label><label><input type="checkbox" name="required" value="Signal Candle"><span>好信号 K 线</span></label><label><input type="checkbox" name="required" value="Displacement"><span>Displacement</span></label><label><input type="checkbox" name="required" value="Follow Through"><span>Follow Through</span></label><label><input type="checkbox" name="required" value="Key Structure"><span>关键结构</span></label><label><input type="checkbox" name="required" value="Entry Trigger"><span>入场触发</span></label></div></fieldset>
+              <fieldset class="choice-field"><legend>实际结构变化 · 可多选</legend><div class="choices"><label><input type="checkbox" name="structure" value="MSB"><span>MSB</span></label><label><input type="checkbox" name="structure" value="MSS"><span>MSS</span></label><label><input type="checkbox" name="structure" value="BOS"><span>BOS</span></label><label><input type="checkbox" name="structure" value="CHOCH"><span>CHOCH</span></label><label><input type="checkbox" name="structure" value="None"><span>None · 未出现</span></label><label><input type="checkbox" name="structure" value="N/A"><span>N/A · 不适用</span></label></div></fieldset>
+            </div>
+          </div>
+        </details>
           <h3>结构、周期与旧分类兼容</h3>
           <div id="reference-model-fields" class="mt"></div>
           <label class="mt">具体标准与先后顺序<textarea name="entryRuleNotes" rows="2" maxlength="1000" placeholder="补充价位、周期和失效依据"></textarea></label>

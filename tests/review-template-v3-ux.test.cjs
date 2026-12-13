@@ -380,8 +380,13 @@ test('interactive buttons have floating toast notifications and visual button st
 
 test('OKX candidate plan orders container and helpers exist for 1-click SL/TP confirmation', () => {
   const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
-  const sec2 = html.slice(html.indexOf('id="section-2"'), html.indexOf('id="section-4"'));
-  assert.ok(sec2.includes('id="plan-order-candidates"'), 'missing #plan-order-candidates in #section-2');
+  const basic = html.slice(html.indexOf('id="section-1"'), html.indexOf('id="section-3"'));
+  for (const name of ['initialSL', 'initialTP']) {
+    assert.equal(html.split('name="' + name + '"').length, 2);
+    assert.ok(basic.includes('name="' + name + '"'));
+  }
+  assert.match(basic, /id="sl-reference"[\s\S]*id="tp-reference"[\s\S]*id="plan-order-candidates"/);
+  assert.ok(html.indexOf('id="ltf-detail-drawer"') > html.indexOf('id="advanced-legacy-drawer"'));
   assert.match(js, /candidatePlanOrders/);
   assert.match(js, /function renderPlanCandidates/);
   assert.match(js, /c\.cTime\.slice\(5, 16\)|fullTime\.slice\(5, 16\)/);
@@ -397,4 +402,16 @@ test('explicit completion accepts self ratings independently of AI and legacy pe
   assert.equal(UI.canCompleteReview(makeTrade('SELF', values)), true);
   assert.equal(UI.canCompleteReview(makeTrade('OPEN', { ...values, status: 'open' })), false);
   assert.equal(UI.canCompleteReview(makeTrade('AI', { ...values, quality: '' }, { extensions: { aiReview: { quality: 'Good Win' } } })), false);
+});
+
+test('OKX references never infer original prices from later orders or overwrite saved prices', () => {
+  const opening = { isAtEntry: true, initialSl: '3751', latestSl: '3760', initialTp: '3644.8', modifiedBeforeFirstSeen: true };
+  const later = { isAtEntry: false, initialTp: '3671.4' };
+  const orders = [later, opening];
+  assert.deepEqual(UI.entryReference(orders, 'initialSl'), { price: '3751', modified: true, canceled: false });
+  assert.equal(UI.entryReference(orders, 'initialTp').price, '3644.8');
+  assert.equal(UI.entryReference([later], 'initialTp'), null);
+  assert.equal(UI.entryReference([opening, opening], 'initialSl'), null);
+  assert.equal(UI.entryReference([{ ...opening, state: 'canceled' }], 'initialTp').canceled, true);
+  assert.equal(UI.entryReference([{ ...opening, initialSl: '' }], 'initialSl'), null);
 });
