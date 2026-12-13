@@ -18,12 +18,17 @@ import sys
 import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+BJ = timezone(timedelta(hours=8))
+ALGO_ORDER_FIELDS = (
+    "algoId", "instId", "ordType", "side", "state", "sz", "closeFraction",
+    "tpTriggerPx", "tpOrdPx", "slTriggerPx", "slOrdPx", "cTime", "uTime", "triggerTime",
+)
 ROOT = Path(__file__).resolve().parents[1]
 MINUTE = 60_000
 DAY = 86_400_000
@@ -62,6 +67,18 @@ def ms(fill):
 
 def utc(value):
     return datetime.fromtimestamp(value / 1000, timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def bj_time(value):
+    return datetime.fromtimestamp(value / 1000, BJ).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _int_or_none(value):
+    try:
+        text = str(value or "").strip()
+        return int(text) if text else None
+    except ValueError:
+        return None
 
 
 def parse_ms(value):
@@ -116,6 +133,132 @@ def merge_fills(archives):
             else:
                 unique.setdefault(key, (source, row))
     return sorted((v[1] for v in unique.values()), key=lambda f: (ms(f), str(f["billId"]))), conflicts
+
+
+def merge_algo_orders(existing, incoming_rows, observed_at_utc):
+    """Freeze first-seen TP/SL snapshots per algoId and append later revisions."""
+    out = copy.deepcopy(existing) if isinstance(existing, dict) else {}
+    for raw in incoming_rows or []:
+        algo_id = str(raw.get("algoId") or "").strip()
+        if not algo_id:
+            continue
+        row = {k: ("" if raw.get(k) is None else str(raw.get(k))) for k in ALGO_ORDER_FIELDS}
+        c_ms = _int_or_none(row.get("cTime"))
+        u_ms = _int_or_none(row.get("uTime"))
+        trig_ms = _int_or_none(row.get("triggerTime"))
+        tp, sl, sz, state = row["tpTriggerPx"], row["slTriggerPx"], row["sz"], row["state"]
+        if algo_id not in out:
+            out[algo_id] = {
+                "algoId": algo_id,
+                "instId": row["instId"],
+                "ordType": row["ordType"],
+                "side": row["side"],
+                "cTimeMs": c_ms,
+                "row": row,
+                "firstSeen": {
+                    "tpTriggerPx": tp,
+                    "slTriggerPx": sl,
+                    "sz": sz,
+                    "state": state,
+                    "cTimeMs": c_ms,
+                    "uTimeMs": u_ms,
+                    "observedAtUtc": observed_at_utc,
+                    "modifiedBeforeFirstSeen": bool(state == "live" and c_ms and u_ms and u_ms > c_ms),
+                },
+                "revisions": [{
+                    "tpTriggerPx": tp,
+                    "slTriggerPx": sl,
+                    "sz": sz,
+                    "state": state,
+                    "uTimeMs": u_ms,
+                    "observedAtUtc": observed_at_utc,
+                }],
+                "latest": {
+                    "tpTriggerPx": tp,
+                    "slTriggerPx": sl,
+                    "sz": sz,
+                    "state": state,
+                    "uTimeMs": u_ms,
+                    "triggerTimeMs": trig_ms,
+                    "observedAtUtc": observed_at_utc,
+                },
+            }
+        else:
+            entry = out[algo_id]
+            entry["row"] = row
+            if not entry.get("cTimeMs") and c_ms:
+                entry["cTimeMs"] = c_ms
+            revs = entry.setdefault("revisions", [])
+            prev = revs[-1] if revs else None
+            if not prev or (tp, sl, sz) != (prev.get("tpTriggerPx", ""), prev.get("slTriggerPx", ""), prev.get("sz", "")):
+                revs.append({
+                    "tpTriggerPx": tp,
+                    "slTriggerPx": sl,
+                    "sz": sz,
+                    "state": state,
+                    "uTimeMs": u_ms,
+                    "observedAtUtc": observed_at_utc,
+                })
+            entry["latest"] = {
+                "tpTriggerPx": tp,
+                "slTriggerPx": sl,
+                "sz": sz,
+                "state": state,
+                "uTimeMs": u_ms,
+                "triggerTimeMs": trig_ms,
+                "observedAtUtc": observed_at_utc,
+            }
+    return out
+
+
+def match_candidate_plan_orders(trade, algo_orders, asof):
+    """Match OKX TP/SL algo orders placed during a trade's lifetime (never auto-filling plan)."""
+    closing_side = "buy" if trade.get("side") == "Short" else "sell" if trade.get("side") == "Long" else None
+    if not closing_side or not isinstance(algo_orders, dict):
+        return []
+    start = trade["entry_ms"] - MINUTE
+    end = (trade.get("final_exit_ms") or asof) + MINUTE
+    matched = []
+    for entry in algo_orders.values():
+        if entry.get("instId") != trade.get("instrument") or entry.get("side") != closing_side:
+            continue
+        c_ms = entry.get("cTimeMs")
+        if c_ms is None or not (start <= c_ms <= end):
+            continue
+        first = entry.get("firstSeen") or {}
+        latest = entry.get("latest") or {}
+        if not any([first.get("tpTriggerPx"), first.get("slTriggerPx"), latest.get("tpTriggerPx"), latest.get("slTriggerPx")]):
+            continue
+        revs = entry.get("revisions") or []
+        multi_rev = len(revs) > 1
+        modified_before = bool(first.get("modifiedBeforeFirstSeen"))
+        matched.append({
+            "algoId": entry["algoId"],
+            "ordType": entry.get("ordType") or "",
+            "side": closing_side,
+            "cTimeMs": c_ms,
+            "cTime": bj_time(c_ms),
+            "state": latest.get("state") or "",
+            "triggerTimeMs": latest.get("triggerTimeMs"),
+            "sz": first.get("sz") or latest.get("sz") or "",
+            "initialTp": first.get("tpTriggerPx") or "",
+            "initialSl": first.get("slTriggerPx") or "",
+            "latestTp": latest.get("tpTriggerPx") or "",
+            "latestSl": latest.get("slTriggerPx") or "",
+            "revisions": [
+                {
+                    "tpTriggerPx": r.get("tpTriggerPx") or "",
+                    "slTriggerPx": r.get("slTriggerPx") or "",
+                    "sz": r.get("sz") or "",
+                    "uTimeMs": r.get("uTimeMs"),
+                }
+                for r in revs
+            ] if multi_rev else [],
+            "modifiedBeforeFirstSeen": modified_before,
+            "wasModified": bool(modified_before or multi_rev),
+            "isAtEntry": abs(c_ms - trade["entry_ms"]) <= 5000,
+        })
+    return sorted(matched, key=lambda x: (x["cTimeMs"], x["algoId"]))
 
 
 def fetch_pages(client, path, params, *, cursor="billId", max_pages=100):
@@ -509,6 +652,24 @@ def build_sync(args):
             except Exception as exc:
                 report["networkErrors"].append({"scope": "order_snapshot", "ordId": order, "errorType": type(exc).__name__})
         write(out / "orders.json", orders)
+    algo_orders = read(out / "algo-orders.json", {})
+    if client:
+        fetched_algo = []
+        for ord_type in ("oco", "conditional"):
+            try:
+                rows = client.get("/api/v5/trade/orders-algo-pending", params={"instType": "SWAP", "ordType": ord_type, "limit": "100"}).get("data", [])
+                if isinstance(rows, list):
+                    fetched_algo.extend(rows)
+            except Exception as exc:
+                report["networkErrors"].append({"scope": f"algo_pending_{ord_type}", "errorType": type(exc).__name__})
+            for state in ("effective", "canceled"):
+                try:
+                    rows, _ = fetch_pages(client, "/api/v5/trade/orders-algo-history", {"instType": "SWAP", "ordType": ord_type, "state": state, "limit": "100"}, cursor="algoId", max_pages=10)
+                    fetched_algo.extend(rows)
+                except Exception as exc:
+                    report["networkErrors"].append({"scope": f"algo_history_{ord_type}_{state}", "errorType": type(exc).__name__})
+        algo_orders = merge_algo_orders(algo_orders, fetched_algo, utc(asof))
+        write(out / "algo-orders.json", algo_orders)
     if args.refresh:
         by_inst = defaultdict(list)
         for t in episodes:
@@ -568,6 +729,10 @@ def build_sync(args):
                     r["provenance"].setdefault("conflicts", []).append({"field": "orderType", "retainedReview": r["values"]["orderType"], "exchangeSnapshot": actual_type})
                 else:
                     r["values"]["orderType"] = actual_type
+        candidates = match_candidate_plan_orders(trade, algo_orders, asof)
+        if candidates:
+            r["provenance"]["candidatePlanOrders"] = candidates
+            r["provenance"]["candidatePlanOrdersNote"] = "OKX 止盈止损策略委托首见快照与修改历史；人工点选确认后才写入原始 SL / TP，不自动覆盖。"
         pack = market_pack(market, trade, asof, args.pre_roll)
         relative = Path("data/review-market") / (tid + ".json.gz")
         raw = json.dumps(pack, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
@@ -590,7 +755,7 @@ def build_sync(args):
                   fillCount=len(fills), archiveFirstFillUtc=utc(min(ms(f) for f in fills)), archiveLastFillUtc=utc(max(ms(f) for f in fills)),
                   initialInventoryBasis=cfg["initial_inventory_basis"], fundingCoverage=funding_coverage, fundingRows=len(bills),
                   fundingVerifiedClosed=sum(r["provenance"]["funding"]["allCostsKnown"] for r in records),
-                  orderSnapshots=len(orders), fillConflicts=conflicts, marketConflicts=market.conflicts,
+                  orderSnapshots=len(orders), algoOrderSnapshots=len(algo_orders), fillConflicts=conflicts, marketConflicts=market.conflicts,
                   marketErrors=market.errors, packs=pack_sizes, totalPlainBytes=sum(p["plainBytes"] for p in pack_sizes),
                   totalGzipBytes=sum(p["gzipBytes"] for p in pack_sizes), docPendingMappings=doc_pending)
     report["documentImport"] = {"auditedExactParagraphJoins": sum(bool(r["provenance"].get("auditedDocumentEvidence")) for r in records),
@@ -614,7 +779,11 @@ def cli():
     modes.add_argument("--no-fetch", action="store_true", help="Alias for a strictly local rebuild")
     p.add_argument("--root", type=Path, default=ROOT)
     p.add_argument("--research-root", type=Path, default=ROOT / "research/mfe_mae_2026")
-    p.add_argument("--albrooks-root", type=Path, default=Path.home() / "code/web3/albrooks")
+    dashboard = Path.home() / "code/web3/trade-dashboard"
+    legacy = Path.home() / "code/web3/albrooks"
+    p.add_argument("--dashboard-root", "--albrooks-root", dest="albrooks_root", type=Path, metavar="DASHBOARD_ROOT",
+                   default=dashboard if dashboard.exists() or not legacy.exists() else legacy,
+                   help="成交归档项目目录（旧 --albrooks-root 参数仍兼容）")
     p.add_argument("--plans", type=Path, default=ROOT / "data/review-sync/plans.json")
     p.add_argument("--asof", type=parse_ms)
     p.add_argument("--timeout", type=int, default=8)

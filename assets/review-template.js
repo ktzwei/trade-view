@@ -448,7 +448,7 @@
       '② 给出简洁的教练点评（直接指出哪步做得好、哪里踩了坑）+ 一段方便我存 Google 文档的简短复盘记录；',
       '③ 在回复最末尾附带下面这段标准 JSON 块，方便我一键粘回复盘网页：',
       '```json',
-      '{"adherence":"Followed Plan 或 Deviation 或 Unplanned","quality":"Good Win 或 Good Loss 或 Bad Win 或 Bad Loss 或 N/A","didWell":"优点1；优点2","mistake":"踩坑1 + 踩坑2（没有就写 None）","psychology":["无明显心理干扰"],"cause":"简短经过","nextAction":"下次只改一件事"}',
+      '{"adherence":"Followed Plan 或 Deviation 或 Unplanned","quality":"Good Win 或 Good Loss 或 Bad Win 或 Bad Loss 或 N/A","summary":"一句核心点评","didWell":"优点1；优点2","mistake":"踩坑1 + 踩坑2（没有就写 None）","psychology":["无明显心理干扰"],"cause":"简短经过","nextAction":"下次只改一件事"}',
       '```',
       '',
       '收到后请先回复“已记住规则与格式，请发第一笔交易”，之后我每次只发单笔交易记录与截图。'
@@ -501,7 +501,7 @@
       '② 给出简洁的教练点评（直接指出哪步做得好、哪里踩了坑）+ 一段方便我存 Google 文档的简短复盘记录；',
       '③ 在回复最末尾附带下面这段标准 JSON 块，方便我一键粘回复盘网页：',
       '```json',
-      '{"adherence":"Followed Plan 或 Deviation 或 Unplanned","quality":"Good Win 或 Good Loss 或 Bad Win 或 Bad Loss 或 N/A","didWell":"优点1；优点2","mistake":"踩坑1 + 踩坑2（没有就写 None）","psychology":["无明显心理干扰"],"cause":"简短经过","nextAction":"下次只改一件事"}',
+      '{"adherence":"Followed Plan 或 Deviation 或 Unplanned","quality":"Good Win 或 Good Loss 或 Bad Win 或 Bad Loss 或 N/A","summary":"一句核心点评","didWell":"优点1；优点2","mistake":"踩坑1 + 踩坑2（没有就写 None）","psychology":["无明显心理干扰"],"cause":"简短经过","nextAction":"下次只改一件事"}',
       '```'
     ].join('\n');
   }
@@ -559,6 +559,13 @@
     if (parsed.cause !== undefined) out.cause = String(parsed.cause || '').trim();
     if (parsed.nextAction !== undefined) out.nextAction = String(parsed.nextAction || '').trim();
     if (parsed.qualityBasis !== undefined) out.qualityBasis = String(parsed.qualityBasis || '').trim();
+    const rawSummary = parsed.summary ?? parsed.comment ?? parsed.review;
+    if (rawSummary !== undefined && String(rawSummary || '').trim()) {
+      out.summary = String(rawSummary).trim().slice(0, 600);
+    } else if (fenced) {
+      const prose = text.replace(fenced[0], '').trim();
+      if (prose) out.summary = prose.slice(0, 600);
+    }
     return out;
   }
 
@@ -582,6 +589,7 @@
   const byId = id => document.getElementById(id);
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   const stamp = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
+  const shortTime = () => stamp().slice(11, 19);
   const asValue = v => v === null || v === undefined ? '' : String(v);
   const options = o => (o || []).map(x => Array.isArray(x) ? x : [x, x]);
   const fieldLabels = { symbol: '品种', customSymbol: '具体合约代码', instrument: '行情合约', exchange: '交易所', instrumentType: '品种类型', status: '交易状态', direction: '方向', entryTime: '实际开仓时间', exitTime: '最终清仓时间', entry: '实际 Entry', plannedEntry: '计划 Entry', initialSL: '原始 SL', initialTP: '原始 TP', slEvidence: 'SL 证据', entryComposition: '入场构成', quantity: '首单初始数量', quantityUnit: '数量单位', riskAmount: '手填风险金额', minRR: '最低 RR', planTiming: '计划记录时点', planNotes: '计划补充', htfBias: '方向倾向', poi: 'POI 类型', orderType: '实际下单方式', reviewModel: '策略模型', thesis: '交易逻辑', actualR: '已记录实际 R', rBasis: '已记录 R 成本口径', fees: '成交费现金流 USDT', funding: '资金费现金流 USDT', adherence: '执行遵循', shouldTake: '该不该做', quality: '人工评级', mistake: '实际规则问题', cause: '问题经过', didWell: '做得好的', nextAction: '下次只改一件事', managementNotes: '管理补充', strategyExitTime: '策略退出时间', mfe: '旧版手填 MFE', mae: '旧版手填 MAE', equityPeakR: '旧版手填收益峰值' };
@@ -621,7 +629,78 @@
     try { const s = localStorage.getItem(AI_RULES_KEY); return s && s.trim() ? s : DEFAULT_AI_RULES; } catch (e) { return DEFAULT_AI_RULES; }
   }
 
-  function notice(message, kind = 'info') { const n = byId('notice'); n.textContent = message; n.hidden = !message; n.dataset.kind = kind; }
+  const btnFeedbackTimers = new WeakMap();
+  function flashButton(btn, label, kind = 'done', duration = 1800) {
+    if (!btn) return;
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+    const prevTimer = btnFeedbackTimers.get(btn);
+    if (prevTimer) clearTimeout(prevTimer);
+    btn.classList.remove('is-btn-done', 'is-btn-error', 'is-btn-loading');
+    btn.classList.add(kind === 'error' ? 'is-btn-error' : 'is-btn-done');
+    if (label) btn.textContent = label;
+    btnFeedbackTimers.set(btn, setTimeout(() => {
+      btn.classList.remove('is-btn-done', 'is-btn-error');
+      if (btn.dataset.origLabel !== undefined) {
+        btn.textContent = btn.dataset.origLabel;
+        delete btn.dataset.origLabel;
+      }
+      btnFeedbackTimers.delete(btn);
+    }, duration));
+  }
+  function setButtonLoading(btn, loading, loadingLabel = '处理中…') {
+    if (!btn) return;
+    const prevTimer = btnFeedbackTimers.get(btn);
+    if (prevTimer) { clearTimeout(prevTimer); btnFeedbackTimers.delete(btn); }
+    if (loading) {
+      if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+      btn.disabled = true;
+      btn.classList.remove('is-btn-done', 'is-btn-error');
+      btn.classList.add('is-btn-loading');
+      btn.textContent = loadingLabel;
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('is-btn-loading');
+      if (btn.dataset.origLabel !== undefined) {
+        btn.textContent = btn.dataset.origLabel;
+        delete btn.dataset.origLabel;
+      }
+    }
+  }
+  function pulseElement(node) {
+    if (!node) return;
+    node.classList.remove('is-updated-pulse');
+    void node.offsetWidth;
+    node.classList.add('is-updated-pulse');
+    setTimeout(() => node.classList.remove('is-updated-pulse'), 750);
+  }
+  function showToast(message, kind = 'info', { duration } = {}) {
+    const stack = byId('toast-stack');
+    if (!stack || !message) return;
+    while (stack.children.length >= 3) stack.firstElementChild?.remove();
+    const toast = el('div', 'toast');
+    toast.dataset.kind = kind;
+    toast.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    const icon = el('span', 'toast-icon', kind === 'success' ? '✓' : kind === 'error' ? '!' : 'ℹ');
+    const text = el('span', 'toast-text', message);
+    const close = el('button', 'toast-close', '×');
+    close.type = 'button'; close.setAttribute('aria-label', '关闭提示');
+    let timerId;
+    const dismiss = () => {
+      clearTimeout(timerId);
+      toast.classList.add('is-leaving');
+      setTimeout(() => toast.remove(), 200);
+    };
+    close.onclick = dismiss;
+    toast.append(icon, text, close);
+    stack.append(toast);
+    const ttl = duration ?? (kind === 'error' ? 4500 : 2800);
+    if (ttl > 0) timerId = setTimeout(dismiss, ttl);
+  }
+  function notice(message, kind = 'info', opts = {}) {
+    const n = byId('notice');
+    if (n) { n.textContent = message; n.hidden = !message; n.dataset.kind = kind; }
+    if (message && opts.toast !== false) showToast(message, kind, opts);
+  }
   function definitionField(def, row = false) {
     const choice = def.type === 'multi', label = el(choice ? 'fieldset' : 'label', choice ? 'choice-field' : '');
     label.append(el(choice ? 'legend' : 'span', '', def.label));
@@ -969,11 +1048,12 @@
       const saveBtn = el('button', '', '改名'); saveBtn.type = 'button';
       const delBtn = el('button', 'custom-tag-del', '删除'); delBtn.type = 'button';
       const applyRename = () => {
-        if (!renameCustomTag(kind, val, input.value)) input.value = val;
+        if (renameCustomTag(kind, val, input.value)) notice('已将自定义标签改名为「' + input.value.trim() + '」', 'success');
+        else { input.value = val; notice('标签名未变化。', 'info'); }
       };
       saveBtn.onclick = applyRename;
       input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); applyRename(); } };
-      delBtn.onclick = () => deleteCustomTag(kind, val);
+      delBtn.onclick = () => { deleteCustomTag(kind, val); notice('已删除自定义标签「' + val + '」', 'info'); };
       line.append(input, saveBtn, delBtn);
       panel.append(line);
     }
@@ -1056,6 +1136,7 @@
           mistakeInput.dispatchEvent(new Event('input', { bubbles: true }));
         }
         close();
+        notice('已添加自定义标签「' + val + '」', 'success');
       };
       ok.onclick = submit; cancel.onclick = close;
       input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } if (e.key === 'Escape') close(); };
@@ -1320,12 +1401,22 @@
     const snapshot = read(), sequence = ++marketSequence; byId('recalc-status').textContent = '正在自动读取行情与回算…';
     try {
       const loaded = await marketFor(snapshot);
-      if (sequence !== marketSequence || read().tradeId !== snapshot.tradeId) return;
+      if (sequence !== marketSequence || read().tradeId !== snapshot.tradeId) return { ok: false, stale: true };
       activeMarket = loaded; loadingMarketId = snapshot.tradeId;
       const next = E.recalculate(read(), activeMarket); record = next; update(); save(); mountResearchCharts();
       const names = { actual: '实际窗口', simulation: '原始计划模拟', account: '仓位与成本' };
-      byId('recalc-status').textContent = '已自动回算：' + (next.research.updatedWindows.map(k => names[k]).join('、') || '数据未改变') + '。缺失行情保留未知。';
-    } catch (error) { if (sequence === marketSequence) { byId('recalc-status').textContent = manualBasics ? '手动记录：缺少成交或行情证据的指标保留未知。' : '待回算：' + error.message; update(); } }
+      const statusText = '已自动回算：' + (next.research.updatedWindows.map(k => names[k]).join('、') || '数据未改变') + '。缺失行情保留未知。';
+      byId('recalc-status').textContent = statusText;
+      return { ok: true, status: statusText };
+    } catch (error) {
+      if (sequence === marketSequence) {
+        const msg = manualBasics ? '手动记录：缺少成交或行情证据的指标保留未知。' : '待回算：' + error.message;
+        byId('recalc-status').textContent = msg;
+        update();
+        return { ok: false, message: msg };
+      }
+      return { ok: false, stale: true };
+    }
   }
   function queueRecalc() { clearTimeout(calcTimer); byId('recalc-status').textContent = '正在自动读取行情与回算…'; calcTimer = setTimeout(recalcCurrent, 350); }
 
@@ -1437,7 +1528,7 @@
           header.append(el('span', 'op-badge ' + badgeCls, badgeText));
         }
         const remove = el('button', '', '移除'); remove.type = 'button'; remove.hidden = name === 'events' && data.fillBillIds?.length > 0;
-        remove.onclick = () => { const next = read(); next[name] = next[name].filter(r => r.id !== data.id); next.extensions.removedRows = next.extensions.removedRows || []; next.extensions.removedRows.push({ collection: name, removedAt: stamp(), value: read()[name].find(r => r.id === data.id) }); restore(next); save(); };
+        remove.onclick = () => { const next = read(); next[name] = next[name].filter(r => r.id !== data.id); next.extensions.removedRows = next.extensions.removedRows || []; next.extensions.removedRows.push({ collection: name, removedAt: stamp(), value: read()[name].find(r => r.id === data.id) }); restore(next); save(); notice('已移除该条记录。', 'info'); };
         header.append(remove); row.append(header);
         const basics = el('div', 'fields three' + (name === 'events' ? ' event-basics' : '')), advanced = el('details', 'extras'), extraBody = el('div', 'fields three mt'); advanced.append(el('summary', '', '信号与仓位明细（选填）'), extraBody);
         const mainNames = ['reason', 'note']; advanced.classList.add('research-only', 'event-advanced'); advanced.open = researchMode;
@@ -1543,16 +1634,21 @@
       localStorage.setItem(KEY, JSON.stringify(record));
       const rawReviews = localStorage.getItem(REVIEWS) || '{}'; let reviews;
       try { reviews = JSON.parse(rawReviews); if (!reviews || Array.isArray(reviews) || typeof reviews !== 'object') throw Error('shape'); } catch (error) { localStorage.setItem(REVIEWS + '-backup-' + Date.now(), rawReviews); reviews = {}; }
-      reviews[record.tradeId] = { schema: 'trade-review', version: 2, tradeId: record.tradeId, values: Object.fromEntries(['tradeId', ...E.SUBJECTIVE].filter(k => record.values[k] !== undefined).map(k => [k, record.values[k]])), targets: record.targets, riskLegs: record.riskLegs.map(l => ({ id: l.id, sl: l.sl, evidence: l.evidence, note: l.note, userEditedKeys: l.userEditedKeys })), events: record.events.map(e => ({ id: e.id, kind: e.kind, fillBillIds: e.fillBillIds, userEditedKeys: e.userEditedKeys, ...Object.fromEntries(E.EVENT_NOTES.filter(k => e[k] !== undefined).map(k => [k, e[k]])) })), extensions: { removedRows: record.extensions.removedRows || [] }, provenance: { subjectivePatch: true, userEditedKeys: record.provenance.userEditedKeys || [], poiSelection: record.provenance.poiSelection }, updatedAt: record.updatedAt };
+      reviews[record.tradeId] = { schema: 'trade-review', version: 2, tradeId: record.tradeId, values: Object.fromEntries(['tradeId', ...E.SUBJECTIVE].filter(k => record.values[k] !== undefined).map(k => [k, record.values[k]])), targets: record.targets, riskLegs: record.riskLegs.map(l => ({ id: l.id, sl: l.sl, evidence: l.evidence, note: l.note, userEditedKeys: l.userEditedKeys })), events: record.events.map(e => ({ id: e.id, kind: e.kind, fillBillIds: e.fillBillIds, userEditedKeys: e.userEditedKeys, ...Object.fromEntries(E.EVENT_NOTES.filter(k => e[k] !== undefined).map(k => [k, e[k]])) })), extensions: { removedRows: record.extensions.removedRows || [], ...(record.extensions.aiReview ? { aiReview: record.extensions.aiReview } : {}) }, provenance: { subjectivePatch: true, userEditedKeys: record.provenance.userEditedKeys || [], poiSelection: record.provenance.poiSelection }, updatedAt: record.updatedAt };
       localStorage.setItem(REVIEWS, JSON.stringify(reviews));
       const idx = catalogIndex.get(record.tradeId);
       if (idx !== undefined) catalog[idx] = E.mergeRecord(reviews[record.tradeId], catalog[idx]);
       updateTradeNav();
-      byId('draft-status').textContent = '复盘已自动保存 · 当前浏览器';
+      const savedAt = shortTime();
+      byId('draft-status').textContent = '已自动保存 · ' + savedAt + ' · 当前浏览器';
+      const footerSave = byId('footer-save-status');
+      if (footerSave) footerSave.textContent = record.values.reviewState === 'reviewed' ? '已保存 · ' + savedAt + ' · 已复盘' : '已自动保存 · ' + savedAt;
       return true;
     } catch (e) {
       byId('draft-status').textContent = '草稿保存失败，请导出 JSON';
-      notice('浏览器存储不可用或已满。请先导出 JSON；当前内容仍留在页面。');
+      const footerSave = byId('footer-save-status');
+      if (footerSave) footerSave.textContent = '保存失败，请导出 JSON';
+      notice('浏览器存储不可用或已满。请先导出 JSON；当前内容仍留在页面。', 'error');
       return false;
     }
   }
@@ -1569,7 +1665,7 @@
   function stage(next, message, { confirm = true, merge = true } = {}) {
     if (merge && next.tradeId === read().tradeId) next = E.mergeRecord(read(), next);
     else if (merge) { try { const prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[next.tradeId]; if (prior) next = E.mergeRecord(prior, next); } catch (error) { /* Current draft archives independently. */ } }
-    const replace = () => { if (!archiveCurrent()) return; if (meaningful(read()) && !save()) return; clearTimeout(timer); restore(next); save(); setMode('edit'); refreshHistory(); byId('reset-confirm').hidden = true; pendingAction = null; notice(message + ' · 原草稿已归档'); };
+    const replace = () => { if (!archiveCurrent()) return; if (meaningful(read()) && !save()) return; clearTimeout(timer); restore(next); save(); setMode('edit'); refreshHistory(); byId('reset-confirm').hidden = true; pendingAction = null; notice(message + ' · 原草稿已归档', 'success'); };
     if (!confirm || !meaningful(read())) { replace(); return; }
     pendingAction = replace; byId('reset-message').textContent = message + '。当前草稿先归档，不覆盖旧记录。'; byId('reset-confirm').hidden = false; byId('cancel-reset').focus(); byId('reset-confirm').scrollIntoView({ block: 'center' });
   }
@@ -1666,7 +1762,7 @@
     const raw = el('details', 'extras'); raw.append(el('summary', '', '查看导入的完整回算结构与来源')); const pre = el('pre', 'json-preview', JSON.stringify(research, null, 2)); raw.append(pre); detail.append(raw);
   }
 
-  function jumpToTrade(tradeId) {
+  function jumpToTrade(tradeId, customMessage) {
     const idx = catalogIndex.get(tradeId);
     if (idx === undefined) return;
     const incoming = catalog[idx];
@@ -1674,7 +1770,7 @@
     try { prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[incoming.tradeId]; } catch (error) {}
     viewScope = 'simple';
     researchMode = false;
-    stage(E.mergeRecord(prior, incoming), '已载入 ' + (incoming.values.symbol || '交易'), { confirm: false });
+    stage(E.mergeRecord(prior, incoming), customMessage || ('已载入 ' + (incoming.values.symbol || '交易')), { confirm: false });
     setViewScope('simple');
   }
 
@@ -1862,12 +1958,189 @@
     box.append(actionSec);
   }
 
+  function formatCandidatePrice(raw) {
+    const num = M.n(raw);
+    if (num === null) return String(raw || '');
+    const tick = M.n(record.extensions?.contractMetadata?.tickSz);
+    if (tick && tick > 0) {
+      const decimals = Math.min(8, Math.max(0, Math.ceil(-Math.log10(tick))));
+      return Number(num.toFixed(decimals)).toString();
+    }
+    return Number(num.toPrecision(6)).toString();
+  }
+
+  function renderPlanCandidates(r) {
+    const box = byId('plan-order-candidates');
+    if (!box) return;
+    box.replaceChildren();
+    const v = r.values || {}, candidates = Array.isArray(r.provenance?.candidatePlanOrders) ? r.provenance.candidatePlanOrders : [];
+    const stateLabel = { effective: '已触发', canceled: '已撤', live: '生效中' };
+    const slItems = [], tpItems = [], seenSl = new Set(), seenTp = new Set();
+
+    const pushItem = (list, seen, rawPx, meta) => {
+      const px = String(rawPx || '').trim();
+      if (!px || seen.has(px)) return;
+      seen.add(px);
+      list.push({ price: px, ...meta });
+    };
+
+    for (const c of candidates) {
+      const fullTime = c.cTime || '';
+      const shortTime = fullTime ? fullTime.slice(5, 16) : '';
+      const stText = stateLabel[c.state] || c.state || '';
+      const firstTag = c.modifiedBeforeFirstSeen ? '曾改' : '初版';
+      pushItem(slItems, seenSl, c.initialSl, { tag: firstTag, time: shortTime, fullTime, state: stText, rawState: c.state, modified: Boolean(c.modifiedBeforeFirstSeen), initial: !c.modifiedBeforeFirstSeen && c.isAtEntry });
+      pushItem(tpItems, seenTp, c.initialTp, { tag: firstTag, time: shortTime, fullTime, state: stText, rawState: c.state, sz: c.sz, modified: Boolean(c.modifiedBeforeFirstSeen), initial: !c.modifiedBeforeFirstSeen && c.isAtEntry });
+      for (const rev of (c.revisions || []).slice(1)) {
+        const revFullTime = rev.uTimeMs ? M.bjTime(rev.uTimeMs).replace('T', ' ') : fullTime;
+        const revTime = revFullTime ? revFullTime.slice(5, 16) : shortTime;
+        pushItem(slItems, seenSl, rev.slTriggerPx, { tag: '改后', time: revTime, fullTime: revFullTime, state: stText, rawState: c.state, modified: true, initial: false });
+        pushItem(tpItems, seenTp, rev.tpTriggerPx, { tag: '改后', time: revTime, fullTime: revFullTime, state: stText, rawState: c.state, sz: rev.sz || c.sz, modified: true, initial: false });
+      }
+      pushItem(slItems, seenSl, c.latestSl, { tag: '最终', time: shortTime, fullTime, state: stText, rawState: c.state, modified: true, initial: false });
+      pushItem(tpItems, seenTp, c.latestTp, { tag: '最终', time: shortTime, fullTime, state: stText, rawState: c.state, sz: c.sz, modified: true, initial: false });
+    }
+
+    const applyField = (fieldName, val) => {
+      const inp = form.querySelector(`[name="${fieldName}"]`);
+      if (!inp) return;
+      inp.value = val;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      pulseElement(inp.closest('label'));
+    };
+
+    const appendRow = (labelText, chipsBuilder) => {
+      const row = el('div', 'candidate-row');
+      row.append(el('span', 'candidate-label', labelText));
+      const chips = el('div', 'candidate-chips');
+      chipsBuilder(chips);
+      if (chips.children.length) {
+        row.append(chips);
+        box.append(row);
+      }
+    };
+
+    const makeCandidateBtn = (cls, priceText, metaText, tooltip, onClick) => {
+      const btn = el('button', cls);
+      btn.type = 'button';
+      btn.title = tooltip || '';
+      btn.append(el('strong', '', priceText));
+      if (metaText) btn.append(el('small', '', metaText));
+      btn.onclick = onClick;
+      return btn;
+    };
+
+    if (slItems.length) {
+      appendRow('SL 委托', chips => {
+        for (const [idx, item] of slItems.entries()) {
+          const badge = idx === 0 && !item.modified ? '初版' : item.tag;
+          const metaText = [item.time, item.modified ? badge : '', item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
+          const tooltip = ['OKX 止损委托', badge, item.fullTime || item.time, item.state].filter(Boolean).join(' · ');
+          const cls = 'candidate-pill' + (item.initial || (idx === 0 && !item.modified) ? ' is-initial' : '') + (item.modified ? ' is-modified' : '') + (M.n(v.initialSL) === M.n(item.price) ? ' is-active' : '');
+          chips.append(makeCandidateBtn(cls, item.price, metaText, tooltip, () => {
+            applyField('initialSL', item.price);
+            notice('已从 OKX 委托填入原始 SL：' + item.price, 'success');
+          }));
+        }
+      });
+    }
+
+    if (tpItems.length) {
+      appendRow('TP 委托', chips => {
+        for (const [idx, item] of tpItems.entries()) {
+          const badge = idx === 0 && !item.modified ? '初版' : item.tag;
+          const metaText = [item.time, item.modified ? badge : '', item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
+          const tooltip = ['OKX 止盈委托', badge, item.sz ? '数量 ' + item.sz : '', item.fullTime || item.time, item.state].filter(Boolean).join(' · ');
+          const cls = 'candidate-pill' + (item.initial || (idx === 0 && !item.modified) ? ' is-initial' : '') + (item.modified ? ' is-modified' : '') + (M.n(v.initialTP) === M.n(item.price) ? ' is-active' : '');
+          chips.append(makeCandidateBtn(cls, item.price, metaText, tooltip, () => {
+            applyField('initialTP', item.price);
+            notice('已从 OKX 委托填入原始 TP：' + item.price, 'success');
+          }));
+        }
+        const nonCanceled = tpItems.filter(x => x.rawState !== 'canceled');
+        const batchTiers = nonCanceled.length >= 2 ? nonCanceled : tpItems;
+        if (batchTiers.length >= 2) {
+          const importAll = el('button', 'candidate-import-all', '全导 ' + batchTiers.length + ' 档');
+          importAll.type = 'button';
+          importAll.title = '一键导入全部 ' + batchTiers.length + ' 档 TP 目标';
+          importAll.onclick = () => {
+            const next = read();
+            const totalQty = M.n(v.quantity);
+            const sortedTiers = [...batchTiers].sort((a, b) => {
+              const pa = M.n(a.price) ?? 0, pb = M.n(b.price) ?? 0;
+              return v.direction === 'Short' ? pb - pa : pa - pb;
+            });
+            const rawPcts = sortedTiers.map(item => totalQty > 0 && M.n(item.sz) > 0 ? Math.round(M.n(item.sz) / totalQty * 10000) / 100 : null);
+            const usePcts = rawPcts.every(Boolean) && rawPcts.reduce((sum, x) => sum + x, 0) <= 100.0001;
+            const farTp = sortedTiers[sortedTiers.length - 1].price;
+            next.values.initialTP = farTp;
+            next.values.tpEvidence = 'user';
+            next.provenance.userEditedKeys = [...new Set([...(next.provenance.userEditedKeys || []), 'initialTP', 'tpEvidence'])];
+            next.targets = sortedTiers.map((item, idx) => ({
+              id: M.id(),
+              price: item.price,
+              percent: usePcts ? String(rawPcts[idx]) : '',
+              evidence: 'user',
+              note: ['OKX 策略单', item.sz ? '数量 ' + item.sz : '', item.tag].filter(Boolean).join(' · ')
+            }));
+            restore(next); save();
+            notice('已导入全部 ' + sortedTiers.length + ' 档 TP 目标。', 'success');
+          };
+          chips.append(importAll);
+        }
+      });
+    } else {
+      const exits = [];
+      const seenEx = new Set();
+      for (const ev of r.events || []) {
+        if (ev.kind === 'exit' && M.n(ev.price) > 0 && !seenEx.has(String(ev.price))) {
+          seenEx.add(String(ev.price));
+          exits.push(ev);
+        }
+      }
+      if (exits.length) {
+        appendRow('实盘出场', chips => {
+          for (const ev of exits) {
+            const px = String(ev.price);
+            const metaText = (ev.time ? String(ev.time).replace('T', ' ').slice(5, 16) : '') || '平仓';
+            const tooltip = '实盘平仓 · 量 ' + qty(ev.quantity) + (ev.time ? ' · ' + ev.time : '');
+            const cls = 'candidate-pill' + (M.n(v.initialTP) === M.n(px) ? ' is-active' : '');
+            chips.append(makeCandidateBtn(cls, px, metaText, tooltip, () => {
+              applyField('initialTP', px);
+              notice('已参考实盘出场填入 TP：' + px, 'success');
+            }));
+          }
+        });
+      }
+    }
+
+    const entryPx = M.n(v.entry), slPx = M.n(v.initialSL);
+    const sgn = v.direction === 'Long' ? 1 : v.direction === 'Short' ? -1 : 0;
+    const dist = entryPx > 0 && slPx > 0 && sgn ? sgn * (entryPx - slPx) : 0;
+    if (dist > 0) {
+      appendRow('SL 试算', chips => {
+        for (const mult of [1.5, 2, 3]) {
+          const targetPx = formatCandidatePrice(entryPx + sgn * mult * dist);
+          const btn = el('button', 'candidate-pill' + (M.n(v.initialTP) === M.n(targetPx) ? ' is-active' : ''));
+          btn.type = 'button';
+          btn.title = '按原始 SL 距离试算 ' + mult + 'R 目标价';
+          btn.append(el('small', '', mult + 'R'), el('strong', '', targetPx));
+          btn.onclick = () => { applyField('initialTP', targetPx); notice(`已按 ${mult}R 试算填入 TP：` + targetPx, 'success'); };
+          chips.append(btn);
+        }
+      });
+    }
+
+    box.hidden = box.children.length === 0;
+  }
+
   function update() {
     const r = read(), v = r.values, s = M.summary(r), risk = s.risk;
     syncTagPickers(v);
     syncZonePills(v);
     syncTimeframeControls(v);
     syncFrameworkVisibility(r);
+    renderPlanCandidates(r);
     const formula = entryFormulaText(r), formulaEl = byId('entry-formula-preview');
     if (formulaEl) { formulaEl.textContent = formula ? '本笔逻辑：' + formula : ''; formulaEl.hidden = !formula; }
     byId('custom-symbol-field').hidden = v.symbol !== 'other';
@@ -1879,7 +2152,7 @@
     byId('computed-risk').textContent = risk.initialRisk === null ? '待确认' : price(risk.initialRisk) + ' USDT';
     byId('target-r-note').textContent = '计划 RR 只用计划 Entry；实际目标 RR 只用实际 Entry。计算需确认原始 SL / TP；多档目标分别保存。';
     byId('stop-metrics').textContent = '止损距离 ' + price(risk.distance) + '；占实际 Entry ' + fmt(risk.percent) + '%；ATR 倍数 ' + fmt(auto.slAtrMultiple) + '。' + (risk.legs.length ? '逐腿风险：' + risk.legs.map(fmt).join(' / ') + ' USDT（不反推初始 1R）' : '');
-    renderIssues(s.warnings); updateBasicLocks(r); renderSummary(r, s);
+    renderIssues(s.warnings); updateBasicLocks(r); renderSummary(r, s); renderAiReviewSection(r);
     const hasOpening = !M.noFill(v) && Boolean(v.entryTime);
     const addCount = r.events.filter(e => e.kind === 'add').length;
     const exitCount = r.events.filter(e => e.kind === 'exit').length;
@@ -1942,6 +2215,22 @@
       row.querySelector('[data-event-output]').textContent = e.kind === 'add'
         ? (st.valid ? '本次加仓 +' + qty(e.quantity) + ' · 加仓后总持仓 ' + qty(st.remaining) : '等待可靠执行时间、数量与仓位记录。')
         : (st.valid ? '占初始 ' + fmt(st.initialPercent) + '% · 占当时剩余 ' + fmt(st.remainingPercent) + '% · 推算剩余 ' + qty(st.remaining) : e.kind === 'warning' ? '仅风险警告：不计作成交或退出。' : '比例等待可靠执行时间、数量与仓位记录。');
+      const factsEl = row.querySelector('.execution-facts');
+      if (factsEl) {
+        factsEl.querySelector('.trigger-badge')?.remove();
+        if (e.kind === 'exit' && Number.isFinite(e.executionTimeMs)) {
+          const matchedAlgo = (r.provenance?.candidatePlanOrders || []).find(c => Number.isFinite(c.triggerTimeMs) && Math.abs(c.triggerTimeMs - e.executionTimeMs) <= 2000);
+          if (matchedAlgo) {
+            const tpPx = M.n(matchedAlgo.latestTp || matchedAlgo.initialTp), slPx = M.n(matchedAlgo.latestSl || matchedAlgo.initialSl), exPx = M.n(e.price);
+            const trigText = tpPx !== null && (slPx === null || exPx !== null && Math.abs(exPx - tpPx) <= Math.abs(exPx - slPx))
+              ? 'OKX 止盈单触发'
+              : slPx !== null
+                ? 'OKX 止损单触发'
+                : 'OKX 策略单触发';
+            factsEl.append(el('span', 'trigger-badge', trigText));
+          }
+        }
+      }
       row.querySelector('[data-strength-panel]').hidden = e.reason !== '反向力度防御';
       row.querySelector('.event-chart-container').hidden = !['反向力度防御', '反向信号后延迟退出', '结构破位防御', '移动止损'].includes(e.reason) && e.kind !== 'warning';
       row.querySelectorAll('[data-row-field="preplannedPercent"],[data-row-field="intentionalRemainder"]').forEach(c => c.closest('label').hidden = e.kind !== 'exit' || st.remaining === 0 && !e[c.dataset.rowField]);
@@ -2048,6 +2337,16 @@
       const line = el('div', 'review-line ' + cls); line.append(el('b', '', label), el('p', '', value || '未记录')); review.append(line);
     }
     card.append(review);
+    const ai = r.extensions?.aiReview;
+    if (ai && typeof ai === 'object' && Object.keys(ai).length) {
+      appendFacts(card, 'B. AI 教练评测', [
+        ['AI 评级', ai.quality ? displayValue('quality', ai.quality) : ''],
+        ['是否按计划', ai.adherence ? displayValue('adherence', ai.adherence) : ''],
+        ['AI 简评', ai.summary],
+        ['AI 指出的踩坑', [plainMistakeText(ai.mistake), ai.cause].filter(Boolean).join(' · ')],
+        ['AI 建议改进', ai.nextAction]
+      ]);
+    }
     const foot = el('footer', 'card-foot'); foot.append(el('span', '', '北京时间 UTC+8 · 未知保留未知'), el('span', '', '整理于 ' + generatedAt)); card.append(foot);
   }
 
@@ -2134,85 +2433,224 @@
     const sorted = M.sortRecords(catalog); if (!sorted.length) return;
     const idx = sorted.findIndex(r => r.tradeId === record.tradeId);
     const next = sorted[idx >= 0 ? (idx + 1) % sorted.length : 0];
-    if (next) jumpToTrade(next.tradeId);
+    if (!next || (sorted.length <= 1 && next.tradeId === record.tradeId)) { notice('当前仅有一笔交易。', 'info'); return; }
+    jumpToTrade(next.tradeId);
   };
-  const goToNextUnreviewed = () => {
+  const goToNextUnreviewed = ({ fromSave = false, button = null } = {}) => {
     const sorted = M.sortRecords(catalog);
     const idx = sorted.findIndex(r => r.tradeId === record.tradeId);
     const ordered = idx >= 0 ? [...sorted.slice(idx + 1), ...sorted.slice(0, idx)] : sorted;
     const candidate = ordered.find(r => !isTradeReviewed(r));
-    if (!candidate) { notice('太棒了，当前全部交易都已复盘完毕！'); return false; }
-    jumpToTrade(candidate.tradeId);
+    if (!candidate) {
+      flashButton(button, '✓ 全部已复盘', 'done', 2400);
+      notice(fromSave ? '已保存！太棒了，当前全部交易都已复盘完毕！' : '太棒了，当前全部交易都已复盘完毕！', 'success');
+      return false;
+    }
+    jumpToTrade(candidate.tradeId, (fromSave ? '已保存，切到下一笔待复盘：' : '已切到下一笔待复盘：') + (candidate.values.symbol || '交易'));
     return true;
   };
-  byId('next-unreviewed').onclick = goToNextUnreviewed;
+  byId('next-unreviewed').onclick = () => goToNextUnreviewed({ button: byId('next-unreviewed') });
 
   // AI Coach loop handlers
   if (byId('ai-rules-input')) byId('ai-rules-input').value = loadAiRules();
-  const copyTextWithFallback = async (text, okMessage) => {
+  const copyTextWithFallback = async (text, okMessage, { button = null, doneLabel = '✓ 已复制' } = {}) => {
+    let copied = false;
     try {
       await navigator.clipboard.writeText(text);
-      notice(okMessage);
+      copied = true;
     } catch (e) {
+      try {
+        const tmp = el('textarea');
+        tmp.value = text; tmp.setAttribute('readonly', '');
+        tmp.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.append(tmp); tmp.select();
+        copied = document.execCommand('copy');
+        tmp.remove();
+      } catch (err) { copied = false; }
+    }
+    if (copied) {
+      flashButton(button, doneLabel, 'done', 2000);
+      notice(okMessage, 'success');
+    } else {
+      flashButton(button, '请手动复制', 'error', 2600);
       const area = el('textarea'); area.value = text; area.rows = 10; area.readOnly = true;
-      notice('请全选下方内容复制给 AI。'); byId('notice').append(area); area.focus(); area.select();
+      notice('自动复制受限，请直接复制下方文字。', 'error');
+      byId('notice').append(area);
+      byId('notice').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      area.focus(); area.select();
     }
   };
   byId('copy-ai-prompt').onclick = () => copyTextWithFallback(
     buildAiTradePrompt(read()),
-    '已复制本笔复盘内容给 AI（不含重复大背景），直接粘贴并附上 K 线图即可。'
+    '已复制本笔复盘内容给 AI（不含重复大背景），直接粘贴并附上 K 线图即可。',
+    { button: byId('copy-ai-prompt'), doneLabel: '✓ 已复制复盘' }
   );
   if (byId('copy-ai-context')) {
     byId('copy-ai-context').onclick = () => copyTextWithFallback(
       buildAiContextPrompt(catalog, loadAiRules()),
-      '已复制大背景与交易规则（含错题本画像与回复格式），新开 AI 对话发一次即可。'
+      '已复制大背景与交易规则（含错题本画像与回复格式），新开 AI 对话发一次即可。',
+      { button: byId('copy-ai-context'), doneLabel: '✓ 已复制规则' }
     );
   }
   byId('toggle-ai-paste').onclick = () => {
     const panel = byId('ai-paste-panel'); panel.hidden = !panel.hidden;
-    if (!panel.hidden) { byId('ai-rules-panel').hidden = true; byId('ai-paste-input').focus(); }
+    byId('toggle-ai-paste').setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) {
+      byId('ai-rules-panel').hidden = true;
+      byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
+      byId('ai-paste-input').focus();
+    }
   };
-  byId('close-ai-paste').onclick = () => { byId('ai-paste-panel').hidden = true; };
+  byId('close-ai-paste').onclick = () => {
+    byId('ai-paste-panel').hidden = true;
+    byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
+  };
   byId('toggle-ai-rules').onclick = () => {
     const panel = byId('ai-rules-panel'); panel.hidden = !panel.hidden;
-    if (!panel.hidden) { byId('ai-paste-panel').hidden = true; byId('ai-rules-input').value = loadAiRules(); }
+    byId('toggle-ai-rules').setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) {
+      byId('ai-paste-panel').hidden = true;
+      byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
+      byId('ai-rules-input').value = loadAiRules();
+    }
   };
-  byId('close-ai-rules').onclick = () => { byId('ai-rules-panel').hidden = true; };
+  byId('close-ai-rules').onclick = () => {
+    byId('ai-rules-panel').hidden = true;
+    byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
+  };
   byId('save-ai-rules').onclick = () => {
     try { localStorage.setItem(AI_RULES_KEY, byId('ai-rules-input').value.trim() || DEFAULT_AI_RULES); } catch (e) {}
     byId('ai-rules-panel').hidden = true;
-    notice('交易规则已保存到本机浏览器，下次复制给 AI 时会自动带上。');
+    byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
+    flashButton(byId('toggle-ai-rules'), '✓ 规则已保存', 'done', 2200);
+    notice('交易规则已保存到本机浏览器，下次复制给 AI 时会自动带上。', 'success');
   };
   byId('reset-ai-rules').onclick = () => {
     byId('ai-rules-input').value = DEFAULT_AI_RULES;
     try { localStorage.removeItem(AI_RULES_KEY); } catch (e) {}
-    notice('已恢复默认交易规则。');
+    flashButton(byId('reset-ai-rules'), '✓ 已恢复默认', 'done', 2000);
+    notice('已恢复默认交易规则。', 'success');
   };
-  byId('apply-ai-paste').onclick = () => {
-    try {
-      const patch = parseAiEvaluation(byId('ai-paste-input').value);
+  function renderAiReviewSection(r) {
+    const v = r.values || {}, ai = r.extensions?.aiReview;
+    const badge = byId('ai-review-diff-badge'), box = byId('ai-review-display');
+    if (!box) return;
+    box.replaceChildren();
+    if (!ai || typeof ai !== 'object' || !Object.keys(ai).length) {
+      if (badge) { badge.hidden = true; badge.textContent = ''; badge.className = 'ai-diff-badge'; }
+      box.append(el('p', 'ai-empty-hint', '还没有 AI 评测。点上方「复制本笔复盘给 AI」发给 AI 点评，再点「粘贴 AI 评价」即可在这里独立存档对照。'));
+      return;
+    }
+    const qualityDiff = Boolean(v.quality && ai.quality && v.quality !== ai.quality);
+    const adherenceDiff = Boolean(v.adherence && ai.adherence && v.adherence !== ai.adherence);
+    const bothCompared = Boolean((v.quality && ai.quality) || (v.adherence && ai.adherence));
+    if (badge) {
+      if (!bothCompared) {
+        badge.hidden = true; badge.textContent = ''; badge.className = 'ai-diff-badge';
+      } else if (qualityDiff || adherenceDiff) {
+        badge.hidden = false; badge.textContent = '⚠️ 与自评有分歧'; badge.className = 'ai-diff-badge is-diff';
+      } else {
+        badge.hidden = false; badge.textContent = '✓ 与自评一致'; badge.className = 'ai-diff-badge is-match';
+      }
+    }
+    const meta = el('div', 'ai-meta-row');
+    if (ai.adherence) {
+      const c1 = el('span', 'ai-chip'); c1.append('是否按计划：', el('b', '', ADHERENCE_DISPLAY[ai.adherence] || ai.adherence)); meta.append(c1);
+    }
+    if (ai.quality) {
+      const c2 = el('span', 'ai-chip'); c2.append('AI 评级：', el('b', '', QUALITY_DISPLAY[ai.quality] || ai.quality)); meta.append(c2);
+    }
+    if (ai.updatedAt) meta.append(el('span', 'ai-time', '保存于 ' + ai.updatedAt));
+    if (meta.children.length) box.append(meta);
+
+    if (qualityDiff || adherenceDiff) {
+      const diffs = [];
+      if (adherenceDiff) diffs.push(`按计划：你评「${ADHERENCE_DISPLAY[v.adherence] || v.adherence}」 vs AI 评「${ADHERENCE_DISPLAY[ai.adherence] || ai.adherence}」`);
+      if (qualityDiff) diffs.push(`评级：你评「${QUALITY_DISPLAY[v.quality] || v.quality}」 vs AI 评「${QUALITY_DISPLAY[ai.quality] || ai.quality}」`);
+      box.append(el('div', 'ai-diff-callout', '⚠️ 与你的自评存在分歧：' + diffs.join(' ｜ ')));
+    }
+
+    const lines = el('div', 'ai-review-lines');
+    for (const [label, value] of [
+      ['AI 简评', ai.summary],
+      ['AI 看到的优点', ai.didWell],
+      ['AI 指出的踩坑', [ai.mistake ? plainMistakeText(ai.mistake) : '', ai.cause].filter(Boolean).join(' · ')],
+      ['AI 识别心态', Array.isArray(ai.psychology) ? ai.psychology.join(' + ') : ''],
+      ['AI 建议改一件事', ai.nextAction]
+    ]) {
+      if (!value) continue;
+      const row = el('div', 'ai-review-line');
+      row.append(el('b', '', label), el('span', '', value));
+      lines.append(row);
+    }
+    if (lines.children.length) box.append(lines);
+
+    const actions = el('div', 'ai-review-actions');
+    const adoptBtn = el('button', '', '采用 AI 结论到我的自评');
+    adoptBtn.type = 'button'; adoptBtn.id = 'adopt-ai-review';
+    adoptBtn.onclick = () => {
       const next = read();
       next.provenance.userEditedKeys = next.provenance.userEditedKeys || [];
-      for (const [k, val] of Object.entries(patch)) {
-        next.values[k] = val;
+      for (const k of ['adherence', 'quality', 'didWell', 'mistake', 'psychology', 'cause', 'nextAction']) {
+        if (ai[k] === undefined) continue;
+        next.values[k] = Array.isArray(ai[k]) ? [...ai[k]] : ai[k];
         if (!next.provenance.userEditedKeys.includes(k)) next.provenance.userEditedKeys.push(k);
       }
-      if (patch.quality && patch.quality !== 'N/A' && !next.values.qualityBasis) {
-        next.values.qualityBasis = 'AI 辅助点评后人工确认';
+      if (ai.quality && ai.quality !== 'N/A' && !next.values.qualityBasis) {
+        next.values.qualityBasis = '采用 AI 教练评测结论';
         if (!next.provenance.userEditedKeys.includes('qualityBasis')) next.provenance.userEditedKeys.push('qualityBasis');
       }
       next.values.reviewState = reviewStatus(next) === 'needs_info' ? 'needs_info' : 'reviewed';
       restore(next); save(); renderCatalog();
+      flashButton(byId('adopt-ai-review'), '✓ 已同步到自评', 'done', 2200);
+      pulseElement(byId('self-review-card'));
+      notice('已把 AI 评测结论同步到「A. 我的自评」，你仍可随时修改。', 'success');
+    };
+    const clearBtn = el('button', 'custom-tag-del', '清空 AI 评测');
+    clearBtn.type = 'button'; clearBtn.id = 'clear-ai-review';
+    clearBtn.onclick = () => {
+      const next = read();
+      if (next.extensions) delete next.extensions.aiReview;
+      const idx = catalogIndex.get(next.tradeId);
+      if (idx !== undefined && catalog[idx]?.extensions) delete catalog[idx].extensions.aiReview;
+      restore(next); save(); renderCatalog();
+      pulseElement(byId('ai-review-card'));
+      notice('已清空本笔的「B. AI 教练评测」，你的自评保持不变。', 'info');
+    };
+    actions.append(adoptBtn, clearBtn);
+    box.append(actions);
+  }
+
+  byId('apply-ai-paste').onclick = () => {
+    try {
+      const patch = parseAiEvaluation(byId('ai-paste-input').value);
+      const next = read();
+      next.extensions = next.extensions || {};
+      next.extensions.aiReview = { ...patch, updatedAt: stamp() };
+      restore(next); save(); renderCatalog();
       byId('ai-paste-input').value = '';
       byId('ai-paste-panel').hidden = true;
-      notice('已识别并填入 AI 复盘结论，你可以核对微调！');
+      byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
+      flashButton(byId('toggle-ai-paste'), '✓ 已保存评测', 'done', 2200);
+      pulseElement(byId('ai-review-display'));
+      notice('已保存到「B. AI 教练评测」独立展示，你的自评未被覆盖！', 'success');
     } catch (e) {
+      flashButton(byId('apply-ai-paste'), '✕ 格式有误', 'error', 2200);
       notice(e.message, 'error');
+      byId('ai-paste-input')?.focus();
     }
   };
 
-  for (const [id, name] of [['add-target', 'targets'], ['add-leg', 'riskLegs'], ['add-event', 'events']]) byId(id).onclick = () => {
-    const next = read(); next[name].push({ id: M.id(), ...(name === 'events' ? { kind: 'warning' } : {}) }); restore(next); save(); if (name === 'events') byId('section-4').open = true;
+  for (const [id, name, addedMsg] of [
+    ['add-target', 'targets', '已添加原始目标'],
+    ['add-leg', 'riskLegs', '已添加建仓风险'],
+    ['add-event', 'events', '已添加一条操作 / 风险备注']
+  ]) byId(id).onclick = () => {
+    const next = read(); next[name].push({ id: M.id(), ...(name === 'events' ? { kind: 'warning' } : {}) }); restore(next); save();
+    if (name === 'events') byId('section-4').open = true;
+    flashButton(byId(id), '✓ 已添加', 'done', 1400);
+    pulseElement(byId(name).lastElementChild);
+    notice(addedMsg, 'success');
   };
   form.onsubmit = event => event.preventDefault();
   ['generate-bottom', 'card-mode'].forEach(id => byId(id).onclick = () => { fullCard = false; setMode('card'); });
@@ -2225,10 +2663,52 @@
   byId('new-trade').onclick = () => { setDrawerOpen(false); stage(M.normalize({ version: 2, values: {} }), '开始新的一笔'); };
   byId('confirm-reset').onclick = () => pendingAction?.();
   byId('cancel-reset').onclick = () => { pendingAction = null; byId('reset-confirm').hidden = true; };
-  byId('export-json').onclick = () => { save(); download(read().tradeId.replace(/[^A-Za-z0-9_-]/g, '_') + '.json', read()); };
-  byId('export-history').onclick = () => { try { const raw = localStorage.getItem(HISTORY) || '[]'; download('trade-review-history.json', { schema: 'trade-review-archive', version: 2, records: [...compactHistory([...JSON.parse(localStorage.getItem(HISTORY + '-before-limit') || '[]'), ...JSON.parse(raw)], Number.MAX_SAFE_INTEGER), ...Object.values(JSON.parse(localStorage.getItem(REVIEWS) || '{}')).map(patch => ({ record: catalogIndex.has(patch.tradeId) ? E.mergeRecord(patch, catalog[catalogIndex.get(patch.tradeId)]) : patch }))], current: read(), legacyV1: localStorage.getItem(OLD_KEY) }); } catch (e) { notice('历史读取失败，原存储未改动。'); } };
-  byId('restore-history').onclick = () => { try { const selected = byId('draft-history').value; if (selected === '') return; const history = JSON.parse(localStorage.getItem(HISTORY) || '[]'); stage(M.normalize(history[Number(selected)].record), '已恢复历史草稿', { confirm: false, merge: false }); } catch (e) { notice(e.message); } };
-  byId('import-history').onclick = () => { const index = byId('history-select').value; if (index !== '') { const incoming = catalog[Number(index)]; let prior = null; try { prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[incoming.tradeId]; } catch (error) {} stage(E.mergeRecord(prior, incoming), '已载入 ' + (incoming.values.symbol || '交易'), { confirm: false }); } };
+  byId('export-json').onclick = () => {
+    save();
+    download(read().tradeId.replace(/[^A-Za-z0-9_-]/g, '_') + '.json', read());
+    flashButton(byId('export-json'), '✓ 已导出 JSON', 'done', 2000);
+    notice('已导出当前交易 JSON。', 'success');
+  };
+  byId('export-history').onclick = () => {
+    try {
+      const raw = localStorage.getItem(HISTORY) || '[]';
+      download('trade-review-history.json', { schema: 'trade-review-archive', version: 2, records: [...compactHistory([...JSON.parse(localStorage.getItem(HISTORY + '-before-limit') || '[]'), ...JSON.parse(raw)], Number.MAX_SAFE_INTEGER), ...Object.values(JSON.parse(localStorage.getItem(REVIEWS) || '{}')).map(patch => ({ record: catalogIndex.has(patch.tradeId) ? E.mergeRecord(patch, catalog[catalogIndex.get(patch.tradeId)]) : patch }))], current: read(), legacyV1: localStorage.getItem(OLD_KEY) });
+      flashButton(byId('export-history'), '✓ 已导出历史', 'done', 2000);
+      notice('已导出全部草稿历史 JSON。', 'success');
+    } catch (e) {
+      flashButton(byId('export-history'), '✕ 导出失败', 'error', 2200);
+      notice('历史读取失败，原存储未改动。', 'error');
+    }
+  };
+  byId('restore-history').onclick = () => {
+    try {
+      const selected = byId('draft-history').value;
+      if (selected === '') {
+        flashButton(byId('restore-history'), '请先选草稿', 'error', 1800);
+        notice('请先在左侧选择一条历史草稿。', 'info');
+        return;
+      }
+      const history = JSON.parse(localStorage.getItem(HISTORY) || '[]');
+      stage(M.normalize(history[Number(selected)].record), '已恢复历史草稿', { confirm: false, merge: false });
+      flashButton(byId('restore-history'), '✓ 已恢复草稿', 'done', 2000);
+    } catch (e) {
+      flashButton(byId('restore-history'), '✕ 恢复失败', 'error', 2200);
+      notice(e.message, 'error');
+    }
+  };
+  byId('import-history').onclick = () => {
+    const index = byId('history-select').value;
+    if (index === '') {
+      flashButton(byId('import-history'), '暂无可重载', 'error', 1800);
+      notice('当前为手动新建交易，暂无可重新载入的列表记录。', 'info');
+      return;
+    }
+    const incoming = catalog[Number(index)];
+    let prior = null;
+    try { prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[incoming.tradeId]; } catch (error) {}
+    stage(E.mergeRecord(prior, incoming), '已载入 ' + (incoming.values.symbol || '交易'), { confirm: false });
+    flashButton(byId('import-history'), '✓ 已重新载入', 'done', 1800);
+  };
   byId('history-select').onchange = () => { if (byId('history-select').value !== '') byId('import-history').onclick(); };
   byId('import-json').onchange = async event => {
     const file = event.target.files?.[0]; if (!file) return;
@@ -2240,27 +2720,55 @@
       else {
         const records = M.importRecords(data).map(r => catalogIndex.has(r.tradeId) ? E.mergeRecord(r, catalog[catalogIndex.get(r.tradeId)]) : r);
         if (records.length === 1) stage(records[0], '已导入 ' + (records[0].values.symbol || '交易'), { confirm: false });
-        else { const first = addCatalog(records, '本次 JSON · 最新在前'); byId('history-select').value = String(first); byId('import-history').onclick(); notice('已读取 ' + records.length + ' 笔交易，已自动载入最新一笔。'); }
+        else { const first = addCatalog(records, '本次 JSON · 最新在前'); byId('history-select').value = String(first); byId('import-history').onclick(); notice('已读取 ' + records.length + ' 笔交易，已自动载入最新一笔。', 'success'); }
       }
     } catch (e) { notice('导入失败：' + e.message + ' 原草稿未改变。', 'error'); } finally { event.target.value = ''; }
   };
-  byId('copy-record').onclick = async () => {
-    const output = M.recordText(read(), mode === 'card' ? generatedAt : stamp());
-    try { await navigator.clipboard.writeText(output); notice('文字记录已复制，含全部事件、来源与回算明细。'); }
-    catch (e) { const area = el('textarea'); area.value = output; area.rows = 12; area.readOnly = true; area.setAttribute('aria-label', '可手动复制的文字记录'); notice('请全选下方文字后复制。'); byId('notice').append(area); area.focus(); area.select(); }
-  };
+  byId('copy-record').onclick = () => copyTextWithFallback(
+    M.recordText(read(), mode === 'card' ? generatedAt : stamp()),
+    '文字记录已复制，含全部事件、来源与回算明细。',
+    { button: byId('copy-record'), doneLabel: '✓ 已复制文字' }
+  );
   ['filter-date', 'filter-symbol', 'filter-direction', 'filter-review'].forEach(id => byId(id).oninput = renderCatalog);
-  byId('refresh-trades').onclick = () => loadCatalog().catch(e => notice(e.message, 'error'));
-  byId('recalculate').onclick = () => { activeMarket = null; queueRecalc(); };
+  byId('refresh-trades').onclick = async () => {
+    const btn = byId('refresh-trades');
+    setButtonLoading(btn, true, '同步中…');
+    try {
+      await loadCatalog();
+      setButtonLoading(btn, false);
+      flashButton(btn, '✓ 已同步 (' + catalog.length + ' 笔)', 'done', 2200);
+      notice('交易列表已同步，共 ' + catalog.length + ' 笔。', 'success');
+    } catch (e) {
+      setButtonLoading(btn, false);
+      flashButton(btn, '✕ 同步失败', 'error', 2200);
+      notice('同步失败：' + e.message, 'error');
+    }
+  };
+  byId('recalculate').onclick = async () => {
+    const btn = byId('recalculate');
+    activeMarket = null;
+    setButtonLoading(btn, true, '读取行情中…');
+    const res = await recalcCurrent();
+    setButtonLoading(btn, false);
+    if (res?.ok) {
+      flashButton(btn, '✓ 已刷新行情', 'done', 2000);
+      notice('已重新读取行情并完成回算。', 'success');
+    } else if (res && !res.stale) {
+      flashButton(btn, '✕ 读取失败', 'error', 2200);
+      notice(res.message || '行情读取失败。', 'error');
+    }
+  };
   byId('save-review').onclick = () => {
     record = read(); record.values.reviewState = reviewStatus(record) === 'needs_info' ? 'needs_info' : 'reviewed';
     save(); renderCatalog();
-    notice(record.values.reviewState === 'reviewed' ? '复盘已保存，标记为已复盘。' : '已保存为待补充；不用重复填写交易所已有数据。');
+    const isReviewed = record.values.reviewState === 'reviewed';
+    flashButton(byId('save-review'), isReviewed ? '✓ 已完成复盘' : '✓ 已保存待补充', 'done', 2200);
+    notice(isReviewed ? '复盘已保存，标记为已复盘。' : '已保存为待补充；不用重复填写交易所已有数据。', 'success');
   };
   byId('save-and-next').onclick = () => {
     record = read(); record.values.reviewState = reviewStatus(record) === 'needs_info' ? 'needs_info' : 'reviewed';
     save(); renderCatalog();
-    goToNextUnreviewed();
+    goToNextUnreviewed({ fromSave: true, button: byId('save-and-next') });
   };
 
   try {

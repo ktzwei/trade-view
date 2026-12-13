@@ -232,6 +232,50 @@ class SyncReviewDataTests(unittest.TestCase):
         self.assertEqual(sync.market_pack(Market(), trade, start + 31 * sync.DAY, pre_roll=0),
                          sync.market_pack(Market(), trade, start + 32 * sync.DAY, pre_roll=0))
 
+    def test_merge_algo_orders_freezes_first_seen_and_records_revisions(self):
+        t0, t1, t2 = 1796913187971, 1796914000000, 1796915000000
+        # Live order already edited before first capture (uTime > cTime)
+        edited_live = {
+            "algoId": "A1", "instId": "XAU-USDT-SWAP", "ordType": "oco", "side": "buy",
+            "state": "live", "sz": "30", "tpTriggerPx": "3644.8", "slTriggerPx": "3751",
+            "cTime": str(t0), "uTime": str(t1), "triggerTime": ""
+        }
+        # Fresh live order untouched when first captured (uTime == cTime)
+        fresh = {
+            "algoId": "A2", "instId": "EWY-USDT-SWAP", "ordType": "oco", "side": "buy",
+            "state": "live", "sz": "0.31", "tpTriggerPx": "141", "slTriggerPx": "152",
+            "cTime": str(t0), "uTime": str(t0), "triggerTime": ""
+        }
+        cache = sync.merge_algo_orders({}, [edited_live, fresh], "2026-12-12T00:00:00Z")
+        self.assertTrue(cache["A1"]["firstSeen"]["modifiedBeforeFirstSeen"])
+        self.assertFalse(cache["A2"]["firstSeen"]["modifiedBeforeFirstSeen"])
+
+        # Subsequent modification on A2 updates latest & revisions, NEVER overwriting firstSeen
+        modified_a2 = {**fresh, "tpTriggerPx": "139.5", "slTriggerPx": "151", "uTime": str(t2), "state": "effective", "triggerTime": str(t2)}
+        cache = sync.merge_algo_orders(cache, [modified_a2], "2026-12-12T00:30:00Z")
+        self.assertEqual(cache["A2"]["firstSeen"]["tpTriggerPx"], "141")
+        self.assertEqual(cache["A2"]["firstSeen"]["slTriggerPx"], "152")
+        self.assertEqual(cache["A2"]["latest"]["tpTriggerPx"], "139.5")
+        self.assertEqual(cache["A2"]["latest"]["state"], "effective")
+        self.assertEqual(len(cache["A2"]["revisions"]), 2)
+
+    def test_match_candidate_plan_orders_filters_and_sorts_by_instrument_side_and_window(self):
+        t0 = 1796913187971
+        algo_cache = sync.merge_algo_orders({}, [
+            {"algoId": "B2", "instId": "EWY-USDT-SWAP", "ordType": "conditional", "side": "buy", "state": "effective", "sz": "0.33", "tpTriggerPx": "145.98", "slTriggerPx": "", "cTime": str(t0 + 3000000), "uTime": str(t0 + 3000000), "triggerTime": str(t0 + 5000000)},
+            {"algoId": "B1", "instId": "EWY-USDT-SWAP", "ordType": "oco", "side": "buy", "state": "canceled", "sz": "0.31", "tpTriggerPx": "141", "slTriggerPx": "152", "cTime": str(t0), "uTime": str(t0 + 10000), "triggerTime": ""},
+            {"algoId": "WRONG_SIDE", "instId": "EWY-USDT-SWAP", "ordType": "oco", "side": "sell", "state": "canceled", "sz": "0.3", "tpTriggerPx": "160", "slTriggerPx": "140", "cTime": str(t0), "uTime": str(t0), "triggerTime": ""},
+            {"algoId": "OTHER_INST", "instId": "BTC-USDT-SWAP", "ordType": "oco", "side": "buy", "state": "live", "sz": "1", "tpTriggerPx": "50000", "slTriggerPx": "55000", "cTime": str(t0), "uTime": str(t0), "triggerTime": ""},
+            {"algoId": "OUT_WINDOW", "instId": "EWY-USDT-SWAP", "ordType": "oco", "side": "buy", "state": "live", "sz": "1", "tpTriggerPx": "130", "slTriggerPx": "160", "cTime": str(t0 - 120000), "uTime": str(t0 - 120000), "triggerTime": ""},
+        ], "2026-12-12T00:00:00Z")
+        trade = {"instrument": "EWY-USDT-SWAP", "side": "Short", "entry_ms": t0, "final_exit_ms": t0 + 35000000}
+        candidates = sync.match_candidate_plan_orders(trade, algo_cache, t0 + 36000000)
+        self.assertEqual([c["algoId"] for c in candidates], ["B1", "B2"])
+        self.assertTrue(candidates[0]["isAtEntry"])
+        self.assertFalse(candidates[1]["isAtEntry"])
+        self.assertEqual(candidates[0]["initialSl"], "152")
+        self.assertEqual(candidates[0]["initialTp"], "141")
+
 
 if __name__ == "__main__":
     unittest.main()

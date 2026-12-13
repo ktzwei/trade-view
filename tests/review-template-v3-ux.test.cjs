@@ -211,8 +211,13 @@ test('parseAiEvaluation extracts fenced or inline JSON and normalizes Chinese/le
   assert.equal(parsed.quality, 'Good Win');
   assert.equal(parsed.didWell, '等到了关键位置；等齐了信号才进');
   assert.equal(parsed.mistake, 'None');
-  assert.deepEqual(parsed.psychology, ['无明显心理干扰']);
+  assert.equal(parsed.psychology.length, 1);
+  assert.equal(parsed.psychology[0], '无明显心理干扰');
   assert.equal(parsed.nextAction, '继续保持耐心等待信号');
+  assert.match(parsed.summary, /点评：这笔空单等到了 1D 关键位/);
+
+  const jsonSummary = UI.parseAiEvaluation('{"quality":"Good Win","summary":"直接总结"}');
+  assert.equal(jsonSummary.summary, '直接总结');
 
   const legacyInline = UI.parseAiEvaluation('结论：{"adherence":"Deviation","quality":"Bad Loss","mistake":"Front Run + 拿不住，提前跑了"}');
   assert.equal(legacyInline.adherence, 'Deviation');
@@ -338,4 +343,51 @@ test('AI coach section sits at bottom of #section-6 and custom tags & add events
   assert.match(js, /ADD_EVENT_NOTES/);
   assert.match(js, /event-add/);
   assert.match(js, /本次加仓 \+/);
+});
+
+test('conclusion section (#section-6) splits self-review and independent AI review safely', () => {
+  const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
+  for (const id of ['self-review-card', 'ai-review-card', 'ai-review-diff-badge', 'ai-review-display']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing id ' + id);
+  }
+  assert.ok(html.indexOf('id="self-review-card"') < html.indexOf('id="ai-review-card"'));
+  assert.match(js, /extensions\.aiReview/);
+  assert.match(js, /adopt-ai-review/);
+  assert.match(js, /clear-ai-review/);
+  assert.match(js, /与自评有分歧/);
+});
+
+test('interactive buttons have floating toast notifications and visual button state feedback', () => {
+  const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'assets/review-template.css'), 'utf8');
+  for (const id of ['toast-stack', 'footer-save-status']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing id ' + id);
+  }
+  assert.match(css, /\.toast-stack\s*\{/);
+  assert.match(css, /\.is-btn-done/);
+  assert.match(css, /\.is-btn-error/);
+  assert.match(css, /\.is-btn-loading/);
+  assert.match(css, /button:active:not\(:disabled\)/);
+  const printBlock = css.slice(css.indexOf('@media print'));
+  assert.match(printBlock, /\.toast-stack/);
+
+  for (const fn of ['showToast', 'flashButton', 'setButtonLoading']) {
+    assert.ok(js.includes('function ' + fn), 'missing helper ' + fn);
+  }
+  assert.match(js, /function notice\([\s\S]*showToast\(message,\s*kind/);
+  assert.match(js, /copyTextWithFallback[\s\S]*flashButton\(/);
+  for (const id of ['save-review', 'save-and-next', 'refresh-trades', 'export-json', 'recalculate', 'apply-ai-paste']) {
+    assert.match(js, new RegExp(`byId\\('${id}'\\)\\.onclick[\\s\\S]*?(?:flashButton|goToNextUnreviewed)`), 'missing button feedback for ' + id);
+  }
+});
+
+test('OKX candidate plan orders container and helpers exist for 1-click SL/TP confirmation', () => {
+  const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
+  const sec2 = html.slice(html.indexOf('id="section-2"'), html.indexOf('id="section-4"'));
+  assert.ok(sec2.includes('id="plan-order-candidates"'), 'missing #plan-order-candidates in #section-2');
+  assert.match(js, /candidatePlanOrders/);
+  assert.match(js, /function renderPlanCandidates/);
+  assert.match(js, /c\.cTime\.slice\(5, 16\)|fullTime\.slice\(5, 16\)/);
+  assert.match(js, /全导 /);
+  assert.match(js, /OKX 止盈单触发/);
 });

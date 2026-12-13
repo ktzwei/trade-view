@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>交易复盘 · V2</title>
-<link rel="stylesheet" href="assets/review-template.css?v=2.15">
-<script src="assets/review-template-model.js?v=2.15" defer></script>
-<script src="assets/review-template-engine.js?v=2.15" defer></script>
-<script src="assets/review-template-chart.js?v=2.15" defer></script>
-<script src="assets/review-template.js?v=2.15" defer></script>
+<link rel="stylesheet" href="assets/review-template.css?v=2.19">
+<script src="assets/review-template-model.js?v=2.19" defer></script>
+<script src="assets/review-template-engine.js?v=2.19" defer></script>
+<script src="assets/review-template-chart.js?v=2.19" defer></script>
+<script src="assets/review-template.js?v=2.19" defer></script>
 </head>
 <body data-review-scope="simple">
 <main class="review-app">
@@ -108,6 +108,7 @@
       <div id="entry-execution-wrap" class="entry-subblock"><div id="logic-basic-fields" class="quick-tags execution-tags"></div></div>
       <div class="fields two plan-prices mt"><label>原始止损 SL<input type="number" name="initialSL" min="0" step="any" placeholder="开仓时计划止损"></label>
 <label>原始目标 TP<input type="number" name="initialTP" min="0" step="any" placeholder="开仓时计划目标"></label></div>
+      <div id="plan-order-candidates" class="plan-candidates mt-sm" hidden></div>
       <div class="derived-grid" aria-live="polite"><div><span>目标盈亏比</span><strong id="target-r">待确认</strong></div><div><span>1R 风险金额</span><strong id="computed-risk">待确认</strong></div><div class="research-only"><span>计划盈亏比</span><strong id="planned-r">待确认</strong></div></div>
       <p id="entry-formula-preview" class="entry-formula mt" hidden></p>
       <div class="mt"><label>入场理由 / 计划补充（可选）<textarea name="thesis" rows="2" maxlength="280" placeholder="可留空，或补一句进场触发与止损逻辑"></textarea></label></div>
@@ -115,44 +116,55 @@
     <details id="section-4" class="form-section management-events"><summary id="management-toggle">③ 完整操作与持仓管理（无中途操作可略过）</summary><div id="opening-event" class="repeat-row opening-row mt" hidden></div><div id="events" class="mt"></div><button type="button" id="add-event">＋ 补充中途操作 / 风险备注</button><p class="hint research-only" id="events-summary"></p></details>
     <section class="form-section simple-step" id="section-6">
       <header class="section-head"><h2>④ 复盘结论</h2></header>
-      <div class="fields two review-decisions mt">
-        <fieldset class="choice-field"><legend>是否按计划</legend><div class="choices pills"><label><input type="radio" name="adherence" value=""><span>未记录</span></label><label><input type="radio" name="adherence" value="Followed Plan"><span>完全按计划</span></label><label><input type="radio" name="adherence" value="Deviation"><span>有偏离</span></label><label><input type="radio" name="adherence" value="Unplanned"><span>临时起意（没计划）</span></label></div></fieldset>
-        <fieldset class="choice-field"><legend>这笔单算什么</legend><div class="choices pills quality-pills"><label><input type="radio" name="quality" value=""><span>未判定</span></label><label><input type="radio" name="quality" value="Good Win"><span>好交易 · 赚了</span></label><label><input type="radio" name="quality" value="Good Loss"><span>好交易 · 亏了</span></label><label><input type="radio" name="quality" value="Bad Win"><span>坏交易 · 赚了</span></label><label><input type="radio" name="quality" value="Bad Loss"><span>坏交易 · 亏了</span></label><label><input type="radio" name="quality" value="N/A"><span>不适用</span></label></div></fieldset>
+      <div id="self-review-card" class="conclusion-card mt-sm">
+        <div class="conclusion-card-head">
+          <h3>A. 我的自评</h3>
+          <span class="conclusion-badge">独立保存，不被 AI 覆盖</span>
+        </div>
+        <div class="fields two review-decisions mt-sm">
+          <fieldset class="choice-field"><legend>是否按计划</legend><div class="choices pills"><label><input type="radio" name="adherence" value=""><span>未记录</span></label><label><input type="radio" name="adherence" value="Followed Plan"><span>完全按计划</span></label><label><input type="radio" name="adherence" value="Deviation"><span>有偏离</span></label><label><input type="radio" name="adherence" value="Unplanned"><span>临时起意（没计划）</span></label></div></fieldset>
+          <fieldset class="choice-field"><legend>这笔单算什么</legend><div class="choices pills quality-pills"><label><input type="radio" name="quality" value=""><span>未判定</span></label><label><input type="radio" name="quality" value="Good Win"><span>好交易 · 赚了</span></label><label><input type="radio" name="quality" value="Good Loss"><span>好交易 · 亏了</span></label><label><input type="radio" name="quality" value="Bad Win"><span>坏交易 · 赚了</span></label><label><input type="radio" name="quality" value="Bad Loss"><span>坏交易 · 亏了</span></label><label><input type="radio" name="quality" value="N/A"><span>不适用</span></label></div></fieldset>
+        </div>
+        <div class="review-block mt">
+          <span class="field-label">做得好的地方</span>
+          <div id="good-tags" class="tag-picker" role="group" aria-label="做得好的快捷标签"></div>
+          <div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="good">＋ 自定义优点</button></div>
+          <label class="mt-sm"><textarea name="didWell" rows="2" maxlength="240" placeholder="点上面快捷标签，或手写一句这笔单做得最对的地方"></textarea></label>
+        </div>
+        <div class="review-block mt">
+          <input type="hidden" name="mistake" value="">
+          <span class="field-label">做得不好的 / 踩的坑（有就点，没有就不选）</span>
+          <div id="mistake-tags" class="tag-picker mistake-picker" role="group" aria-label="踩坑标签"></div>
+          <div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="mistakes">＋ 自定义踩坑</button></div>
+          <div id="psychology-fields" class="quick-tags chip-tags mt"></div>
+          <div class="mt"><label>具体发生了什么？（可选）<input name="cause" maxlength="260" placeholder="简单记一下踩坑经过，没问题就留空"></label></div>
+        </div>
+        <div class="next-action-box mt">
+          <label>下次只改一件事<textarea name="nextAction" rows="2" maxlength="240" placeholder="写一句下次开单前能直接照做的话，例如：浮盈到 2R 出反向大阴线先减半"></textarea></label>
+        </div>
       </div>
-      <div class="review-block mt">
-        <span class="field-label">做得好的地方</span>
-        <div id="good-tags" class="tag-picker" role="group" aria-label="做得好的快捷标签"></div>
-        <div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="good">＋ 自定义优点</button></div>
-        <label class="mt-sm"><textarea name="didWell" rows="2" maxlength="240" placeholder="点上面快捷标签，或手写一句这笔单做得最对的地方"></textarea></label>
-      </div>
-      <div class="review-block mt">
-        <input type="hidden" name="mistake" value="">
-        <span class="field-label">做得不好的 / 踩的坑（有就点，没有就不选）</span>
-        <div id="mistake-tags" class="tag-picker mistake-picker" role="group" aria-label="踩坑标签"></div>
-        <div class="custom-tag-row mt-xs"><button type="button" class="add-custom-tag" data-custom-kind="mistakes">＋ 自定义踩坑</button></div>
-        <div id="psychology-fields" class="quick-tags chip-tags mt"></div>
-        <div class="mt"><label>具体发生了什么？（可选）<input name="cause" maxlength="260" placeholder="简单记一下踩坑经过，没问题就留空"></label></div>
-      </div>
-      <div class="next-action-box mt">
-        <label>下次只改一件事<textarea name="nextAction" rows="2" maxlength="240" placeholder="写一句下次开单前能直接照做的话，例如：浮盈到 2R 出反向大阴线先减半"></textarea></label>
-      </div>
-      <div class="ai-coach-section mt">
-        <div class="ai-coach-bar">
+      <div id="ai-review-card" class="conclusion-card ai-review-card ai-coach-section mt">
+        <div class="conclusion-card-head">
+          <h3>B. AI 教练评测</h3>
+          <span id="ai-review-diff-badge" class="ai-diff-badge" hidden></span>
+        </div>
+        <div class="ai-coach-bar mt-sm">
           <button type="button" id="copy-ai-prompt" class="ai-primary-btn">复制本笔复盘给 AI</button>
           <button type="button" id="copy-ai-context">复制大背景 / 规则（新对话发一次）</button>
-          <button type="button" id="toggle-ai-paste">粘贴 AI 评价回填</button>
-          <button type="button" id="toggle-ai-rules">编辑交易规则</button>
+          <button type="button" id="toggle-ai-paste" aria-expanded="false">粘贴 AI 评价</button>
+          <button type="button" id="toggle-ai-rules" aria-expanded="false">编辑交易规则</button>
         </div>
         <div id="ai-paste-panel" class="ai-subpanel mt-sm" hidden>
-          <p class="hint">把 AI 回复（或结尾的 JSON 评价块）粘到这里，点下面按钮自动填入评级、优点、踩坑和下次改进。</p>
-          <textarea id="ai-paste-input" class="mt-xs" rows="4" placeholder='例如：{"adherence":"Followed Plan","quality":"Good Win","didWell":"等到了关键位置","mistake":"None","nextAction":"继续保持"}'></textarea>
-          <div class="actions mt-sm"><button type="button" id="apply-ai-paste" class="primary">识别并填入结论</button><button type="button" id="close-ai-paste">收起</button></div>
+          <p class="hint">把 AI 回复（含末尾 JSON 块）粘到这里，会保存到「B. AI 教练评测」独立展示，不会覆盖你的自评。</p>
+          <textarea id="ai-paste-input" class="mt-xs" rows="4" placeholder='例如：{"adherence":"Followed Plan","quality":"Good Win","summary":"等到了关键位置且按计划执行","didWell":"等到了关键位置","mistake":"None","nextAction":"继续保持"}'></textarea>
+          <div class="actions mt-sm"><button type="button" id="apply-ai-paste" class="primary">保存到 AI 评测</button><button type="button" id="close-ai-paste">收起</button></div>
         </div>
         <div id="ai-rules-panel" class="ai-subpanel mt-sm" hidden>
           <p class="hint">点「复制大背景 / 规则」时会带上这段规则和你的错题本画像；新对话发一次即可，之后每笔交易只点「复制本笔复盘给 AI」。</p>
           <textarea id="ai-rules-input" class="mt-xs" rows="6"></textarea>
           <div class="actions mt-sm"><button type="button" id="save-ai-rules" class="primary">保存规则</button><button type="button" id="reset-ai-rules">恢复默认</button><button type="button" id="close-ai-rules">收起</button></div>
         </div>
+        <div id="ai-review-display" class="ai-review-display mt-sm"></div>
       </div>
     </section>
     <section class="form-section research-only" id="section-5"><header class="section-head"><h2>自动研究与成交核对</h2></header><div class="recalc-bar"><span id="recalc-status" role="status">选择交易后自动回算。</span><button type="button" id="recalculate">重新读取行情</button></div><div id="research-summary" class="research-summary"></div><div id="research-detail" class="research-detail table-scroll mt"></div><details class="extras"><summary>历史图表 · 查看或选定关注区</summary><p class="hint">点选开仓前已收盘 K 线，自动识别区域与回踩。</p><div id="poi-chart"></div></details></section>
@@ -217,8 +229,10 @@
     </section>
     <details id="info-notes" class="info-notes" hidden><summary id="info-count">来源与填写提示</summary><ul id="info-list"></ul></details>
     <div class="field-warning" id="price-warning" role="alert" hidden><strong>请核对以下异常</strong><ul id="warning-list"></ul></div>
-    <footer class="editor-footer"><span>已自动保存</span><div class="actions"><button type="button" id="save-review">完成复盘</button><button type="button" id="save-and-next">完成并看下一笔</button><button type="button" id="generate-bottom" class="primary">生成复盘卡</button></div></footer>
+    <footer class="editor-footer"><span id="footer-save-status" role="status">已自动保存</span><div class="actions"><button type="button" id="save-review">完成复盘</button><button type="button" id="save-and-next">完成并看下一笔</button><button type="button" id="generate-bottom" class="primary">生成复盘卡</button></div></footer>
   </form>
   <section id="summary-dashboard" class="summary-dashboard" hidden aria-label="复盘小结与错题本"></section>
   <section id="screenshot-view" hidden aria-label="可截图的复盘卡"><p class="capture-hint">简洁卡适合截图；完整研究卡保留全部已填写内容。</p><article id="review-card" class="review-card" aria-label="单笔交易复盘卡"></article><div class="capture-footer"><button type="button" id="return-edit">← 返回填写</button><span>可直接打印或保存 PDF。</span></div></section>
-</main></body></html>
+</main>
+<div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+</body></html>
