@@ -7,7 +7,7 @@
 <script src="assets/review-template-model.js?v=3.0" defer></script>
 <script src="assets/review-template-engine.js?v=3.0" defer></script>
 <script src="assets/review-template-chart.js?v=3.0" defer></script>
-<script src="assets/review-template.js?v=3.1" defer></script>
+<script src="assets/review-template.js?v=3.1.1" defer></script>
 </head>
 <body data-review-scope="simple">
 <main class="review-app">
@@ -32,7 +32,7 @@
     <select id="history-select" hidden aria-hidden="true"><option value="">正在读取交易…</option></select>
     <div class="trade-nav-bar">
       <button type="button" id="toggle-trade-drawer" class="trade-current-btn" aria-expanded="false" aria-controls="trade-drawer">
-        <span id="current-trade-label">正在读取交易…</span>
+        <span id="current-trade-label">正在启动复盘…</span>
         <small id="pending-review-badge" class="pending-badge"></small>
       </button>
       <div class="trade-nav-actions">
@@ -50,6 +50,10 @@
           </div>
         </details>
       </div>
+    </div>
+    <div id="catalog-feedback" class="notice mt-sm" role="status" hidden>
+      <span id="catalog-message"></span>
+      <button id="retry-catalog" type="button" hidden>重新读取</button>
     </div>
     <div id="trade-drawer" class="trade-drawer" hidden>
       <div class="drawer-filters">
@@ -297,4 +301,15 @@
   <section id="screenshot-view" hidden aria-label="可截图的复盘卡"><p class="capture-hint">简洁卡适合截图；完整研究卡保留全部已填写内容。</p><article id="review-card" class="review-card" aria-label="单笔交易复盘卡"></article><div class="capture-footer"><button type="button" id="return-edit">← 返回填写</button><span>可直接打印或保存 PDF。</span></div></section>
 </main>
 <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+<script>
+  // Deferred assets may fail before the application can start its own timeout.
+  setTimeout(() => {
+    const label = document.getElementById('current-trade-label');
+    if (!document.documentElement.hasAttribute('data-review-started')) {
+      label.textContent = '复盘脚本尚未就绪';
+      document.getElementById('catalog-feedback').hidden = false;
+      document.getElementById('catalog-message').textContent = '页面资源加载缓慢或失败，请检查连接后刷新页面。';
+    }
+  }, 15000);
+</script>
 </body></html>

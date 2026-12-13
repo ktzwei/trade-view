@@ -805,6 +805,9 @@
 
   let record = M.normalize({ version: 2, values: {} }), timer, mode = 'edit', viewScope = 'simple', summaryScope = 'all', generatedAt = '', pendingAction = null, fullCard = false;
   let drawerStatus = 'all', drawerSearch = '', drawerLimit = 20, drawerOpen = false;
+  let catalogLabel = '正在读取交易…', catalogRequest = null;
+  const catalogUrl = 'data/review-imports-v2.json';
+  const catalogCache = 'trade-review-library-v2';
   const catalog = [], catalogIndex = new Map(), marketCache = new Map();
   let activeMarket = null, calcTimer, loadingMarketId = '', marketSequence = 0;
   let restored = false, protectedDraftRaw = null, researchMode = false, manualBasics = false, expandedTradeId = '';
@@ -1514,7 +1517,7 @@
       const sym = v.symbol === 'other' ? (v.customSymbol || '其他') : (v.symbol || v.instrument || '');
       const dir = v.direction === 'Long' ? '做多' : v.direction === 'Short' ? '做空' : '';
       const dt = v.entryTime ? v.entryTime.slice(5, 16).replace('T', ' ') : '';
-      labelEl.textContent = sym ? [sym, dir, dt].filter(Boolean).join(' · ') : (catalog.length ? '选择一笔交易（共 ' + catalog.length + ' 笔）' : '正在读取交易…');
+      labelEl.textContent = sym ? [sym, dir, dt].filter(Boolean).join(' · ') : (catalog.length ? '选择一笔交易（共 ' + catalog.length + ' 笔）' : catalogLabel);
     }
     if (byId('prev-trade')) byId('prev-trade').disabled = !sorted.length;
     if (byId('next-unreviewed')) byId('next-unreviewed').disabled = !sorted.length;
@@ -1548,7 +1551,7 @@
     const matches = filteredCatalog();
     const visible = matches.slice(0, drawerLimit);
     if (!visible.length) {
-      listEl.append(el('p', 'empty-state', catalog.length ? '没有符合筛选条件的交易，换个关键词试试。' : '正在读取交易…'));
+      listEl.append(el('p', 'empty-state', catalog.length ? '没有符合筛选条件的交易，换个关键词试试。' : catalogLabel));
     } else {
       for (const r of visible) {
         const v = r.values || {}, ev = M.effectiveEvaluation(r), stage = reviewStage(r), net = tradeNetR(r), sym = (v.symbol === 'other' ? v.customSymbol : v.symbol) || v.instrument || '未命名';
@@ -2056,7 +2059,7 @@
     box.append(header);
 
     if (!catalog.length) {
-      box.append(el('p', 'empty-state', '正在读取交易记录，或当前暂无交易。'));
+      box.append(el('p', 'empty-state', catalogLabel));
       return;
     }
     const stats = computeReviewInsights(catalog, { scope: summaryScope });
@@ -2706,14 +2709,97 @@
     });
     renderCatalog(); return firstIndex;
   }
-  async function loadCatalog() {
-    byId('history-select').replaceChildren(new Option('选择后导入，不覆盖原始来源', ''));
-    const response = await fetch('data/review-imports-v2.json?v=' + Math.floor(Date.now() / 60000), { cache: 'no-cache' }); if (!response.ok) throw Error('交易列表暂不可用'); const lib = await response.json();
+  function catalogStatus(label, message = '', retry = false) {
+    catalogLabel = label;
+    byId('catalog-feedback').hidden = !message;
+    byId('catalog-message').textContent = message;
+    byId('retry-catalog').hidden = !retry;
+    updateTradeNav();
+    if (drawerOpen) renderTradeDrawer();
+    if (!catalog.length && viewScope === 'summary') renderSummaryDashboard();
+  }
+
+  async function readLibrary(response) {
+    if (!response.ok) throw Error('服务器返回 HTTP ' + response.status);
+    const lib = await response.json();
+    if (lib?.schema !== 'trade-review-import-library' || lib.version !== 2 || !Array.isArray(lib.records)
+        || lib.records.some(r => !r?.tradeId || !r.values) || new Set(lib.records.map(r => r.tradeId)).size !== lib.records.length) {
+      throw Error('交易数据格式异常');
+    }
+    return lib;
+  }
+
+  async function requestLibrary(retry) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), retry ? 15000 : 10000);
+    try {
+      // Keep a stable URL for conditional requests. Only bypass the CDN cache on retry.
+      const url = retry ? catalogUrl + '?retry=' + Date.now() : catalogUrl;
+      const response = await fetch(url, { cache: 'no-cache', signal: controller.signal });
+      return await readLibrary(response);
+    } catch (error) {
+      if (controller.signal.aborted) throw Error('交易列表下载超时');
+      if (error instanceof SyntaxError) throw Error('交易数据不完整或格式异常');
+      if (error instanceof TypeError) throw Error('交易列表下载中断，请检查网络');
+      throw error;
+    } finally { clearTimeout(timeout); }
+  }
+
+  function applyLibrary(lib) {
     addCatalog(lib.records, '最新交易');
     try { const saved = JSON.parse(localStorage.getItem(REVIEWS) || '{}'); for (const [tid, patch] of Object.entries(saved)) { const idx = catalogIndex.get(tid); if (idx !== undefined) catalog[idx] = E.mergeRecord(patch, catalog[idx]); } } catch (error) { notice('历史复盘索引未载入，当前草稿仍保留。'); }
     renderCatalog(); byId('import-status').textContent = catalog.length + ' 笔交易 · 最新在前 · 成交档案截至 ' + M.bjTime(lib.archiveLastFillUtc).replace('T', ' ') + ' · 行情截点 ' + M.bjTime(lib.asofUtc).replace('T', ' ');
     const idx = catalogIndex.get(record.tradeId); if (idx !== undefined) { restore(E.mergeRecord(read(), catalog[idx])); byId('history-select').value = String(idx); }
   }
+
+  async function syncCatalog() {
+    catalogStatus('正在读取交易…', catalog.length ? '正在更新交易列表…' : '');
+    const slow = setTimeout(() => catalogStatus('正在读取交易…', '交易列表下载较慢，仍在尝试连接…'), 3500);
+    try {
+      let lib;
+      try { lib = await requestLibrary(false); }
+      catch {
+        clearTimeout(slow);
+        catalogStatus('正在重试…', '首次读取失败，正在自动重试一次…');
+        lib = await requestLibrary(true);
+      }
+      clearTimeout(slow);
+      if (!lib.records.length) {
+        catalogStatus('暂无交易', catalog.length ? '本次返回空列表，保留当前记录。' : '交易库当前没有记录。', true);
+        return false;
+      }
+      applyLibrary(lib);
+      catalogStatus('暂无交易');
+      // Keep only the public source snapshot, never browser edits or screenshot drafts.
+      if (window.isSecureContext && 'caches' in window) {
+        const snapshot = new Response(JSON.stringify(lib), { headers: { 'Content-Type': 'application/json' } });
+        caches.open(catalogCache).then(cache => cache.put(catalogUrl, snapshot)).catch(() => {});
+      }
+      return true;
+    } catch (error) {
+      clearTimeout(slow);
+      let fallback = catalog.length ? '已保留当前列表。' : '';
+      if (!catalog.length && window.isSecureContext && 'caches' in window) {
+        try {
+          const cache = await caches.open(catalogCache);
+          const response = await cache.match(catalogUrl);
+          if (response) {
+            const saved = await readLibrary(response);
+            applyLibrary(saved);
+            fallback = '正在使用上次缓存，行情截至北京时间 ' + M.bjTime(saved.asofUtc).replace('T', ' ') + '。';
+          }
+        } catch { /* Storage can be unavailable in private browsing. */ }
+      }
+      catalogStatus('交易列表读取失败', error.message + '。' + fallback, true);
+      return false;
+    } finally { clearTimeout(slow); }
+  }
+
+  function loadCatalog() {
+    if (!catalogRequest) catalogRequest = syncCatalog().finally(() => { catalogRequest = null; });
+    return catalogRequest;
+  }
+  byId('retry-catalog').onclick = () => loadCatalog();
 
   form.addEventListener('input', event => {
     const field = event.target;
@@ -3209,8 +3295,9 @@
     const btn = byId('refresh-trades');
     setButtonLoading(btn, true, '同步中…');
     try {
-      await loadCatalog();
+      const updated = await loadCatalog();
       setButtonLoading(btn, false);
+      if (!updated) return;
       flashButton(btn, '✓ 已同步 (' + catalog.length + ' 笔)', 'done', 2200);
       notice('交易列表已同步，共 ' + catalog.length + ' 笔。', 'success');
     } catch (e) {
@@ -3270,5 +3357,6 @@
   restore(record); refreshHistory();
   if (restored) byId('draft-status').textContent = '已恢复草稿 · 旧版本原样保留';
   root.addEventListener('beforeunload', () => { if (meaningful(read())) save(); });
-  loadCatalog().catch(e => notice('历史库暂不可用：' + e.message));
+  document.documentElement.setAttribute('data-review-started', '');
+  loadCatalog();
 })(typeof globalThis !== 'undefined' ? globalThis : window);
