@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>交易复盘 · V3</title>
-<link rel="stylesheet" href="assets/review-template.css?v=3.0">
+<link rel="stylesheet" href="assets/review-template.css?v=3.1">
 <script src="assets/review-template-model.js?v=3.0" defer></script>
 <script src="assets/review-template-engine.js?v=3.0" defer></script>
 <script src="assets/review-template-chart.js?v=3.0" defer></script>
-<script src="assets/review-template.js?v=3.0" defer></script>
+<script src="assets/review-template.js?v=3.1" defer></script>
 </head>
 <body data-review-scope="simple">
 <main class="review-app">
@@ -41,7 +41,7 @@
         <button type="button" id="new-trade">新的一笔</button>
         <details class="more-tools" id="more-tools"><summary>更多</summary>
           <div class="more-panel">
-            <div class="fields two"><label>按开仓日期筛选<input type="date" id="filter-date"></label><label>按详细状态筛选<select id="filter-review"><option value="">全部状态</option><option value="unreviewed">未复盘</option><option value="final_confirmed">最终已确认</option><option value="ai_reviewed">AI 已评待确认</option><option value="draft_saved">草稿已保存</option><option value="reviewed">已复盘</option><option value="needs_info">待补充</option><option value="open">持仓中</option><option value="closed">已平仓</option><option value="pending">未成交</option><option value="cancelled">已取消</option></select></label></div>
+            <div class="fields two"><label>按开仓日期筛选<input type="date" id="filter-date"></label><label>按详细状态筛选<select id="filter-review"><option value="">全部状态</option><option value="unreviewed">未复盘</option><option value="ai_reviewed">AI 已评</option><option value="draft_saved">草稿已保存</option><option value="reviewed">已复盘</option><option value="needs_info">待补充</option><option value="open">持仓中</option><option value="closed">已平仓</option><option value="pending">未成交</option><option value="cancelled">已取消</option></select></label></div>
             <div class="actions mt"><button type="button" id="refresh-trades">同步交易列表</button><button type="button" id="import-history">重新载入当前交易</button><label class="file-button">导入 JSON<input id="import-json" type="file" accept=".json,application/json"></label><button type="button" id="export-json">导出当前 JSON</button><button type="button" id="export-history">导出全部草稿历史</button></div>
             <div class="import-row mt"><label>历史草稿 · 北京时间<select id="draft-history"><option value="">暂无历史草稿</option></select></label><button type="button" id="restore-history">恢复草稿</button></div>
             <details class="extras"><summary>全库 R 触达研究</summary><p class="hint">只用已确认样本计算；未知、观察中、不适用分别列出。</p><div id="library-research" class="table-scroll mt"></div></details>
@@ -195,72 +195,25 @@
           <span id="ai-review-diff-badge" class="ai-diff-badge" hidden></span>
         </div>
         <div class="ai-coach-bar mt-sm">
-          <button type="button" id="copy-ai-prompt" class="ai-primary-btn">复制本笔复盘给 AI</button>
-          <button type="button" id="copy-ai-context">复制 AI 工作流与文档入口</button>
           <button type="button" id="toggle-ai-paste" aria-expanded="false">粘贴 AI 评价</button>
-          <button type="button" id="toggle-ai-rules" aria-expanded="false">查看最新分析手册</button>
         </div>
         <div id="ai-paste-panel" class="ai-subpanel mt-sm" hidden>
           <p class="hint">把 AI 回复（含末尾 7 字段 JSON 块）粘到这里，独立保存到「B. AI 独立评测」，绝不覆盖你的原始自评。</p>
           <textarea id="ai-paste-input" class="mt-xs" rows="4" placeholder='例如：{"adherence":"Followed Plan","quality":"Good Loss","didWell":"等到了关键位置","mistake":"","psychology":[],"cause":"","nextAction":"继续保持"}'></textarea>
           <div class="actions mt-sm"><button type="button" id="apply-ai-paste" class="primary">保存到 AI 评测</button><button type="button" id="close-ai-paste">收起</button></div>
         </div>
-        <div id="ai-rules-panel" class="ai-subpanel mt-sm" hidden>
-          <div class="manual-link-box">
-            <p class="hint"><strong>唯一正式规则来源：</strong><a href="https://docs.google.com/document/d/1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4/edit" target="_blank" rel="noopener noreferrer">《交易复盘分析方法与持仓管理研究手册》↗</a></p>
-            <p class="hint mt-xs">当前规则版本：<code>manual-2026-12-12</code>（自 2026-12-12 起取消统一最低 RR 门槛；RR 仅作研究指标，除非单笔事前明确设定强制 RR）。若 AI 无法访问 Google Docs，必须明确说明，不得假装读取成功。</p>
-          </div>
-          <label class="mt-sm">个人补充说明 / 旧版本地规则备份（非正式规则，不会覆盖分析手册）<textarea id="ai-rules-input" class="mt-xs" rows="4"></textarea></label>
-          <div class="actions mt-sm"><button type="button" id="save-ai-rules" class="primary">保存个人补充</button><button type="button" id="reset-ai-rules">恢复工作流说明</button><button type="button" id="close-ai-rules">收起</button></div>
-        </div>
         <div id="ai-review-display" class="ai-review-display mt-sm"></div>
-      </div>
-      <div id="final-review-card" class="conclusion-card final-review-card mt">
-        <div class="conclusion-card-head">
-          <h3>C. 最终确认评价（闭环统计优先口径）</h3>
-          <span id="final-review-status-badge" class="conclusion-badge">未确认最终评价</span>
-        </div>
-        <div class="ai-coach-bar mt-sm">
-          <button type="button" id="confirm-self-as-final">以我的自评确认为最终结论</button>
-          <button type="button" id="toggle-final-editor" aria-expanded="false">编辑 / 调整最终评价</button>
-          <button type="button" id="mark-final-pending">标记评级待核实</button>
-        </div>
-        <div id="final-review-display" class="ai-review-display mt-sm"></div>
-        <div id="final-review-editor" class="ai-subpanel mt-sm" hidden>
-          <p class="hint">在这里确认与 AI 讨论后的最终结论；保存不会改写「A. 我的原始自评」。</p>
-          <div class="fields two mt-sm">
-            <label>最终执行遵循<select data-final-field="adherence"><option value="">未选择</option><option value="Followed Plan">完全按计划</option><option value="Deviation">有偏离</option><option value="Unplanned">临时起意（没计划）</option></select></label>
-            <label>最终评级<select data-final-field="quality"><option value="">未判定</option><option value="Good Win">好交易 · 赚了 (Good Win)</option><option value="Good Loss">好交易 · 亏了 (Good Loss)</option><option value="Bad Win">坏交易 · 赚了 (Bad Win)</option><option value="Bad Loss">坏交易 · 亏了 (Bad Loss)</option><option value="Good BE">好交易 · 保本 (Good BE)</option><option value="Bad BE">坏交易 · 保本 (Bad BE)</option><option value="N/A">不适用 (N/A)</option></select></label>
-            <label>结论来源<select data-final-field="source"><option value="discussed">与 AI 讨论后确认</option><option value="ai">采纳 AI 独立评测</option><option value="self">以我的自评确认</option></select></label>
-            <label>待核实原因（若暂无法确认）<input data-final-field="pendingReason" maxlength="240" placeholder="例如：缺入场截图或 SL 委托证据待补"></label>
-          </div>
-          <div class="fields two mt-sm">
-            <label>做得好的地方<textarea data-final-field="didWell" rows="2" maxlength="400"></textarea></label>
-            <label>最终确认的问题 / 踩坑<textarea data-final-field="mistake" rows="2" maxlength="400"></textarea></label>
-          </div>
-          <div class="fields two mt-sm">
-            <label>已确认心理标签（用 + 分隔，留空则无）<input data-final-field="psychology" maxlength="200" placeholder="例如：FOMO + 急于回本"></label>
-            <label>管理问题 / 研究标签（用 + 分隔）<input data-final-field="managementIssues" maxlength="200" placeholder="例如：过度防御"></label>
-          </div>
-          <div class="fields two mt-sm">
-            <label>具体经过<input data-final-field="cause" maxlength="300"></label>
-            <label>下次只改一件事<input data-final-field="nextAction" maxlength="300"></label>
-          </div>
-          <label class="mt-sm">最终评级依据<input data-final-field="qualityBasis" maxlength="300" placeholder="写明支撑最终评级的客观依据"></label>
-          <div class="actions mt-sm"><button type="button" id="save-final-review" class="primary">保存为最终确认评价</button><button type="button" id="save-final-pending">保存为待核实</button><button type="button" id="close-final-editor">收起</button></div>
-        </div>
       </div>
       <div id="archive-card" class="conclusion-card archive-card mt">
         <div class="conclusion-card-head">
-          <h3>D. Google Docs 归档与原始截图</h3>
+          <h3>Google Docs 归档与原始截图</h3>
           <span id="gdoc-archive-badge" class="conclusion-badge">未归档</span>
         </div>
         <div class="ai-coach-bar mt-sm">
-          <button type="button" id="copy-archive-prompt" class="ai-primary-btn">复制归档任务给 AI</button>
           <a class="button-link" href="https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU/edit" target="_blank" rel="noopener noreferrer">打开交易复盘档案 ↗</a>
           <button type="button" id="toggle-archive-panel" aria-expanded="false">更新归档状态 / 登记原图</button>
         </div>
-        <p class="hint mt-xs">静态网页不直连私人 Google Docs。点击「复制归档任务给 AI」不会自动标记为已归档；必须实际写入并核验图片后再更新状态。严禁裁剪重绘原图，也不要把大量 Base64 写入 LocalStorage。</p>
+        <p class="hint mt-xs">请在写入 Google Docs 并核验原图后更新归档状态。</p>
         <div id="archive-panel" class="ai-subpanel mt-sm" hidden>
           <div class="fields three">
             <label>归档状态<select data-archive-field="status"><option value="unarchived">未归档</option><option value="text_archived_images_pending">文字已归档，图片待补</option><option value="complete">完整归档</option><option value="failed">归档失败</option><option value="pending_verification">待核验</option></select></label>
@@ -338,7 +291,7 @@
     </section>
     <details id="info-notes" class="info-notes" hidden><summary id="info-count">来源与填写提示</summary><ul id="info-list"></ul></details>
     <div class="field-warning" id="price-warning" role="alert" hidden><strong>请核对以下异常</strong><ul id="warning-list"></ul></div>
-    <footer class="editor-footer"><span id="footer-save-status" role="status">已自动保存</span><div class="actions"><button type="button" id="save-review">完成复盘</button><button type="button" id="save-and-next">完成并看下一笔</button><button type="button" id="generate-bottom" class="primary">生成复盘卡</button></div></footer>
+    <footer class="editor-footer"><span id="footer-save-status" role="status">已自动保存</span><div class="actions"><button type="button" id="copy-ai-prompt" class="ai-primary-btn">复制本笔交易提示词</button><button type="button" id="save-review">完成复盘</button><button type="button" id="save-and-next">完成并看下一笔</button><button type="button" id="generate-bottom" class="primary">生成复盘卡</button></div></footer>
   </form>
   <section id="summary-dashboard" class="summary-dashboard" hidden aria-label="复盘小结与错题本"></section>
   <section id="screenshot-view" hidden aria-label="可截图的复盘卡"><p class="capture-hint">简洁卡适合截图；完整研究卡保留全部已填写内容。</p><article id="review-card" class="review-card" aria-label="单笔交易复盘卡"></article><div class="capture-footer"><button type="button" id="return-edit">← 返回填写</button><span>可直接打印或保存 PDF。</span></div></section>

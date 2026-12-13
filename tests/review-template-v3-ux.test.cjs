@@ -139,7 +139,7 @@ test('computeReviewInsights aggregates frameworks, alignment, signal completenes
   assert.equal(singleRow.goodCount, 1);
 });
 
-test('buildAiPrompt packages rules, mistake-notebook profile, Top-Down HTF/LTF trade facts, and JSON instructions', () => {
+test('single trade prompt excludes custom strategies and history while preserving trade facts and JSON', () => {
   const t = makeTrade('AI-1', {
     symbol: 'ETH/USDT',
     direction: 'Short',
@@ -164,9 +164,9 @@ test('buildAiPrompt packages rules, mistake-notebook profile, Top-Down HTF/LTF t
     makeTrade('AI-0', { quality: 'Bad Loss', mistake: '拿不住，提前跑了', nextAction: '不到目标不乱平' })
   ];
   const prompt = UI.buildAiPrompt(t, history, '自定义规则：严格等信号 K');
-  assert.match(prompt, /自定义规则：严格等信号 K/);
-  assert.match(prompt, /拿不住，提前跑了/);
-  assert.match(prompt, /不到目标不乱平/);
+  assert.doesNotMatch(prompt, /自定义规则：严格等信号 K/);
+  assert.doesNotMatch(prompt, /拿不住，提前跑了/);
+  assert.doesNotMatch(prompt, /不到目标不乱平/);
   assert.match(prompt, /ETH\/USDT/);
   assert.match(prompt, /大周期分析.*看空.*溢价区 Premium/);
   assert.match(prompt, /1D 溢价区看空到达前高 OB/);
@@ -230,7 +230,7 @@ test('parseAiEvaluation extracts fenced or inline JSON and normalizes Chinese/le
 });
 
 test('review-template.html puts ① 技术分析 before ② 入场与计划 and keeps valid unique IDs/names', () => {
-  for (const id of ['toggle-trade-drawer', 'trade-drawer', 'trade-search', 'prev-trade', 'next-unreviewed', 'htf-analysis-card', 'ltf-analysis-card', 'htf-card-title', 'ltf-card-title', 'htf-zone-pills', 'htf-notes-field', 'ltf-notes-field', 'tf-bias-select', 'tf-exec-select', 'tf-quick-picks', 'copy-ai-prompt', 'copy-ai-context', 'toggle-ai-paste', 'apply-ai-paste', 'toggle-ai-rules', 'save-ai-rules', 'save-and-next', 'summary-dashboard', 'advanced-legacy-drawer']) {
+  for (const id of ['toggle-trade-drawer', 'trade-drawer', 'trade-search', 'prev-trade', 'next-unreviewed', 'htf-analysis-card', 'ltf-analysis-card', 'htf-card-title', 'ltf-card-title', 'htf-zone-pills', 'htf-notes-field', 'ltf-notes-field', 'tf-bias-select', 'tf-exec-select', 'tf-quick-picks', 'copy-ai-prompt', 'toggle-ai-paste', 'apply-ai-paste', 'save-and-next', 'summary-dashboard', 'advanced-legacy-drawer']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing id ' + id);
   }
   assert.ok(html.indexOf('id="section-3"') < html.indexOf('id="section-2"'), '#section-3 (① 技术分析) must come before #section-2 (② 入场与计划)');
@@ -296,17 +296,7 @@ test('operation cards provide 6 core 1-click reason pills and compact secondary 
   assert.match(js, /moreSel\.addEventListener\('change',\s*applyMoreReason\)/);
 });
 
-test('buildAiContextPrompt and buildAiTradePrompt separate rules/profile from per-trade facts', () => {
-  const history = [
-    makeTrade('CTX-1', { quality: 'Bad Loss', mistake: '拿不住，提前跑了', nextAction: '不到目标不乱平' })
-  ];
-  const ctxPrompt = UI.buildAiContextPrompt(history, '自定义背景规则：只做高盈亏比');
-  assert.match(ctxPrompt, /自定义背景规则：只做高盈亏比/);
-  assert.match(ctxPrompt, /我的近期复盘画像/);
-  assert.match(ctxPrompt, /拿不住，提前跑了/);
-  assert.match(ctxPrompt, /```json/);
-  assert.doesNotMatch(ctxPrompt, /HYPE\/USDT/);
-
+test('trade prompt contains only current trade evidence and no strategy instructions', () => {
   const single = makeTrade('ONE-1', {
     symbol: 'HYPE/USDT',
     direction: 'Short',
@@ -327,18 +317,19 @@ test('buildAiContextPrompt and buildAiTradePrompt separate rules/profile from pe
   });
   const tradePrompt = UI.buildAiTradePrompt(single);
   assert.match(tradePrompt, /HYPE\/USDT/);
-  assert.match(tradePrompt, /1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4/);
+  assert.doesNotMatch(tradePrompt, /1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4/);
   assert.match(tradePrompt, /操作1（开仓）/);
   assert.match(tradePrompt, /操作2（加仓）/);
   assert.match(tradePrompt, /用户原始自评/);
   assert.doesNotMatch(tradePrompt, /我的近期复盘画像/);
-  assert.doesNotMatch(tradePrompt, /好坏交易判定红线/);
+  assert.doesNotMatch(tradePrompt, /好坏交易判定红线|分析手册|docs.google|ICT 为核心|Al Brooks|规则版本/);
 });
 
-test('AI coach section sits at bottom of #section-6 and custom tags & add events are cleanly handled', () => {
+test('AI prompt sits after the review and custom tags & add events are cleanly handled', () => {
   const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
   assert.ok(html.indexOf('name="nextAction"') < html.indexOf('id="copy-ai-prompt"'), '#copy-ai-prompt should appear after name="nextAction" in #section-6');
-  assert.ok(html.indexOf('id="copy-ai-prompt"') < html.indexOf('id="copy-ai-context"'));
+  assert.ok(html.indexOf('id="archive-card"') < html.indexOf('id="copy-ai-prompt"'));
+  assert.doesNotMatch(html, /copy-ai-context|toggle-ai-rules|copy-archive-prompt|final-review-card/);
   assert.match(js, /renameCustomTag/);
   assert.match(js, /deleteCustomTag/);
   assert.match(js, /manage-custom-tags/);
@@ -347,18 +338,17 @@ test('AI coach section sits at bottom of #section-6 and custom tags & add events
   assert.match(js, /本次加仓 \+/);
 });
 
-test('conclusion section (#section-6) splits self-review, AI review, and final confirmation safely', () => {
+test('conclusion has only self and AI reviews', () => {
   const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
-  for (const id of ['self-review-card', 'ai-review-card', 'final-review-card', 'archive-card', 'ai-review-diff-badge', 'ai-review-display', 'final-review-display']) {
+  for (const id of ['self-review-card', 'ai-review-card', 'archive-card', 'ai-review-diff-badge', 'ai-review-display']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing id ' + id);
   }
   assert.ok(html.indexOf('id="self-review-card"') < html.indexOf('id="ai-review-card"'));
-  assert.ok(html.indexOf('id="ai-review-card"') < html.indexOf('id="final-review-card"'));
-  assert.ok(html.indexOf('id="final-review-card"') < html.indexOf('id="archive-card"'));
+  assert.ok(html.indexOf('id="ai-review-card"') < html.indexOf('id="archive-card"'));
   assert.match(js, /extensions\.aiReview/);
-  assert.match(js, /extensions\.finalReview/);
-  assert.match(js, /confirm-ai-as-final/);
-  assert.match(js, /edit-ai-in-final/);
+  assert.match(js, /'aiReview', 'finalReview', 'gdocArchive'/);
+  assert.doesNotMatch(js, /confirm-ai-as-final/);
+  assert.doesNotMatch(js, /edit-ai-in-final/);
   assert.doesNotMatch(js, /adopt-ai-review/);
   assert.match(js, /clear-ai-review/);
   assert.match(js, /与自评有分歧/);
@@ -397,4 +387,14 @@ test('OKX candidate plan orders container and helpers exist for 1-click SL/TP co
   assert.match(js, /c\.cTime\.slice\(5, 16\)|fullTime\.slice\(5, 16\)/);
   assert.match(js, /全导 /);
   assert.match(js, /OKX 止盈单触发/);
+});
+
+test('explicit completion accepts self ratings independently of AI and legacy pending flags', () => {
+  const values = { initialSL: '90', initialTP: '120', quality: 'Good Win' };
+  const old = makeTrade('LEGACY', values, { extensions: { finalReview: { status: 'pending_verification' } } });
+  assert.equal(UI.canCompleteReview(old), true);
+  assert.equal(old.extensions.finalReview.status, 'pending_verification');
+  assert.equal(UI.canCompleteReview(makeTrade('SELF', values)), true);
+  assert.equal(UI.canCompleteReview(makeTrade('OPEN', { ...values, status: 'open' })), false);
+  assert.equal(UI.canCompleteReview(makeTrade('AI', { ...values, quality: '' }, { extensions: { aiReview: { quality: 'Good Win' } } })), false);
 });

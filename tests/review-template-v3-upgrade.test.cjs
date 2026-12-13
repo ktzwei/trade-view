@@ -128,9 +128,7 @@ test('3. V1 & V2 history drafts restore and compactHistory preserves V3 extensio
 test('4. Removing global 1.5R RR threshold stops false RR warnings and removes hardcoded rules', () => {
   assert.equal(M.MODEL_DOC_URL, M.WORKFLOW_DOCS.manual.url);
   assert.match(M.MODEL_DOC_URL, /1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4/);
-  assert.doesNotMatch(UI.DEFAULT_AI_RULES, /1\.5\s*R|大于\s*1\.5/);
-  assert.match(UI.DEFAULT_AI_RULES, /1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4/);
-  assert.match(UI.DEFAULT_AI_RULES, /无法访问 Google Docs/);
+  assert.equal(UI.buildAiContextPrompt, undefined);
 
   // Trade with 0.8R target and NO explicit minRR should trigger zero RR warnings
   const lowRrTrade = makeTrade('LOW-RR', { entry: '100', initialSL: '90', initialTP: '108', minRR: '' });
@@ -246,7 +244,7 @@ test('9, 10 & 11. Three-tier evaluation separation, final priority, lifecycle st
 
   // Self-review must never be overwritten by adopt-ai-review; anti-cross-trade paste checks exist
   assert.doesNotMatch(js, /adopt-ai-review/);
-  assert.match(js, /confirm-ai-as-final/);
+  assert.doesNotMatch(js, /confirm-ai-as-final/);
   assert.match(js, /targetId && targetId !== next\.tradeId/);
   assert.match(js, /matchedIds\.length > 0 && !matchedIds\.includes\(next\.tradeId\)/);
   assert.match(js, /jsonTradeId && jsonTradeId !== next\.tradeId/);
@@ -287,9 +285,9 @@ test('13. Archive completeness guard rejects pending images or unverified state,
   assert.equal(M.validateArchiveState(unverified).ok, false);
 
   const before = JSON.stringify(pendingImg);
-  const archivePrompt = UI.buildGdocArchivePrompt(pendingImg);
-  assert.match(archivePrompt, /16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU/);
-  assert.match(archivePrompt, /严禁裁剪、严禁重绘/);
+  const prompt = UI.buildAiTradePrompt(pendingImg);
+  assert.match(prompt, /AR-1/);
+  assert.doesNotMatch(prompt, /docs.google.com/);
   assert.equal(JSON.stringify(pendingImg), before);
 });
 
@@ -317,7 +315,7 @@ test('15 & 16. Insights deduplicate multi-tag losses, enforce >=10 sample rankin
   assert.ok('evaluationDiffStats' in ins && 'managementBiasStats' in ins && 'reverseSignalStats' in ins && 'defenseBalanceStats' in ins && 'fixedVsActualStats' in ins && 'postDolRiskStats' in ins);
 
   // Cache version & workflow entry links
-  for (const asset of ['review-template.css?v=3.0', 'review-template-model.js?v=3.0', 'review-template-engine.js?v=3.0', 'review-template-chart.js?v=3.0', 'review-template.js?v=3.0']) {
+  for (const asset of ['review-template.css?v=3.1', 'review-template-model.js?v=3.0', 'review-template-engine.js?v=3.0', 'review-template-chart.js?v=3.0', 'review-template.js?v=3.1']) {
     assert.ok(html.includes(asset), 'missing versioned asset ' + asset);
   }
   for (const doc of ['1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4', '16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU', 'ktzwei.github.io/trade-dashboard', '1N93uZxN2l1C-Y2wO8vdgqx0MLOJ1i0w7DxSHNyjEo1A']) {
@@ -354,11 +352,8 @@ test('17. Cross-review fixes: effectiveEvaluation in validate(), final confirmat
   });
   assert.equal(M.validate(confirmedWithFinalBasis).some(w => w.includes('人工评级缺少依据')), false);
 
-  // Confirm handlers require valid quality; restore closes archive/rules drawers; warning events move 4 metadata fields cleanly
-  assert.match(js, /byId\('confirm-self-as-final'\)\?\.addEventListener\('click'[\s\S]*!M\.VALID_QUALITIES\.includes\(v\.quality\)/);
-  assert.match(js, /confirmFinalBtn\.onclick = \(\) => \{[\s\S]*!M\.VALID_QUALITIES\.includes\(ai\.quality\)/);
+  assert.doesNotMatch(js, /confirm-self-as-final|confirmFinalBtn|toggle-final-editor/);
   assert.match(js, /const archivePanel = byId\('archive-panel'\);[\s\S]*archivePanel\.hidden = true/);
-  assert.match(js, /const aiRulesPanel = byId\('ai-rules-panel'\);[\s\S]*aiRulesPanel\.hidden = true/);
   assert.match(js, /const warningReverseNames = \['signalTime', 'signalTF', 'confirmation', 'signalType'\];/);
   assert.match(js, /if \(isWarningEvent && warningReverseNames\.includes\(def\.name\)\) continue;/);
   assert.match(js, /Math\.max\(M\.n\(next\.extensions\?\.gdocArchive\?\.expectedImages\) \?\? 0, next\.extensions\.screenshots\.length\)/);

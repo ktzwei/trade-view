@@ -132,15 +132,6 @@
     'Bad BE': '坏交易 · 保本',
     'N/A': '不适用'
   };
-  const DEFAULT_AI_RULES = [
-    '【工作流与规则来源说明（V3）】',
-    `- 唯一正式规则与分析方法来源：《交易复盘分析方法与持仓管理研究手册》 ${M.WORKFLOW_DOCS.manual.url}`,
-    `- 逐笔复盘与原始截图档案库：${M.WORKFLOW_DOCS.archive.url}`,
-    `- 规则版本：${M.RULE_VERSION_META.version}（${M.RULE_VERSION_META.rrPolicyNote}）`,
-    '- 核心分析框架：以 ICT 为核心、Al Brooks PA 为辅助；严格区分价格关注区域、市场行为与价格目标，仅核查单笔事前明确要求的结构或确认条件。',
-    '- 访问声明硬要求：请先实际读取上述 Google Docs 分析手册；如果当前环境无法访问 Google Docs，必须明确说明无法读取，绝不得假装已经读取成功。'
-  ].join('\n');
-
   // Pure UI helpers keep the V2 archive envelope and data precision unchanged.
   function compactHistory(history, limit = 40) {
     if (!Array.isArray(history)) throw Error('历史草稿必须为数组。');
@@ -221,16 +212,26 @@
     if (!buckets.size) buckets.add('未标注');
     return [...buckets];
   }
+  // An old pending confirmation has no editor now. Preserve it in exports
+  // and let current self-review fields determine whether more input is needed.
+  function reviewStage(r) {
+    if (r.extensions?.finalReview?.status !== 'pending_verification') return M.reviewStage(r);
+    return M.reviewStage({ ...r, extensions: { ...r.extensions, finalReview: undefined } });
+  }
+  function canCompleteReview(r) {
+    const stage = reviewStage(r);
+    return stage === 'non_applicable' || stage === 'final_confirmed' ||
+      (stage !== 'open' && stage !== 'pending_verification' && M.VALID_QUALITIES.includes(r.values.quality));
+  }
   function tradeReviewState(r) {
-    const v = r.values || {}, stage = M.reviewStage(r);
+    const v = r.values || {}, stage = reviewStage(r);
     if (stage === 'final_confirmed') return 'reviewed';
-    if (v.reviewState === 'reviewed' && r.extensions?.finalReview?.status !== 'pending_verification' && !v.questions && !v.qualityPending) return 'reviewed';
+    if (v.reviewState === 'reviewed' && !v.questions && !v.qualityPending) return 'reviewed';
     if (stage === 'pending_verification') return 'needs_info';
     return 'unreviewed';
   }
   function isTradeReviewed(r) {
-    const v = r?.values || {}, fr = r?.extensions?.finalReview;
-    if (fr?.status === 'pending_verification') return false;
+    const v = r?.values || {};
     if (M.isFinalizedReview(r)) return true;
     if (v.reviewState === 'reviewed') return true;
     return false;
@@ -276,7 +277,7 @@
 
     for (const r of filtered) {
       const v = r.values || {}, s = M.summary(r), account = s.research?.account || {}, sim = s.research?.simulation || {}, actualWin = s.research?.actual || {};
-      const ev = M.effectiveEvaluation(r), stage = M.reviewStage(r);
+      const ev = M.effectiveEvaluation(r), stage = reviewStage(r);
       const ai = r.extensions?.aiReview || null, fr = r.extensions?.finalReview || null;
       const actualR = account.netR ?? account.afterFeesR ?? s.cost?.net ?? s.cost?.beforeFunding ?? M.n(v.actualR);
       const hasR = actualR !== null && actualR !== undefined && Number.isFinite(actualR);
@@ -594,46 +595,12 @@
     ];
   }
 
-  function buildAiContextPrompt(catalog = [], personalNote = '') {
-    const insights = computeReviewInsights(catalog);
-    const recentMistakes = insights.topMistakes.slice(0, 3).map(m => `${m.label}(${m.count}次)`).join('、') || '暂无';
-    const recentActions = insights.nextActions.slice(0, 3).map(x => x.text).join('；') || '暂无';
-    const noteText = personalNote && personalNote !== DEFAULT_AI_RULES ? String(personalNote).trim() : '';
-    return [
-      '请担任我的交易复盘教练，以 ICT 为核心思路、Al Brooks PA 为辅助帮我进行独立复盘。',
-      '',
-      '## 1. 唯一正式规则与工作流文档入口',
-      `- 分析手册（唯一正式规则来源）：${M.WORKFLOW_DOCS.manual.url}`,
-      `- 逐笔复盘与原始截图档案：${M.WORKFLOW_DOCS.archive.url}`,
-      `- 交易面板：${M.WORKFLOW_DOCS.dashboard.url}`,
-      `- 交易总审计表：${M.WORKFLOW_DOCS.auditSheet.url}`,
-      `- 规则版本：${M.RULE_VERSION_META.version}（${M.RULE_VERSION_META.rrPolicyNote}）`,
-      '- 【重要访问要求】请先实际读取上述 Google Docs 分析手册；如果当前环境无法访问 Google Docs，必须明确说明无法读取，绝不得假装读取成功。',
-      ...(noteText ? ['', '### 个人补充说明（非正式规则，仅作参考，以分析手册为准）', noteText] : []),
-      '',
-      '## 2. 我的近期复盘画像（优先采用最终确认评价汇总）',
-      `- 历史好交易占比（四象限）：${insights.goodRate === null ? '待累计' : M.displayNumber(insights.goodRate * 100) + '%'}（四象限 ${insights.ratedCount} 笔，保本 BE ${insights.beCount} 笔）`,
-      `- 最常踩的坑：${recentMistakes}`,
-      `- 近期约定改进动作：${recentActions}`,
-      '',
-      '## 3. 后续每笔交易的固定回复格式',
-      '① 独立拆解判断链：HTF 背景与 Dealing Range / 折溢价区 → LTF 反应与 PA 确认（仅检查事前要求条件，不强求未要求的指标）→ 入场、SL/TP 依据与持仓管理执行；若缺少关键证据，先追问 1–2 个问题；',
-      '② 区分已确认违规与待验证研究假设；可能存在的心理偏差仅写在文字研究备注中，没有明确依据不要写入确认心理标签；',
-      '③ 在回复最末尾附带下面这段严格七字段标准 JSON 块（quality 支持 Good Win / Good Loss / Bad Win / Bad Loss / Good BE / Bad BE / N/A；无确认心理干扰时 psychology 填 []）：',
-      '```json',
-      '{"adherence":"Followed Plan","quality":"Good Loss","didWell":"","mistake":"","psychology":[],"cause":"","nextAction":""}',
-      '```',
-      '',
-      '收到后请先确认是否能实际读取 Google Docs 分析手册，再提示我发送第一笔交易记录与原图截图。'
-    ].join('\n');
-  }
-
-  function buildAiTradePrompt(record, personalNote = '') {
+  function buildAiTradePrompt(record) {
     const r = M.normalize(record), v = r.values || {};
     const screenshots = Array.isArray(r.extensions?.screenshots) ? r.extensions.screenshots : [];
     const screenshotText = screenshots.length
       ? `已登记 ${screenshots.length} 张原始截图（${screenshots.map(s => `${s.role || '原图'}:${s.name || '未命名'}`).join('、')}）。请结合完整未裁剪原图的价格轴、时间轴与标注分析。`
-      : '请结合我随本条信息附上的完整原始 K 线截图（不裁剪、不重绘，保留价格轴与时间轴）进行分析。';
+      : '如有附图，请结合原图分析。未附图时只依据文字和数据。';
     const selfNotes = [
       v.adherence ? `- 是否按计划：${ADHERENCE_DISPLAY[v.adherence] || v.adherence}` : '',
       v.quality ? `- 用户初步评级：${QUALITY_DISPLAY[v.quality] || v.quality}` : '',
@@ -644,110 +611,22 @@
       v.cause ? `- 具体经过：${v.cause}` : '',
       v.nextAction ? `- 下次只改一件事：${v.nextAction}` : ''
     ].filter(Boolean);
-    const noteText = personalNote && personalNote !== DEFAULT_AI_RULES ? String(personalNote).trim() : '';
     return [
-      '请担任独立复盘教练，以 ICT 为核心、Al Brooks PA 为辅助，先实际读取最新分析手册，再结合真实成交数据与原始截图独立点评这笔交易：',
-      '',
-      '### 1. 规则来源与访问声明',
-      `- 唯一正式规则来源（分析手册）：${M.WORKFLOW_DOCS.manual.url}`,
-      `- 逐笔复盘档案库（可按需检索同类历史案例）：${M.WORKFLOW_DOCS.archive.url}`,
-      `- 规则版本：${M.RULE_VERSION_META.version}（${M.RULE_VERSION_META.rrPolicyNote}）`,
-      '- 硬性要求：请先读取分析手册最新适用规则；若你无法访问 Google Docs，必须在回复开头明确说明无法读取，不得假装读取成功。',
-      ...(noteText ? [`- 个人补充说明（非正式规则）：${noteText}`] : []),
-      '',
-      '### 2. 交易标识、真实成交与技术/风控/管理数据',
+      '请只根据以下单笔交易记录和实际附上的截图独立复盘。区分事实和推测，缺少证据时注明未知。',
+      '### 交易标识、真实成交与技术/风控/管理数据',
       ...formatTradeFactsLines(r),
       '',
-      '### 3. 原始截图说明',
+      '### 原始截图说明',
       `- ${screenshotText}`,
-      ...(selfNotes.length ? ['', '### 4. 用户原始自评（供独立对照，请独立判断，不得盲从）', ...selfNotes] : []),
+      ...(selfNotes.length ? ['', '### 用户原始自评（供独立对照，请独立判断，不得盲从）', ...selfNotes] : []),
       '',
-      '### 5. 分析与七字段 JSON 输出要求',
-      '- 先给出完整自然语言教练分析（ICT 核心 + PA 辅助、按需对比历史案例、区分已确认违规与待验证研究假设；未确认心理偏差仅写文字备注，不要塞入确认数组）。',
-      '- 净盈亏口径：价格保本但扣除手续费/资金费后实际净亏损归类 Loss；实际净盈利归类 Win；实际净盈亏恰为零归类 Good BE / Bad BE。',
+      '### 分析与七字段 JSON 输出要求',
+      '- 简要说明做得好的地方、存在的问题和下次可改进的一件事。',
+      '- adherence 选 Followed Plan、Deviation 或 Unplanned。quality 选 Good Win、Good Loss、Bad Win、Bad Loss、Good BE、Bad BE 或 N/A。无法判断的字段留空。',
       '- 在回复最末尾附上严格七字段标准 JSON 块（无确认心理干扰时 psychology 输出 []）：',
       '```json',
-      '{"adherence":"Followed Plan","quality":"Good Loss","didWell":"","mistake":"","psychology":[],"cause":"","nextAction":""}',
+      '{"adherence":"","quality":"","didWell":"","mistake":"","psychology":[],"cause":"","nextAction":""}',
       '```'
-    ].join('\n');
-  }
-
-  function buildAiPrompt(record, catalog = [], personalNote = '') {
-    const r = M.normalize(record);
-    const insights = computeReviewInsights(catalog.length ? catalog : [r]);
-    const recentMistakes = insights.topMistakes.slice(0, 3).map(m => `${m.label}(${m.count}次)`).join('、') || '暂无';
-    const recentActions = insights.nextActions.slice(0, 3).map(x => x.text).join('；') || '暂无';
-    const noteText = personalNote && personalNote !== DEFAULT_AI_RULES ? String(personalNote).trim() : '';
-
-    return [
-      '请担任我的交易复盘教练，以 ICT 为核心、Al Brooks PA 为辅助，结合以下工作流与交易事实独立点评这笔交易：',
-      '',
-      '## 1. 唯一正式规则来源与访问声明',
-      `- 分析手册：${M.WORKFLOW_DOCS.manual.url}`,
-      `- 规则版本：${M.RULE_VERSION_META.version}（${M.RULE_VERSION_META.rrPolicyNote}）`,
-      '- 硬性要求：若当前环境无法访问 Google Docs，请明确说明无法读取，不得假装读取成功。',
-      ...(noteText ? ['- 个人补充说明（非正式规则）：' + noteText] : []),
-      '',
-      '## 2. 我的近期复盘画像（自动汇总自错题本）',
-      `- 历史好交易占比（四象限）：${insights.goodRate === null ? '待累计' : M.displayNumber(insights.goodRate * 100) + '%'}（四象限 ${insights.ratedCount} 笔，保本 BE ${insights.beCount} 笔）`,
-      `- 最常踩的坑：${recentMistakes}`,
-      `- 近期约定改进动作：${recentActions}`,
-      '',
-      '## 3. 本笔交易记录',
-      ...formatTradeFactsLines(r),
-      '',
-      '## 4. 请你按以下格式回复',
-      '① 独立拆解 HTF/LTF 与执行管理，区分已确认违规与待验证研究假设；',
-      '② 给出完整自然语言点评；',
-      '③ 在回复最末尾附带严格七字段标准 JSON 块：',
-      '```json',
-      '{"adherence":"Followed Plan","quality":"Good Loss","didWell":"","mistake":"","psychology":[],"cause":"","nextAction":""}',
-      '```'
-    ].join('\n');
-  }
-
-  function buildGdocArchivePrompt(record) {
-    const r = M.normalize(record), fr = r.extensions?.finalReview, ai = r.extensions?.aiReview;
-    const g = r.extensions?.gdocArchive || {};
-    const targetDoc = g.docUrl || M.WORKFLOW_DOCS.archive.url;
-    const screenshots = Array.isArray(r.extensions?.screenshots) ? r.extensions.screenshots : [];
-    const expectedImages = M.n(g.expectedImages) ?? screenshots.length;
-    const ev = M.effectiveEvaluation(r);
-    const evalLines = [
-      fr?.status === 'confirmed'
-        ? `- 【最终确认评价（${fr.source || 'final'} · ${fr.confirmedAt || '已确认'}）】评级：${QUALITY_DISPLAY[fr.quality] || fr.quality} ｜ 遵循：${ADHERENCE_DISPLAY[fr.adherence] || fr.adherence} ｜ 做得好：${fr.didWell || '无'} ｜ 问题：${fr.mistake || '无'} ｜ 心理：${(fr.psychology || []).join(' + ') || '无'} ｜ 依据：${fr.qualityBasis || '无'} ｜ 下次改一件事：${fr.nextAction || '无'}`
-        : `- 【当前有效评价（${ev.tier === 'legacy_self' ? '历史自评兼容' : '待确认'}）】评级：${QUALITY_DISPLAY[ev.quality] || ev.quality || '未定级'} ｜ 遵循：${ADHERENCE_DISPLAY[ev.adherence] || ev.adherence || '未记录'}`,
-      r.values?.quality ? `- 【A. 用户原始自评】${QUALITY_DISPLAY[r.values.quality] || r.values.quality} / ${ADHERENCE_DISPLAY[r.values.adherence] || r.values.adherence || '未记录'}` : '',
-      ai?.quality ? `- 【B. AI 独立评测】${QUALITY_DISPLAY[ai.quality] || ai.quality} / ${ADHERENCE_DISPLAY[ai.adherence] || ai.adherence || '未记录'} ｜ ${ai.summary || ''}` : ''
-    ].filter(Boolean);
-    const imgLines = screenshots.length
-      ? screenshots.map((s, idx) => `  ${idx + 1}. ${s.name || '未命名原图'}（用途：${s.role || '未注明'}，大小：${s.size || '未知'}）`)
-      : ['  （网页尚未登记具体文件名；请核对你本地或对话中附上的原始截图，共有 ' + expectedImages + ' 张待内嵌）'];
-
-    return [
-      '请作为已授权的执行助手，将本笔交易的完整复盘与原始截图归档到 Google Docs 逐笔复盘档案中：',
-      '',
-      '### 1. 归档目标与唯一规则来源',
-      `- 目标 Google Docs（逐笔复盘及原始截图档案）：${targetDoc}`,
-      `- 交易唯一标识（Trade ID）：${r.tradeId}`,
-      `- 参考分析手册：${M.WORKFLOW_DOCS.manual.url}`,
-      '',
-      '### 2. 图片与核验硬性要求',
-      '- 必须使用原始截图文件，完整保留价格轴、时间轴及用户标注；严禁裁剪、严禁重绘（允许等比例缩放）。',
-      '- 必须将原图实际内嵌到该 Trade ID 对应的 Google Docs 交易条目下，不得只写文字或占位链接。',
-      '- 严禁删除档案中已有历史图片。',
-      '- 写入后必须重新读取/核验文档正文与实际内嵌图片数量；若当前环境无权访问或写入失败，必须明确报告失败原因，绝不得伪造归档成功。',
-      '',
-      '### 3. 待归档交易内容',
-      ...formatTradeFactsLines(r),
-      '',
-      '### 4. 三层评价结论',
-      ...evalLines,
-      '',
-      `### 5. 待归档原始截图清单（应归档 ${expectedImages} 张）`,
-      ...imgLines,
-      '',
-      '完成后请回复：1）目标文档 URL；2）归档日期；3）实际内嵌图片张数与核验结果（完整归档 / 文字已归档图片待补 / 归档失败）。'
     ].join('\n');
   }
 
@@ -899,12 +778,10 @@
     return out;
   }
 
-  M.DEFAULT_AI_RULES = DEFAULT_AI_RULES;
+  M.canCompleteReview = canCompleteReview;
   M.isTradeReviewed = isTradeReviewed;
-  M.buildAiContextPrompt = buildAiContextPrompt;
   M.buildAiTradePrompt = buildAiTradePrompt;
-  M.buildAiPrompt = buildAiPrompt;
-  M.buildGdocArchivePrompt = buildGdocArchivePrompt;
+  M.buildAiPrompt = buildAiTradePrompt;
   M.parseAiEvaluation = parseAiEvaluation;
   M.compactHistory = compactHistory;
   M.issueLevel = issueLevel;
@@ -916,7 +793,7 @@
   const form = document.getElementById('review-form');
   if (!form) return;
   const KEY = 'tr-review-template-draft-v2', OLD_KEY = 'tr-review-template-draft-v1', HISTORY = 'tr-review-template-history-v2', REVIEWS = 'tr-review-template-records-v2';
-  const CUSTOM_TAGS_KEY = 'tr-review-custom-tags-v1', AI_RULES_KEY = 'tr-review-rules-v1', LEGACY_AI_RULES_BACKUP_KEY = 'tr-review-rules-v1-legacy-backup', PERSONAL_NOTE_KEY = 'tr-review-personal-note-v3';
+  const CUSTOM_TAGS_KEY = 'tr-review-custom-tags-v1';
   const byId = id => document.getElementById(id);
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   const stamp = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
@@ -956,27 +833,6 @@
   function saveCustomTags(tags) {
     try { localStorage.setItem(CUSTOM_TAGS_KEY, JSON.stringify(tags)); } catch (e) {}
   }
-  function migrateLegacyAiRules() {
-    try {
-      const legacy = localStorage.getItem(AI_RULES_KEY);
-      if (legacy && legacy.trim() && !localStorage.getItem(LEGACY_AI_RULES_BACKUP_KEY)) {
-        localStorage.setItem(LEGACY_AI_RULES_BACKUP_KEY, legacy);
-      }
-    } catch (e) {}
-  }
-  migrateLegacyAiRules();
-  function loadPersonalAiNote() {
-    try {
-      const note = localStorage.getItem(PERSONAL_NOTE_KEY);
-      if (note && note.trim()) return note;
-      const legacy = localStorage.getItem(LEGACY_AI_RULES_BACKUP_KEY) || localStorage.getItem(AI_RULES_KEY);
-      return legacy && legacy.trim() ? '【旧版本地规则备份（已停用自动生效，仅供对照）】\n' + legacy.trim() : '';
-    } catch (e) { return ''; }
-  }
-  function loadAiRules() {
-    return DEFAULT_AI_RULES;
-  }
-
   const btnFeedbackTimers = new WeakMap();
   function flashButton(btn, label, kind = 'done', duration = 1800) {
     if (!btn) return;
@@ -1668,7 +1524,7 @@
     const symbol = byId('filter-symbol')?.value || '', direction = byId('filter-direction')?.value || '', review = byId('filter-review')?.value || '', date = byId('filter-date')?.value || '';
     const q = drawerSearch.trim().toLowerCase();
     return M.sortRecords(catalog).filter(r => {
-      const v = r.values || {}, ev = M.effectiveEvaluation(r), stage = M.reviewStage(r);
+      const v = r.values || {}, ev = M.effectiveEvaluation(r), stage = reviewStage(r);
       if (symbol && v.symbol !== symbol) return false;
       if (direction && v.direction !== direction) return false;
       if (date && !v.entryTime?.startsWith(date)) return false;
@@ -1695,15 +1551,15 @@
       listEl.append(el('p', 'empty-state', catalog.length ? '没有符合筛选条件的交易，换个关键词试试。' : '正在读取交易…'));
     } else {
       for (const r of visible) {
-        const v = r.values || {}, ev = M.effectiveEvaluation(r), stage = M.reviewStage(r), net = tradeNetR(r), sym = (v.symbol === 'other' ? v.customSymbol : v.symbol) || v.instrument || '未命名';
+        const v = r.values || {}, ev = M.effectiveEvaluation(r), stage = reviewStage(r), net = tradeNetR(r), sym = (v.symbol === 'other' ? v.customSymbol : v.symbol) || v.instrument || '未命名';
         const btn = el('button', 'trade-item' + (r.tradeId === record.tradeId ? ' is-active' : ''));
         btn.type = 'button'; btn.setAttribute('role', 'option'); btn.setAttribute('aria-selected', String(r.tradeId === record.tradeId));
         const left = el('div', 'trade-item-main');
         const dirText = v.direction === 'Long' ? '做多' : v.direction === 'Short' ? '做空' : '';
         left.append(el('strong', '', [sym, dirText].filter(Boolean).join(' · ')), el('small', '', (v.entryTime || '时间未知').replace('T', ' ').slice(0, 16)));
         const right = el('div', 'trade-item-side');
-        const stageLabels = { final_confirmed: '最终已确认', ai_reviewed: 'AI 已评待确认', draft_saved: '草稿已保存', pending_verification: '待核实', open: '持仓中', non_applicable: '不适用', unreviewed: '待复盘' };
-        const tagText = v.status === 'open' ? '持仓中' : ev.quality ? ((QUALITY_DISPLAY[ev.quality] || ev.quality) + (ev.tier === 'final' ? '' : '·草稿')) : (stageLabels[stage] || '待复盘');
+        const stageLabels = { final_confirmed: '已复盘', ai_reviewed: 'AI 已评', draft_saved: '草稿已保存', pending_verification: '待核实', open: '持仓中', non_applicable: '不适用', unreviewed: '待复盘' };
+        const tagText = v.status === 'open' ? '持仓中' : ev.quality ? ((QUALITY_DISPLAY[ev.quality] || ev.quality) + (isTradeReviewed(r) ? '' : '·草稿')) : (stageLabels[stage] || '待复盘');
         const tagClass = ev.quality ? 'q-' + ev.quality.replace(/[^A-Za-z]/g, '').toLowerCase() : isTradeReviewed(r) ? 'is-reviewed' : 'is-pending';
         const rStr = M.noFill(v) ? '未成交' : (net === null || net === undefined ? 'R 未知' : (net > 0 ? '+' : '') + fmt(net) + 'R');
         const rSpan = el('b', net > 0 ? 'is-win' : net < 0 ? 'is-loss' : '', rStr);
@@ -1859,15 +1715,9 @@
       if (pasteInput) { pasteInput.value = ''; delete pasteInput.dataset.targetTradeId; }
       if (pastePanel) pastePanel.hidden = true;
       byId('toggle-ai-paste')?.setAttribute('aria-expanded', 'false');
-      const finalEditor = byId('final-review-editor');
-      if (finalEditor) finalEditor.hidden = true;
-      byId('toggle-final-editor')?.setAttribute('aria-expanded', 'false');
       const archivePanel = byId('archive-panel');
       if (archivePanel) archivePanel.hidden = true;
       byId('toggle-archive-panel')?.setAttribute('aria-expanded', 'false');
-      const aiRulesPanel = byId('ai-rules-panel');
-      if (aiRulesPanel) aiRulesPanel.hidden = true;
-      byId('toggle-ai-rules')?.setAttribute('aria-expanded', 'false');
     }
     if (!record.values.poiAttention && record.values.poiTouches === '当时未关注') record.values.poiAttention = '未关注';
     for (const name of ['targets', 'riskLegs', 'events']) record[name] = record[name].map(r => ({ ...r, id: r.id || M.id() }));
@@ -2053,8 +1903,8 @@
       const savedAt = shortTime();
       byId('draft-status').textContent = '已自动保存 · ' + savedAt + ' · 当前浏览器';
       const footerSave = byId('footer-save-status');
-      const stage = M.reviewStage(record);
-      const stageLabel = stage === 'final_confirmed' ? '最终已确认' : stage === 'ai_reviewed' ? 'AI 已评价（待最终确认）' : stage === 'pending_verification' ? '待核实' : stage === 'draft_saved' ? '草稿已保存' : '';
+      const stage = reviewStage(record);
+      const stageLabel = isTradeReviewed(record) ? '已复盘' : stage === 'ai_reviewed' ? 'AI 已评' : stage === 'pending_verification' ? '待核实' : stage === 'draft_saved' ? '草稿已保存' : '';
       if (footerSave) footerSave.textContent = stageLabel ? '已保存 · ' + savedAt + ' · ' + stageLabel : '已自动保存 · ' + savedAt;
       return true;
     } catch (e) {
@@ -2194,7 +2044,7 @@
 
     const header = el('div', 'summary-top');
     const titleWrap = el('div');
-    titleWrap.append(el('h2', '', '复盘小结与错题本（优先采用最终确认评价）'), el('p', 'hint', '统计优先采用「C. 最终确认评价」，历史无最终评价时兼容读取原自评（不改写原记录）；每组可计 R 不足 10 笔时不进行策略排名。'));
+    titleWrap.append(el('h2', '', '复盘小结与错题本'), el('p', 'hint', '按自评统计，AI 测评单独对照。历史已确认的评级沿用原记录。'));
     const scopeBar = el('div', 'scope-pills');
     for (const [key, label] of [['all', '全部交易'], ['recent10', '最近 10 笔'], ['recent20', '最近 20 笔'], ['rated', '只看已评级']]) {
       const btn = el('button', 'scope-pill', label);
@@ -2217,7 +2067,7 @@
     const totalRText = stats.totalR === null ? '未知' : (stats.totalR > 0 ? '+' : '') + fmt(stats.totalR) + 'R';
     for (const [title, val, sub, cls] of [
       ['好交易占比（四象限）', goodPct, `好交易 ${stats.goodCount} · 坏交易 ${stats.badCount} · 保本 BE ${stats.beCount}（不计入四象限分母）`, stats.goodRate !== null ? 'is-accent' : ''],
-      ['复盘闭环进度', stats.finalConfirmedCount + ' / ' + stats.total, `最终确认 ${stats.finalConfirmedCount} · AI待确认 ${stats.aiReviewedCount} · 草稿 ${stats.draftOnlyCount} · 待核实 ${stats.pendingVerificationCount}`, ''],
+      ['复盘进度', stats.reviewedCount + ' / ' + stats.total, `待复盘 ${stats.pendingCount} · 其中待补充 ${stats.needsInfoCount}`],
       ['按计划执行', adhPct, stats.adherenceCount ? ('完全按计划 ' + stats.followedCount + ' / ' + stats.adherenceCount + ' 笔') : '写复盘时点选“是否按计划”即可统计', ''],
       ['已知净 R 合计', totalRText, '基于 ' + stats.knownRCount + ' 笔已知成本交易' + (stats.avgR !== null ? '（均 ' + (stats.avgR > 0 ? '+' : '') + fmt(stats.avgR) + 'R）' : ''), stats.totalR > 0 ? 'is-win' : stats.totalR < 0 ? 'is-loss' : '']
     ]) {
@@ -2372,7 +2222,7 @@
 
     // Optional V3 research studies (collapsible)
     const researchWrap = el('details', 'summary-panel');
-    researchWrap.append(el('summary', 'sub-drawer-summary', '进阶研究统计（自评与最终评价差异 / 管理偏差 / 反向 Sweep / 固定 SLTP 对照 / DOL 后风险）'));
+    researchWrap.append(el('summary', 'sub-drawer-summary', '进阶研究统计（自评与 AI 评级差异 / 管理偏差 / 反向 Sweep / 固定 SLTP 对照 / DOL 后风险）'));
     const researchBody = el('div', 'mt-sm');
     const diff = stats.evaluationDiffStats;
     const fva = stats.fixedVsActualStats;
@@ -2380,7 +2230,7 @@
     const postDol = stats.postDolRiskStats;
     const researchGrid = el('div', 'compare-list');
     researchGrid.append(
-      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '1. 自评 vs AI vs 最终确认认知差异'), el('span', 'metric-pill', `自评vsAI 分歧 ${diff.selfVsAiDiffCount}/${diff.selfVsAiTotal} · 自评vs最终 分歧 ${diff.selfVsFinalDiffCount}/${diff.selfVsFinalTotal}`)); return row; })(),
+      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '1. 自评与 AI 评级分歧'), el('span', 'metric-pill', `${diff.selfVsAiDiffCount} / ${diff.selfVsAiTotal}`)); return row; })(),
       (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '2. 待验证研究假设 & 重复管理偏差'), el('span', 'metric-pill', `研究假设 ${stats.researchHypotheses.length} 类 · 管理偏差 ${stats.managementBiasStats.length} 类`)); return row; })(),
       (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '3. 过度防御 vs 防御不足'), el('span', 'metric-pill', `过度防御 ${defBal.overDefense.tradeCount} 笔（${defBal.overDefense.totalR === null ? 'R未知' : fmt(defBal.overDefense.totalR) + 'R'}） · 防御不足 ${defBal.underDefense.tradeCount} 笔（${defBal.underDefense.totalR === null ? 'R未知' : fmt(defBal.underDefense.totalR) + 'R'}）`)); return row; })(),
       (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '4. 实际持仓窗口 vs 反事实固定 SL/TP 窗口（独立统计）'), el('span', 'metric-pill', `实际已知 ${fva.actualKnownCount} 笔 · 模拟已解 ${fva.fixedResolvedCount} 笔 · 同样本对照 ${fva.bothCompareCount} 笔（均毛R 实际 ${fva.actualAvgGrossR === null ? '未知' : fmt(fva.actualAvgGrossR) + 'R'} vs 固定 ${fva.fixedAvgGrossR === null ? '未知' : fmt(fva.fixedAvgGrossR) + 'R'}）`)); return row; })(),
@@ -2611,7 +2461,7 @@
     byId('computed-risk').textContent = risk.initialRisk === null ? '待确认' : price(risk.initialRisk) + ' USDT';
     byId('target-r-note').textContent = '计划 RR 只用计划 Entry；实际目标 RR 只用实际 Entry。计算需确认原始 SL / TP；多档目标分别保存。';
     byId('stop-metrics').textContent = '止损距离 ' + price(risk.distance) + '；占实际 Entry ' + fmt(risk.percent) + '%；ATR 倍数 ' + fmt(auto.slAtrMultiple) + '。' + (risk.legs.length ? '逐腿风险：' + risk.legs.map(fmt).join(' / ') + ' USDT（不反推初始 1R）' : '');
-    renderIssues(s.warnings); updateBasicLocks(r); renderSummary(r, s); renderAiReviewSection(r); renderFinalReviewSection(r); renderArchiveSection(r);
+    renderIssues(s.warnings); updateBasicLocks(r); renderSummary(r, s); renderAiReviewSection(r); renderArchiveSection(r);
     const hasOpening = !M.noFill(v) && Boolean(v.entryTime);
     const addCount = r.events.filter(e => e.kind === 'add').length;
     const exitCount = r.events.filter(e => e.kind === 'exit').length;
@@ -2745,9 +2595,8 @@
     const study = byId('research-detail').cloneNode(true); study.removeAttribute('id'); study.querySelectorAll('pre').forEach(p => p.closest('details').remove()); card.append(study);
     const review = el('div', 'review-lines');
     const ev = M.effectiveEvaluation(r);
-    const activeQualityLabel = ev.quality ? (displayValue('quality', ev.quality) + (ev.tier === 'final' ? '（最终确认）' : '（自评草稿）')) : '未判定';
     for (const [label, value, cls] of [
-      ['最终 / 有效评级', activeQualityLabel, ''],
+      ['AI 评级', r.extensions?.aiReview?.quality ? displayValue('quality', r.extensions.aiReview.quality) : '', ''],
       ['我的原始自评', v.quality ? (displayValue('quality', v.quality) + (v.adherence ? ' · ' + displayValue('adherence', v.adherence) : '')) : '', ''],
       ['做得好的地方', ev.didWell || v.didWell, ''],
       ['踩的坑', [plainMistakeText(ev.mistake || v.mistake), ev.cause || v.cause].filter(Boolean).join(' · '), ''],
@@ -2759,12 +2608,9 @@
       if (!value && cls !== 'next') continue; const line = el('div', 'review-line ' + cls); line.append(el('b', '', label), el('p', '', value || '未记录')); review.append(line);
     }
     card.append(review);
-    const fr = r.extensions?.finalReview, g = r.extensions?.gdocArchive;
-    if (fr && fr.status === 'confirmed') {
-      appendFacts(card, 'C. 最终确认评价', [['来源 / 确认时间', (fr.source || 'final') + ' · ' + (fr.confirmedAt || '')], ['最终评级', displayValue('quality', fr.quality)], ['执行遵循', displayValue('adherence', fr.adherence)], ['评级依据', fr.qualityBasis]]);
-    }
+    const g = r.extensions?.gdocArchive;
     if (g && g.status) {
-      appendFacts(card, 'D. Google Docs 归档状态', [['归档状态', M.ARCHIVE_STATUS_DISPLAY[g.status] || g.status], ['归档日期', g.archivedDate || '未记录'], ['图片核验', `${M.n(g.embeddedImages) ?? 0} / ${M.n(g.expectedImages) ?? (r.extensions?.screenshots?.length || 0)} 张` + (g.verified ? ' · 已核验' : ' · 未核验')]]);
+      appendFacts(card, 'Google Docs 归档状态', [['归档状态', M.ARCHIVE_STATUS_DISPLAY[g.status] || g.status], ['归档日期', g.archivedDate || '未记录'], ['图片核验', `${M.n(g.embeddedImages) ?? 0} / ${M.n(g.expectedImages) ?? (r.extensions?.screenshots?.length || 0)} 张` + (g.verified ? ' · 已核验' : ' · 未核验')]]);
     }
     const alerts = s.warnings.filter(w => issueLevel(w) === 'warning'); if (alerts.length) { const list = el('ul', 'card-alert'); alerts.forEach(w => list.append(el('li', '', w))); card.append(list); }
     const foot = el('footer', 'card-foot'); foot.append(el('span', '', '北京时间 UTC+8 · 未知保留未知'), el('span', '', '整理于 ' + generatedAt)); card.append(foot);
@@ -2772,7 +2618,7 @@
 
   function renderCompactCard(r, card, s) {
     const v = r.values, a = s.research.actual || {}, c = s.research.account || {}, actual = c.netR ?? c.afterFeesR ?? s.cost.net ?? s.cost.beforeFunding;
-    const ev = M.effectiveEvaluation(r), fr = r.extensions?.finalReview, g = r.extensions?.gdocArchive;
+    const ev = M.effectiveEvaluation(r), g = r.extensions?.gdocArchive;
     const locs = Array.isArray(v.entryLocation) && v.entryLocation.length ? v.entryLocation.map(x => PLAIN_LOCATION_DISPLAY[x] || x).join(' + ') : '';
     const zones = Array.isArray(v.poi) ? v.poi.filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x]).join(' + ') : '';
     const sigs = M.entrySelections(r, 'entryConditions').map(x => PLAIN_SIGNAL_DISPLAY[x] || M.entryChoiceText('entryConditions', x)).join(' + ');
@@ -2801,7 +2647,7 @@
     for (const e of r.events) timelineRows.push([e.executionTime ? e.executionTime.slice(5, 16).replace('T', ' ') : '风险信号', [e.kind === 'add' ? '加仓' : e.kind === 'warning' ? '风险观察' : e.kind === 'adjust' ? '调整止损' : '减仓 / 退出', e.quantity ? fmt(e.quantity) + ' @ ' + fmt(e.price) : '', e.signalStage || e.reason, e.actualAction, e.note].filter(Boolean).join(' · ')]);
     if (timelineRows.length) appendFacts(card, '真实管理时间轴', timelineRows);
     const results = el('div', 'card-result-grid');
-    for (const [label, value] of [[(c.netR ?? s.cost.net) !== null && (c.netR ?? s.cost.net) !== undefined ? '已核实净 R' : '扣成交费未含资金费 R', actual === null ? '未知' : (actual > 0 ? '+' : '') + fmt(actual) + 'R'], ['最高浮盈 / 浮亏', metric(a.mfe) + ' / ' + metric(a.mae)], ['收益峰值 / 回吐', metric(c.peak) + ' / ' + metric(c.giveback)], [ev.tier === 'final' ? '最终确认评级' : '自评草稿评级', ev.quality ? displayValue('quality', ev.quality) : '未判定']]) {
+    for (const [label, value] of [[(c.netR ?? s.cost.net) !== null && (c.netR ?? s.cost.net) !== undefined ? '已核实净 R' : '扣成交费未含资金费 R', actual === null ? '未知' : (actual > 0 ? '+' : '') + fmt(actual) + 'R'], ['最高浮盈 / 浮亏', metric(a.mfe) + ' / ' + metric(a.mae)], ['收益峰值 / 回吐', metric(c.peak) + ' / ' + metric(c.giveback)], [ev.tier === 'final' ? '历史评级' : '自评评级', ev.quality ? displayValue('quality', ev.quality) : '未判定']]) {
       const item = el('div', 'result-item'); item.append(el('span', '', label), el('b', '', value)); results.append(item);
     }
     card.append(results);
@@ -2827,11 +2673,8 @@
         ['AI 建议改进', ai.nextAction]
       ]);
     }
-    if (fr?.status === 'confirmed') {
-      appendFacts(card, 'C. 最终确认评价', [['来源', fr.source || 'final'], ['确认时间', fr.confirmedAt || ''], ['评级依据', fr.qualityBasis]]);
-    }
     if (g?.status) {
-      appendFacts(card, 'D. 归档状态', [['状态', M.ARCHIVE_STATUS_DISPLAY[g.status] || g.status], ['原图核验', `${M.n(g.embeddedImages) ?? 0} / ${M.n(g.expectedImages) ?? (r.extensions?.screenshots?.length || 0)}`]]);
+      appendFacts(card, '归档状态', [['状态', M.ARCHIVE_STATUS_DISPLAY[g.status] || g.status], ['原图核验', `${M.n(g.embeddedImages) ?? 0} / ${M.n(g.expectedImages) ?? (r.extensions?.screenshots?.length || 0)}`]]);
     }
     const foot = el('footer', 'card-foot'); foot.append(el('span', '', '北京时间 UTC+8 · 未知保留未知'), el('span', '', '整理于 ' + generatedAt)); card.append(foot);
   }
@@ -2939,7 +2782,6 @@
   byId('next-unreviewed').onclick = () => goToNextUnreviewed({ button: byId('next-unreviewed') });
 
   // AI Coach loop handlers
-  if (byId('ai-rules-input')) byId('ai-rules-input').value = loadPersonalAiNote();
   const copyTextWithFallback = async (text, okMessage, { button = null, doneLabel = '✓ 已复制' } = {}) => {
     let copied = false;
     try {
@@ -2968,23 +2810,14 @@
     }
   };
   byId('copy-ai-prompt').onclick = () => copyTextWithFallback(
-    buildAiTradePrompt(read(), loadPersonalAiNote()),
-    '已复制本笔复盘给 AI（含分析手册链接、7 字段 JSON 协议与当前交易数据），请附上原始 K 线截图。',
+    buildAiTradePrompt(read()),
+    '已复制本笔交易提示词，可附上原始截图。',
     { button: byId('copy-ai-prompt'), doneLabel: '✓ 已复制复盘' }
   );
-  if (byId('copy-ai-context')) {
-    byId('copy-ai-context').onclick = () => copyTextWithFallback(
-      buildAiContextPrompt(catalog, loadPersonalAiNote()),
-      '已复制 AI 工作流与文档入口（含分析手册、档案库、审计表链接与 7 字段格式）。',
-      { button: byId('copy-ai-context'), doneLabel: '✓ 已复制入口' }
-    );
-  }
   byId('toggle-ai-paste').onclick = () => {
     const panel = byId('ai-paste-panel'); panel.hidden = !panel.hidden;
     byId('toggle-ai-paste').setAttribute('aria-expanded', String(!panel.hidden));
     if (!panel.hidden) {
-      byId('ai-rules-panel').hidden = true;
-      byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
       const pasteInput = byId('ai-paste-input');
       if (pasteInput) {
         pasteInput.dataset.targetTradeId = read().tradeId;
@@ -2999,84 +2832,6 @@
     byId('ai-paste-panel').hidden = true;
     byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
   };
-  byId('toggle-ai-rules').onclick = () => {
-    const panel = byId('ai-rules-panel'); panel.hidden = !panel.hidden;
-    byId('toggle-ai-rules').setAttribute('aria-expanded', String(!panel.hidden));
-    if (!panel.hidden) {
-      byId('ai-paste-panel').hidden = true;
-      byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
-      byId('ai-rules-input').value = loadPersonalAiNote();
-    }
-  };
-  byId('close-ai-rules').onclick = () => {
-    byId('ai-rules-panel').hidden = true;
-    byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
-  };
-  byId('save-ai-rules').onclick = () => {
-    try { localStorage.setItem(PERSONAL_NOTE_KEY, byId('ai-rules-input').value.trim()); } catch (e) {}
-    byId('ai-rules-panel').hidden = true;
-    byId('toggle-ai-rules').setAttribute('aria-expanded', 'false');
-    flashButton(byId('toggle-ai-rules'), '✓ 已存个人补充', 'done', 2200);
-    notice('已保存个人补充说明（不会替代 Google Docs 分析手册中的正式规则）。', 'success');
-  };
-  byId('reset-ai-rules').onclick = () => {
-    try { localStorage.removeItem(PERSONAL_NOTE_KEY); } catch (e) {}
-    byId('ai-rules-input').value = loadPersonalAiNote();
-    flashButton(byId('reset-ai-rules'), '✓ 已重置补充', 'done', 2000);
-    notice('已清除个人补充说明，正式规则继续以 Google Docs 分析手册为准（旧版规则备份保留在浏览器中）。', 'success');
-  };
-
-  function openFinalReviewEditor(prefill = null, sourceOverride = null) {
-    const editor = byId('final-review-editor');
-    if (!editor) return;
-    const base = prefill || read().extensions?.finalReview || {};
-    const setFinalField = (name, val) => {
-      const ctrl = editor.querySelector(`[data-final-field="${name}"]`);
-      if (ctrl) ctrl.value = asValue(val);
-    };
-    setFinalField('adherence', base.adherence || '');
-    setFinalField('quality', base.quality || '');
-    setFinalField('source', sourceOverride || base.source || 'discussed');
-    setFinalField('pendingReason', base.pendingReason || '');
-    setFinalField('didWell', base.didWell || '');
-    setFinalField('mistake', base.mistake || '');
-    setFinalField('psychology', Array.isArray(base.psychology) ? base.psychology.join(' + ') : (base.psychology || ''));
-    setFinalField('managementIssues', Array.isArray(base.managementIssues) ? base.managementIssues.join(' + ') : (base.managementIssues || ''));
-    setFinalField('cause', base.cause || '');
-    setFinalField('nextAction', base.nextAction || '');
-    setFinalField('qualityBasis', base.qualityBasis || '');
-    editor.hidden = false;
-    byId('toggle-final-editor')?.setAttribute('aria-expanded', 'true');
-  }
-
-  function commitFinalReview({ status, source, fields }) {
-    const next = read();
-    next.extensions = next.extensions || {};
-    next.extensions.finalReview = {
-      status,
-      source: source || fields.source || 'discussed',
-      adherence: fields.adherence || '',
-      quality: fields.quality || '',
-      didWell: fields.didWell || '',
-      mistake: fields.mistake || '',
-      psychology: Array.isArray(fields.psychology) ? [...fields.psychology] : splitTokens(fields.psychology, /[；;、+,，]+/),
-      managementIssues: Array.isArray(fields.managementIssues) ? [...fields.managementIssues] : splitTokens(fields.managementIssues, /[；;、+,，]+/),
-      cause: fields.cause || '',
-      nextAction: fields.nextAction || '',
-      qualityBasis: fields.qualityBasis || '',
-      pendingReason: fields.pendingReason || '',
-      confirmedAt: status === 'confirmed' ? stamp() : '',
-      updatedAt: stamp(),
-      ruleVersion: M.RULE_VERSION_META.version
-    };
-    if (status === 'confirmed' && M.VALID_QUALITIES.includes(next.extensions.finalReview.quality)) {
-      next.values.reviewState = 'reviewed';
-    } else if (status === 'pending_verification') {
-      next.values.reviewState = 'needs_info';
-    }
-    restore(next); save(); renderCatalog();
-  }
-
   function renderAiReviewSection(r) {
     const v = r.values || {}, ai = r.extensions?.aiReview;
     const badge = byId('ai-review-diff-badge'), box = byId('ai-review-display');
@@ -3084,7 +2839,7 @@
     box.replaceChildren();
     if (!ai || typeof ai !== 'object' || !Object.keys(ai).length) {
       if (badge) { badge.hidden = true; badge.textContent = ''; badge.className = 'ai-diff-badge'; }
-      box.append(el('p', 'ai-empty-hint', '暂无 AI 评测：复制给 AI → 粘贴回来。'));
+      box.append(el('p', 'ai-empty-hint', '暂无 AI 测评。可在表单末尾复制本笔交易提示词。'));
       return;
     }
     const qualityDiff = Boolean(v.quality && ai.quality && v.quality !== ai.quality);
@@ -3141,47 +2896,6 @@
     }
 
     const actions = el('div', 'ai-review-actions');
-    const confirmFinalBtn = el('button', 'primary', '确认 AI 评价为最终结论');
-    confirmFinalBtn.type = 'button'; confirmFinalBtn.id = 'confirm-ai-as-final';
-    confirmFinalBtn.onclick = () => {
-      if (!M.VALID_QUALITIES.includes(ai.quality)) {
-        openFinalReviewEditor({
-          ...ai,
-          qualityBasis: ai.qualityBasis || '经审阅后待补选最终评级'
-        }, 'discussed');
-        byId('final-review-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        notice('AI 评测尚未给出有效最终评级，已预填至「C. 最终确认评价」，请选择最终评级后再保存确认。', 'info');
-        return;
-      }
-      commitFinalReview({
-        status: 'confirmed',
-        source: 'ai',
-        fields: {
-          adherence: ai.adherence || '',
-          quality: ai.quality || '',
-          didWell: ai.didWell || '',
-          mistake: ai.mistake || '',
-          psychology: Array.isArray(ai.psychology) ? ai.psychology : [],
-          managementIssues: [],
-          cause: ai.cause || '',
-          nextAction: ai.nextAction || '',
-          qualityBasis: ai.qualityBasis || '经审阅后确认 AI 独立评测为最终结论'
-        }
-      });
-      flashButton(byId('confirm-ai-as-final'), '✓ 已确认为最终结论', 'done', 2200);
-      pulseElement(byId('final-review-card'));
-      notice('已将 AI 评测确认为「C. 最终确认评价」，你的「A. 原始自评」完全保留不被覆盖。', 'success');
-    };
-    const editFinalBtn = el('button', '', '带入最终评价区微调');
-    editFinalBtn.type = 'button'; editFinalBtn.id = 'edit-ai-in-final';
-    editFinalBtn.onclick = () => {
-      openFinalReviewEditor({
-        ...ai,
-        qualityBasis: ai.qualityBasis || '参考 AI 评测并与个人自评对照后调整'
-      }, 'discussed');
-      byId('final-review-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      notice('已将 AI 评测预填到「C. 最终确认评价」编辑区，修改保存后不会覆盖原始自评。', 'info');
-    };
     const clearBtn = el('button', 'custom-tag-del', '清空 AI 评测');
     clearBtn.type = 'button'; clearBtn.id = 'clear-ai-review';
     clearBtn.onclick = () => {
@@ -3191,65 +2905,10 @@
       if (idx !== undefined && catalog[idx]?.extensions) delete catalog[idx].extensions.aiReview;
       restore(next); save(); renderCatalog();
       pulseElement(byId('ai-review-card'));
-      notice('已清空本笔的「B. AI 独立评测」，你的自评与最终评价保持不变。', 'info');
+      notice('已清空本笔的「B. AI 独立评测」，你的自评保持不变。', 'info');
     };
-    actions.append(confirmFinalBtn, editFinalBtn, clearBtn);
+    actions.append(clearBtn);
     box.append(actions);
-  }
-
-  function renderFinalReviewSection(r) {
-    const v = r.values || {}, fr = r.extensions?.finalReview, stage = M.reviewStage(r);
-    const badge = byId('final-review-status-badge'), box = byId('final-review-display');
-    if (!box) return;
-    box.replaceChildren();
-    const sourceNames = { ai: '采纳 AI 评测', self: '个人原始自评', discussed: '与 AI 讨论后确认' };
-    if (badge) {
-      if (fr?.status === 'confirmed') {
-        badge.textContent = `最终已确认 · ${sourceNames[fr.source] || fr.source || '已确认'}`;
-        badge.className = 'conclusion-badge is-confirmed';
-      } else if (fr?.status === 'pending_verification' || stage === 'pending_verification') {
-        badge.textContent = '待核实';
-        badge.className = 'conclusion-badge is-pending';
-      } else if (stage === 'ai_reviewed') {
-        badge.textContent = 'AI 已评价 · 待最终确认';
-        badge.className = 'conclusion-badge is-ai';
-      } else if (stage === 'draft_saved') {
-        badge.textContent = '草稿已保存 · 未最终确认';
-        badge.className = 'conclusion-badge';
-      } else {
-        badge.textContent = '未确认最终评价';
-        badge.className = 'conclusion-badge';
-      }
-    }
-    if (!fr || typeof fr !== 'object' || (!fr.quality && !fr.adherence && !fr.pendingReason)) {
-      const hint = v.quality
-        ? '已有自评，尚未定稿。'
-        : '尚未定稿。';
-      box.append(el('p', 'ai-empty-hint', hint));
-      return;
-    }
-    const meta = el('div', 'ai-meta-row');
-    if (fr.adherence) { const c1 = el('span', 'ai-chip'); c1.append('最终遵循：', el('b', '', ADHERENCE_DISPLAY[fr.adherence] || fr.adherence)); meta.append(c1); }
-    if (fr.quality) { const c2 = el('span', 'ai-chip'); c2.append('最终评级：', el('b', '', QUALITY_DISPLAY[fr.quality] || fr.quality)); meta.append(c2); }
-    if (fr.source) meta.append(el('span', 'ai-chip', '来源：' + (sourceNames[fr.source] || fr.source)));
-    if (fr.confirmedAt) meta.append(el('span', 'ai-time', '确认于 ' + fr.confirmedAt));
-    box.append(meta);
-    const lines = el('div', 'ai-review-lines');
-    for (const [label, value] of [
-      ['待核实原因', fr.pendingReason],
-      ['评级依据', fr.qualityBasis],
-      ['做得好的地方', fr.didWell],
-      ['最终确认问题', [fr.mistake ? plainMistakeText(fr.mistake) : '', fr.cause].filter(Boolean).join(' · ')],
-      ['已确认心态标签', Array.isArray(fr.psychology) && fr.psychology.length ? fr.psychology.join(' + ') : ''],
-      ['管理研究标签', Array.isArray(fr.managementIssues) && fr.managementIssues.length ? fr.managementIssues.join(' + ') : ''],
-      ['下次只改一件事', fr.nextAction]
-    ]) {
-      if (!value) continue;
-      const row = el('div', 'ai-review-line');
-      row.append(el('b', '', label), el('span', '', value));
-      lines.append(row);
-    }
-    if (lines.children.length) box.append(lines);
   }
 
   // Lightweight IndexedDB helper for optional local original-screenshot drafts (never LocalStorage Base64)
@@ -3364,85 +3023,6 @@
     }
   }
 
-  byId('confirm-self-as-final')?.addEventListener('click', () => {
-    const current = read(), v = current.values || {};
-    if (!M.VALID_QUALITIES.includes(v.quality)) {
-      notice('请先在「A. 我的原始自评」中选择有效评级（含 Good BE / Bad BE / N/A）后再确认最终结论。', 'info');
-      return;
-    }
-    commitFinalReview({
-      status: 'confirmed',
-      source: 'self',
-      fields: {
-        adherence: v.adherence || '',
-        quality: v.quality || '',
-        didWell: v.didWell || '',
-        mistake: v.mistake || '',
-        psychology: Array.isArray(v.psychology) ? v.psychology : [],
-        managementIssues: Array.isArray(v.managementIssues) ? v.managementIssues : [],
-        cause: v.cause || '',
-        nextAction: v.nextAction || '',
-        qualityBasis: v.qualityBasis || '以个人原始自评确认为最终结论'
-      }
-    });
-    flashButton(byId('confirm-self-as-final'), '✓ 已确认为最终结论', 'done', 2200);
-    pulseElement(byId('final-review-card'));
-    notice('已将你的原始自评确认为最终结论，并保留原始自评独立不变。', 'success');
-  });
-
-  byId('toggle-final-editor')?.addEventListener('click', () => {
-    const editor = byId('final-review-editor');
-    if (!editor) return;
-    if (editor.hidden) {
-      const r = read();
-      const base = r.extensions?.finalReview?.quality || r.extensions?.finalReview?.adherence ? r.extensions.finalReview : r.values;
-      openFinalReviewEditor(base, r.extensions?.finalReview?.source || 'discussed');
-    } else {
-      editor.hidden = true;
-      byId('toggle-final-editor').setAttribute('aria-expanded', 'false');
-    }
-  });
-  byId('close-final-editor')?.addEventListener('click', () => {
-    if (byId('final-review-editor')) byId('final-review-editor').hidden = true;
-    byId('toggle-final-editor')?.setAttribute('aria-expanded', 'false');
-  });
-  byId('mark-final-pending')?.addEventListener('click', () => {
-    const r = read();
-    openFinalReviewEditor(r.extensions?.finalReview || r.values, r.extensions?.finalReview?.source || 'discussed');
-    byId('final-review-editor')?.querySelector('[data-final-field="pendingReason"]')?.focus();
-    notice('请填写“待核实原因”后点「保存为待核实」。', 'info');
-  });
-
-  const collectFinalEditorFields = () => {
-    const editor = byId('final-review-editor'), out = {};
-    if (!editor) return out;
-    editor.querySelectorAll('[data-final-field]').forEach(ctrl => { out[ctrl.dataset.finalField] = ctrl.value.trim(); });
-    return out;
-  };
-  byId('save-final-review')?.addEventListener('click', () => {
-    const fields = collectFinalEditorFields();
-    if (!fields.quality) { notice('请选择最终评级（含 Good BE / Bad BE / N/A）后再确认。', 'error'); return; }
-    commitFinalReview({ status: 'confirmed', source: fields.source || 'discussed', fields });
-    byId('final-review-editor').hidden = true;
-    byId('toggle-final-editor')?.setAttribute('aria-expanded', 'false');
-    flashButton(byId('save-final-review'), '✓ 已确认最终评价', 'done', 2200);
-    notice('已保存最终确认评价（原始自评与 AI 评测均保持独立不被覆盖）。', 'success');
-  });
-  byId('save-final-pending')?.addEventListener('click', () => {
-    const fields = collectFinalEditorFields();
-    if (!fields.pendingReason) { notice('标记为待核实时必须填写“待核实原因”。', 'error'); return; }
-    commitFinalReview({ status: 'pending_verification', source: fields.source || 'discussed', fields });
-    byId('final-review-editor').hidden = true;
-    byId('toggle-final-editor')?.setAttribute('aria-expanded', 'false');
-    flashButton(byId('save-final-pending'), '✓ 已标为待核实', 'done', 2200);
-    notice('已保存为待核实，并保留原因说明。', 'info');
-  });
-
-  byId('copy-archive-prompt')?.addEventListener('click', () => copyTextWithFallback(
-    buildGdocArchivePrompt(read()),
-    '已复制 Google Docs 归档任务给 AI；注意：点击复制不代表已归档，请写入并核验后再更新下方归档状态。',
-    { button: byId('copy-archive-prompt'), doneLabel: '✓ 已复制归档任务' }
-  ));
   byId('toggle-archive-panel')?.addEventListener('click', () => {
     const panel = byId('archive-panel');
     if (!panel) return;
@@ -3655,25 +3235,27 @@
   };
   byId('save-review').onclick = () => {
     record = read();
-    const st = reviewStatus(record), finalized = M.isFinalizedReview(record) || M.reviewStage(record) === 'non_applicable';
+    const st = reviewStatus(record), finalized = canCompleteReview(record);
     record.values.reviewState = st === 'needs_info' ? 'needs_info' : finalized ? 'reviewed' : 'draft';
-    save(); renderCatalog();
+    if (!save()) return;
+    renderCatalog();
     if (st === 'needs_info') {
       flashButton(byId('save-review'), '✓ 已保存待补充', 'done', 2200);
       notice('已保存为待补充；不用重复填写交易所已有数据。', 'info');
     } else if (finalized) {
       flashButton(byId('save-review'), '✓ 已完成复盘', 'done', 2200);
-      notice('复盘已保存并完成闭环（最终评价已确认）。', 'success');
+      notice('已完成复盘。', 'success');
     } else {
       flashButton(byId('save-review'), '✓ 已保存草稿', 'done', 2200);
-      notice('草稿已保存；如需完整闭环，请在「C. 最终确认评价」确认最终结论。', 'info');
+      notice('已保存草稿。交易结束后选择自评评级即可完成复盘。', 'info');
     }
   };
   byId('save-and-next').onclick = () => {
     record = read();
-    const st = reviewStatus(record), finalized = M.isFinalizedReview(record) || M.reviewStage(record) === 'non_applicable';
+    const st = reviewStatus(record), finalized = canCompleteReview(record);
     record.values.reviewState = st === 'needs_info' ? 'needs_info' : finalized ? 'reviewed' : 'draft';
-    save(); renderCatalog();
+    if (!save()) return;
+    renderCatalog();
     goToNextUnreviewed({ fromSave: true, button: byId('save-and-next') });
   };
 
