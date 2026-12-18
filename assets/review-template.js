@@ -778,6 +778,141 @@
     return out;
   }
 
+  function encodeBase64Utf8(text) {
+    const str = String(text ?? '');
+    if (typeof TextEncoder !== 'undefined' && typeof btoa === 'function') {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(bin);
+    }
+    if (typeof Buffer !== 'undefined') return Buffer.from(str, 'utf8').toString('base64');
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+  function decodeBase64Utf8(base64) {
+    const clean = String(base64 ?? '').replace(/\s+/g, '');
+    if (!clean) return '';
+    if (typeof TextDecoder !== 'undefined' && typeof atob === 'function') {
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    if (typeof Buffer !== 'undefined') return Buffer.from(clean, 'base64').toString('utf8');
+    return decodeURIComponent(escape(atob(clean)));
+  }
+  function extractReviewPatch(rawRecord) {
+    const rec = M.normalize(rawRecord);
+    const savedExt = { removedRows: rec.extensions?.removedRows || [] };
+    for (const extKey of ['aiReview', 'finalReview', 'gdocArchive', 'screenshots', 'ruleMeta']) {
+      if (rec.extensions?.[extKey] !== undefined) savedExt[extKey] = rec.extensions[extKey];
+    }
+    return {
+      schema: 'trade-review',
+      version: 2,
+      tradeId: rec.tradeId,
+      values: Object.fromEntries(['tradeId', ...E.SUBJECTIVE].filter(k => rec.values[k] !== undefined).map(k => [k, rec.values[k]])),
+      targets: rec.targets,
+      riskLegs: rec.riskLegs.map(l => ({ id: l.id, sl: l.sl, evidence: l.evidence, note: l.note, userEditedKeys: l.userEditedKeys })),
+      events: rec.events.map(e => ({ id: e.id, kind: e.kind, fillBillIds: e.fillBillIds, userEditedKeys: e.userEditedKeys, ...Object.fromEntries(E.EVENT_NOTES.filter(k => e[k] !== undefined).map(k => [k, e[k]])) })),
+      extensions: savedExt,
+      provenance: {
+        subjectivePatch: true,
+        userEditedKeys: Array.isArray(rec.provenance?.userEditedKeys) ? [...rec.provenance.userEditedKeys] : [],
+        poiSelection: rec.provenance?.poiSelection
+      },
+      updatedAt: rec.updatedAt || ''
+    };
+  }
+  function hasUserReviewContent(patch) {
+    if (!patch || typeof patch !== 'object' || !patch.tradeId) return false;
+    if (Array.isArray(patch.provenance?.userEditedKeys) && patch.provenance.userEditedKeys.length > 0) return true;
+    for (const [k, v] of Object.entries(patch.values || {})) {
+      if (k === 'tradeId') continue;
+      if (Array.isArray(v) ? v.length > 0 : (v !== null && v !== undefined && v !== '')) return true;
+    }
+    const ext = patch.extensions || {};
+    for (const k of ['aiReview', 'finalReview', 'gdocArchive']) {
+      if (ext[k] && typeof ext[k] === 'object' && Object.keys(ext[k]).length > 0) return true;
+    }
+    if (Array.isArray(ext.screenshots) && ext.screenshots.length > 0) return true;
+    if (Array.isArray(ext.removedRows) && ext.removedRows.length > 0) return true;
+    if (Array.isArray(patch.targets) && patch.targets.length > 0) return true;
+    if (Array.isArray(patch.riskLegs) && patch.riskLegs.some(l => (l.userEditedKeys?.length > 0) || l.sl || l.evidence || l.note)) return true;
+    if (Array.isArray(patch.events) && patch.events.some(e => (e.userEditedKeys?.length > 0) || e.reason || e.note || e.kind === 'warning' || e.kind === 'adjust' || e.kind === 'note')) return true;
+    return false;
+  }
+  function normalizeUserSyncPayload(raw) {
+    const empty = {
+      schema: 'trade-review-user-sync',
+      version: 1,
+      updatedAt: '',
+      reviews: {},
+      customTags: { locations: [], signals: [], good: [], mistakes: [] }
+    };
+    if (raw === null || raw === undefined) return empty;
+    if (typeof raw !== 'object' || Array.isArray(raw)) throw Error('同步数据必须是 JSON 对象');
+    if (raw.schema !== undefined && raw.schema !== 'trade-review-user-sync') {
+      throw Error('同步数据 schema 不支持：' + raw.schema);
+    }
+    const reviews = {};
+    if (raw.reviews && typeof raw.reviews === 'object' && !Array.isArray(raw.reviews)) {
+      for (const [tid, patch] of Object.entries(raw.reviews)) {
+        if (!patch || typeof patch !== 'object' || Array.isArray(patch)) continue;
+        const normalizedPatch = extractReviewPatch({ ...patch, tradeId: patch.tradeId || tid });
+        if (patch.updatedAt) normalizedPatch.updatedAt = String(patch.updatedAt);
+        if (hasUserReviewContent(normalizedPatch)) reviews[normalizedPatch.tradeId] = normalizedPatch;
+      }
+    }
+    const srcTags = raw.customTags && typeof raw.customTags === 'object' ? raw.customTags : {};
+    const cleanTagList = list => Array.isArray(list) ? [...new Set(list.map(x => String(x || '').trim()).filter(Boolean))] : [];
+    return {
+      schema: 'trade-review-user-sync',
+      version: 1,
+      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : '',
+      reviews,
+      customTags: {
+        locations: cleanTagList(srcTags.locations),
+        signals: cleanTagList(srcTags.signals),
+        good: cleanTagList(srcTags.good),
+        mistakes: cleanTagList(srcTags.mistakes)
+      }
+    };
+  }
+  function userSyncDigest(payload) {
+    const reviews = Object.fromEntries(Object.entries(payload.reviews || {}).map(([k, v]) => [k, { ...v, updatedAt: '' }]));
+    return E.stable({ reviews, customTags: payload.customTags });
+  }
+  function mergeUserSyncPayloads(localRaw, remoteRaw) {
+    const local = normalizeUserSyncPayload(localRaw);
+    const remote = normalizeUserSyncPayload(remoteRaw);
+    const reviews = {};
+    const allIds = new Set([...Object.keys(local.reviews), ...Object.keys(remote.reviews)]);
+    for (const tid of allIds) {
+      const l = local.reviews[tid], r = remote.reviews[tid];
+      if (l && !r) reviews[tid] = l;
+      else if (r && !l) reviews[tid] = r;
+      else if (l && r) {
+        const lTs = Date.parse(l.updatedAt) || 0, rTs = Date.parse(r.updatedAt) || 0;
+        const [newer, older] = lTs >= rTs ? [l, r] : [r, l];
+        const mergedPatch = extractReviewPatch(E.mergeRecord(newer, older));
+        mergedPatch.updatedAt = newer.updatedAt || older.updatedAt || '';
+        reviews[tid] = mergedPatch;
+      }
+    }
+    const customTags = {};
+    for (const k of ['locations', 'signals', 'good', 'mistakes']) {
+      customTags[k] = [...new Set([...(local.customTags[k] || []), ...(remote.customTags[k] || [])])];
+    }
+    const merged = { schema: 'trade-review-user-sync', version: 1, updatedAt: '', reviews, customTags };
+    const mergedDigest = userSyncDigest(merged);
+    const changedFromRemote = mergedDigest !== userSyncDigest(remote);
+    const changedFromLocal = mergedDigest !== userSyncDigest(local);
+    const lMax = Date.parse(local.updatedAt) || 0, rMax = Date.parse(remote.updatedAt) || 0;
+    merged.updatedAt = (changedFromRemote || changedFromLocal) ? new Date().toISOString() : (lMax >= rMax ? local.updatedAt : remote.updatedAt);
+    return { merged, changedFromRemote, changedFromLocal };
+  }
+
   M.canCompleteReview = canCompleteReview;
   M.entryReference = entryReference;
   M.isTradeReviewed = isTradeReviewed;
@@ -787,6 +922,12 @@
   M.compactHistory = compactHistory;
   M.issueLevel = issueLevel;
   M.computeReviewInsights = computeReviewInsights;
+  M.encodeBase64Utf8 = encodeBase64Utf8;
+  M.decodeBase64Utf8 = decodeBase64Utf8;
+  M.extractReviewPatch = extractReviewPatch;
+  M.hasUserReviewContent = hasUserReviewContent;
+  M.normalizeUserSyncPayload = normalizeUserSyncPayload;
+  M.mergeUserSyncPayloads = mergeUserSyncPayloads;
   if (typeof module === 'object' && module.exports) module.exports = M;
   else root.ReviewTemplate = M;
   if (typeof document === 'undefined') return;
@@ -795,6 +936,9 @@
   if (!form) return;
   const KEY = 'tr-review-template-draft-v2', OLD_KEY = 'tr-review-template-draft-v1', HISTORY = 'tr-review-template-history-v2', REVIEWS = 'tr-review-template-records-v2';
   const CUSTOM_TAGS_KEY = 'tr-review-custom-tags-v1';
+  const GH_SYNC_KEY = 'tr-review-gh-sync-v1';
+  const GH_SYNC_DEFAULT = { repo: 'ktzwei/trade-view', branch: 'main', path: 'data/user-reviews.json', token: '', autoSync: true };
+  let ghSyncPromise = null;
   const byId = id => document.getElementById(id);
   const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   const stamp = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
@@ -960,12 +1104,12 @@
   for (const card of byId('strategy-fields').querySelectorAll('label')) {
     const input = card.querySelector('input'), span = card.querySelector('span');
     const info = PLAIN_ENTRY_MODELS.find(x => x.value === input?.value);
-    if (info && span) span.replaceChildren(el('strong', '', info.label), el('small', '', info.summary));
+    if (info && span) { card.title = info.summary; span.textContent = info.label; }
   }
   for (const card of byId('logic-basic-fields').querySelectorAll('label')) {
     const input = card.querySelector('input'), span = card.querySelector('span');
     const info = PLAIN_EXECUTIONS.find(x => x.value === input?.value);
-    if (info && span) span.replaceChildren(el('strong', '', info.label), el('small', '', info.summary));
+    if (info && span) { card.title = info.summary; span.textContent = info.label; }
   }
   for (const boxId of ['entry-location-fields', 'entry-condition-fields']) {
     const map = boxId === 'entry-location-fields' ? PLAIN_LOCATION_DISPLAY : PLAIN_SIGNAL_DISPLAY;
@@ -1030,6 +1174,26 @@
   }
   renderTfQuickPicks();
 
+  function optionalDrawerCounts(v) {
+    return {
+      htf: [v.marketCondition, v.originalDOL, v.originalPlan, (v.poiTF || []).length > 0, v.dealingRange, v.htfSweep, v.intermediateDOL].filter(Boolean).length,
+      ltfNote: v.logicNotes ? 1 : 0,
+      riskStop: [v.invalidation, v.tpBasis, v.stopTriggerPrice, v.movedSL, v.stopFillPrice].filter(Boolean).length,
+      selfExtra: (Array.isArray(v.psychology) ? v.psychology.length : 0) + (Array.isArray(v.managementIssues) ? v.managementIssues.length : 0) + (v.cause ? 1 : 0)
+    };
+  }
+  function syncOptionalDrawers(v) {
+    const counts = optionalDrawerCounts(v);
+    for (const [id, cnt, text] of [
+      ['htf-detail-badge', counts.htf, counts.htf ? '已填 ' + counts.htf + ' 项' : ''],
+      ['ltf-note-badge', counts.ltfNote, counts.ltfNote ? '已填' : ''],
+      ['risk-stop-badge', counts.riskStop, counts.riskStop ? '已填 ' + counts.riskStop + ' 项' : ''],
+      ['self-extra-badge', counts.selfExtra, counts.selfExtra ? '已填 ' + counts.selfExtra + ' 项' : '']
+    ]) {
+      const badge = byId(id);
+      if (badge) { badge.hidden = cnt === 0; badge.textContent = text; }
+    }
+  }
   function syncTimeframeControls(v) {
     const biasSel = byId('tf-bias-select'), poiSel = byId('tf-poi-select'), execSel = byId('tf-exec-select');
     if (biasSel) {
@@ -1052,12 +1216,6 @@
       const active = preset && E.stable(v.biasTF || []) === E.stable(preset.bias) && E.stable(v.executionTF || []) === E.stable(preset.exec);
       btn.setAttribute('aria-pressed', String(Boolean(active)));
     });
-    const htfBadge = byId('htf-detail-badge');
-    if (htfBadge) {
-      const cnt = [(v.poiTF || []).length > 0, v.dealingRange, v.htfSweep, v.intermediateDOL].filter(Boolean).length;
-      htfBadge.hidden = cnt === 0;
-      htfBadge.textContent = cnt ? '已填 ' + cnt + ' 项' : '';
-    }
     const ltfBadge = byId('ltf-detail-badge');
     if (ltfBadge) {
       const cnt = [v.entrySetupModel, v.ltfEntryPoi, v.sweep, v.signalCandleQuality, v.displacement, v.followThrough, v.trigger, (v.required || []).length > 0, (v.structure || []).length > 0, v.breakLevel].filter(Boolean).length;
@@ -1087,7 +1245,7 @@
     const onlyOther = models.length === 1 && models[0] === 'Other';
     const hasBias = Array.isArray(v.biasTF) && v.biasTF.length > 0;
     const hasZone = Array.isArray(v.poi) && v.poi.some(x => ['Discount', 'Premium', 'Equilibrium'].includes(x));
-    const hasHtfData = hasBias || Boolean(v.htfBias) || hasZone || (Array.isArray(v.entryLocation) && v.entryLocation.length > 0) || Boolean(v.originalPlan);
+    const hasHtfData = hasBias || Boolean(v.htfBias) || hasZone || (Array.isArray(v.entryLocation) && v.entryLocation.length > 0) || Boolean(v.marketCondition) || Boolean(v.originalDOL) || Boolean(v.originalPlan);
     const hasLtfData = (Array.isArray(v.executionTF) && v.executionTF.length > 0) || M.entrySelections(r, 'entryConditions').length > 0 || Boolean(v.logicNotes);
     if (byId('htf-analysis-card')) byId('htf-analysis-card').hidden = (onlyLtf || onlyOther) && !hasHtfData;
     if (byId('ltf-analysis-card')) byId('ltf-analysis-card').hidden = onlyOther && !hasLtfData;
@@ -1749,7 +1907,20 @@
     }
     flatControls().forEach(c => setControl(c, viewValues[c.name]));
     renderRows(); update();
-    if (expandedTradeId !== record.tradeId) { expandedTradeId = record.tradeId; setViewScope(viewScope); }
+    if (expandedTradeId !== record.tradeId) {
+      expandedTradeId = record.tradeId;
+      setViewScope(viewScope);
+      const counts = optionalDrawerCounts(record.values || {});
+      for (const [drawerId, cnt] of [
+        ['htf-detail-drawer', counts.htf],
+        ['ltf-note-drawer', counts.ltfNote],
+        ['risk-stop-detail', counts.riskStop],
+        ['self-extra-drawer', counts.selfExtra]
+      ]) {
+        const d = byId(drawerId);
+        if (d) d.open = cnt > 0;
+      }
+    }
     byId('history-select').value = catalogIndex.has(record.tradeId) ? String(catalogIndex.get(record.tradeId)) : '';
     updateTradeNav();
     if (drawerOpen) renderTradeDrawer();
@@ -1896,11 +2067,7 @@
       localStorage.setItem(KEY, JSON.stringify(record));
       const rawReviews = localStorage.getItem(REVIEWS) || '{}'; let reviews;
       try { reviews = JSON.parse(rawReviews); if (!reviews || Array.isArray(reviews) || typeof reviews !== 'object') throw Error('shape'); } catch (error) { localStorage.setItem(REVIEWS + '-backup-' + Date.now(), rawReviews); reviews = {}; }
-      const savedExt = { removedRows: record.extensions.removedRows || [] };
-      for (const extKey of ['aiReview', 'finalReview', 'gdocArchive', 'screenshots', 'ruleMeta']) {
-        if (record.extensions?.[extKey] !== undefined) savedExt[extKey] = record.extensions[extKey];
-      }
-      reviews[record.tradeId] = { schema: 'trade-review', version: 2, tradeId: record.tradeId, values: Object.fromEntries(['tradeId', ...E.SUBJECTIVE].filter(k => record.values[k] !== undefined).map(k => [k, record.values[k]])), targets: record.targets, riskLegs: record.riskLegs.map(l => ({ id: l.id, sl: l.sl, evidence: l.evidence, note: l.note, userEditedKeys: l.userEditedKeys })), events: record.events.map(e => ({ id: e.id, kind: e.kind, fillBillIds: e.fillBillIds, userEditedKeys: e.userEditedKeys, ...Object.fromEntries(E.EVENT_NOTES.filter(k => e[k] !== undefined).map(k => [k, e[k]])) })), extensions: savedExt, provenance: { subjectivePatch: true, userEditedKeys: record.provenance.userEditedKeys || [], poiSelection: record.provenance.poiSelection }, updatedAt: record.updatedAt };
+      reviews[record.tradeId] = extractReviewPatch(record);
       localStorage.setItem(REVIEWS, JSON.stringify(reviews));
       const idx = catalogIndex.get(record.tradeId);
       if (idx !== undefined) catalog[idx] = E.mergeRecord(reviews[record.tradeId], catalog[idx]);
@@ -2483,6 +2650,7 @@
     syncTagPickers(v);
     syncZonePills(v);
     syncTimeframeControls(v);
+    syncOptionalDrawers(v);
     syncFrameworkVisibility(r);
     renderPlanCandidates(r);
     const formula = entryFormulaText(r), formulaEl = byId('entry-formula-preview');
@@ -2803,6 +2971,7 @@
       }
       applyLibrary(lib);
       catalogStatus('暂无交易');
+      await pullUserReviews({ silent: true });
       // Keep only the public source snapshot, never browser edits or screenshot drafts.
       if (window.isSecureContext && 'caches' in window) {
         const snapshot = new Response(JSON.stringify(lib), { headers: { 'Content-Type': 'application/json' } });
@@ -2958,9 +3127,10 @@
     box.replaceChildren();
     if (!ai || typeof ai !== 'object' || !Object.keys(ai).length) {
       if (badge) { badge.hidden = true; badge.textContent = ''; badge.className = 'ai-diff-badge'; }
-      box.append(el('p', 'ai-empty-hint', '暂无 AI 测评。可在表单末尾复制本笔交易提示词。'));
+      box.hidden = true;
       return;
     }
+    box.hidden = false;
     const qualityDiff = Boolean(v.quality && ai.quality && v.quality !== ai.quality);
     const adherenceDiff = Boolean(v.adherence && ai.adherence && v.adherence !== ai.adherence);
     const bothCompared = Boolean((v.quality && ai.quality) || (v.adherence && ai.adherence));
@@ -3025,6 +3195,7 @@
       restore(next); save(); renderCatalog();
       pulseElement(byId('ai-review-card'));
       notice('已清空本笔的「B. AI 独立评测」，你的自评保持不变。', 'info');
+      maybeAutoSyncGitHub('clear-ai');
     };
     actions.append(clearBtn);
     box.append(actions);
@@ -3177,6 +3348,7 @@
     restore(next); save(); renderCatalog();
     flashButton(byId('save-archive-state'), '✓ 已保存归档状态', 'done', 2200);
     notice('已更新 Google Docs 归档状态：' + (M.ARCHIVE_STATUS_DISPLAY[draftArchive.status] || draftArchive.status), 'success');
+    maybeAutoSyncGitHub('archive');
   });
   byId('screenshot-picker')?.addEventListener('change', async event => {
     const files = [...(event.target.files || [])];
@@ -3227,6 +3399,7 @@
       flashButton(byId('toggle-ai-paste'), '✓ 已保存评测', 'done', 2200);
       pulseElement(byId('ai-review-display'));
       notice('已保存到「B. AI 独立评测」，你的「A. 原始自评」未被覆盖！', 'success');
+      maybeAutoSyncGitHub('ai-review');
     } catch (e) {
       flashButton(byId('apply-ai-paste'), '✕ 格式或对象有误', 'error', 2200);
       notice(e.message, 'error');
@@ -3311,6 +3484,12 @@
       const data = JSON.parse(await file.text());
       if (data.schema === 'trade-review-candles') { const result = M.applyCandles(read(), data); result.record.extensions.candles = data; stage(result.record, '已导入行情，匹配 ' + result.count + ' 根参考 K 线', { confirm: false }); }
       else if (data.schema === 'trade-review-research') { if (data.version !== 2) throw Error('回算版本不支持。'); stage(M.mergeResearch(read(), data.research, data.tradeId), '已导入此交易的回算结果', { confirm: false }); }
+      else if (data.schema === 'trade-review-user-sync') {
+        const localBefore = readLocalUserSyncPayload();
+        const { merged } = mergeUserSyncPayloads(localBefore, data);
+        applyMergedUserSyncPayload(merged, localBefore);
+        notice('已合并导入整库复盘，共 ' + Object.keys(merged.reviews).length + ' 笔。', 'success');
+      }
       else {
         const records = M.importRecords(data).map(r => catalogIndex.has(r.tradeId) ? E.mergeRecord(r, catalog[catalogIndex.get(r.tradeId)]) : r);
         if (records.length === 1) stage(records[0], '已导入 ' + (records[0].values.symbol || '交易'), { confirm: false });
@@ -3369,6 +3548,7 @@
       flashButton(byId('save-review'), '✓ 已保存草稿', 'done', 2200);
       notice('已保存草稿。交易结束后选择自评评级即可完成复盘。', 'info');
     }
+    maybeAutoSyncGitHub('save-review');
   };
   byId('save-and-next').onclick = () => {
     record = read();
@@ -3376,8 +3556,292 @@
     record.values.reviewState = st === 'needs_info' ? 'needs_info' : finalized ? 'reviewed' : 'draft';
     if (!save()) return;
     renderCatalog();
+    maybeAutoSyncGitHub('save-and-next');
     goToNextUnreviewed({ fromSave: true, button: byId('save-and-next') });
   };
+
+  function loadGhConfig() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(GH_SYNC_KEY) || '{}');
+      return {
+        repo: String(parsed.repo || GH_SYNC_DEFAULT.repo).trim() || GH_SYNC_DEFAULT.repo,
+        branch: String(parsed.branch || GH_SYNC_DEFAULT.branch).trim() || GH_SYNC_DEFAULT.branch,
+        path: String(parsed.path || GH_SYNC_DEFAULT.path).trim() || GH_SYNC_DEFAULT.path,
+        token: typeof parsed.token === 'string' ? parsed.token.trim() : '',
+        autoSync: parsed.autoSync !== false
+      };
+    } catch (e) { return { ...GH_SYNC_DEFAULT }; }
+  }
+  function saveGhConfig(cfg) {
+    try { localStorage.setItem(GH_SYNC_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+  function renderGhConfigControls(cfg = loadGhConfig()) {
+    if (byId('gh-repo')) byId('gh-repo').value = cfg.repo;
+    if (byId('gh-branch')) byId('gh-branch').value = cfg.branch;
+    if (byId('gh-path')) byId('gh-path').value = cfg.path;
+    if (byId('gh-token')) byId('gh-token').value = cfg.token;
+    if (byId('gh-auto-sync')) byId('gh-auto-sync').checked = Boolean(cfg.autoSync);
+    const badge = byId('gh-sync-badge');
+    if (badge) badge.textContent = cfg.token ? (cfg.autoSync ? '自动读写' : '手动读写') : '只读';
+  }
+  function setGhSyncState(state, message) {
+    const btn = byId('github-sync-btn'), statusEl = byId('gh-sync-status');
+    if (btn) {
+      btn.classList.remove('is-synced', 'is-syncing', 'is-sync-error');
+      if (state === 'synced') btn.classList.add('is-synced');
+      else if (state === 'syncing') btn.classList.add('is-syncing');
+      else if (state === 'error') btn.classList.add('is-sync-error');
+    }
+    if (statusEl && message !== undefined) statusEl.textContent = message;
+  }
+  function readLocalUserSyncPayload() {
+    let reviews = {};
+    try {
+      const parsed = JSON.parse(localStorage.getItem(REVIEWS) || '{}');
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) reviews = parsed;
+    } catch (e) {}
+    return normalizeUserSyncPayload({
+      schema: 'trade-review-user-sync',
+      version: 1,
+      updatedAt: '',
+      reviews,
+      customTags: loadCustomTags()
+    });
+  }
+  function applyMergedUserSyncPayload(payload, prevLocal = null) {
+    const clean = normalizeUserSyncPayload(payload);
+    try {
+      localStorage.setItem(REVIEWS, JSON.stringify(clean.reviews));
+    } catch (e) {
+      notice('写入本地复盘索引失败：' + e.message, 'error');
+    }
+    saveCustomTags(clean.customTags);
+    hydrateCustomCheckboxes();
+    renderTagPickers();
+    syncCustomTagManagerButtons();
+    for (const [tid, patch] of Object.entries(clean.reviews)) {
+      const idx = catalogIndex.get(tid);
+      if (idx !== undefined) catalog[idx] = E.mergeRecord(patch, catalog[idx]);
+    }
+    renderCatalog();
+    const curId = record?.tradeId;
+    const prevCur = prevLocal?.reviews?.[curId];
+    if (curId && clean.reviews[curId] && (!prevCur || E.stable(clean.reviews[curId]) !== E.stable(prevCur))) {
+      const base = catalogIndex.has(curId) ? catalog[catalogIndex.get(curId)] : read();
+      restore(E.mergeRecord(clean.reviews[curId], base));
+    } else {
+      syncTagPickers(read().values);
+    }
+  }
+  function parseRepoSlug(repoStr) {
+    const parts = String(repoStr || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').split('/').filter(Boolean);
+    if (parts.length !== 2) throw Error('仓库格式应为 owner/repo，例如 ktzwei/trade-view');
+    return { owner: parts[0], repo: parts[1] };
+  }
+  function encodeRepoPath(pathStr) {
+    return String(pathStr || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  }
+  async function fetchRemoteUserReviews(cfg, { preferApi = false, bust = false } = {}) {
+    const encodedPath = encodeRepoPath(cfg.path);
+    if (cfg.token && preferApi) {
+      const { owner, repo } = parseRepoSlug(cfg.repo);
+      const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(cfg.branch)}`;
+      const res = await fetch(url, {
+        cache: 'no-store',
+        headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }
+      });
+      if (res.status === 404) return { exists: false, sha: null, payload: normalizeUserSyncPayload(null) };
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) throw Error('GitHub Token 无效或缺少仓库 Contents 权限 (HTTP ' + res.status + ')');
+        throw Error('读取 GitHub 失败 (HTTP ' + res.status + ')');
+      }
+      const meta = await res.json();
+      const text = decodeBase64Utf8(meta.content || '');
+      const parsed = text.trim() ? JSON.parse(text) : null;
+      return { exists: true, sha: meta.sha || null, payload: normalizeUserSyncPayload(parsed) };
+    }
+    const url = cfg.path + (bust ? (cfg.path.includes('?') ? '&' : '?') + 't=' + Date.now() : '');
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (res.status === 404) return { exists: false, sha: null, payload: normalizeUserSyncPayload(null) };
+    if (!res.ok) throw Error('读取云端复盘文件失败 (HTTP ' + res.status + ')');
+    const parsed = await res.json();
+    return { exists: true, sha: null, payload: normalizeUserSyncPayload(parsed) };
+  }
+  async function pullUserReviews({ silent = true, bust = false } = {}) {
+    const cfg = loadGhConfig();
+    try {
+      let remote;
+      try {
+        remote = await fetchRemoteUserReviews(cfg, { preferApi: Boolean(cfg.token), bust });
+      } catch (apiErr) {
+        if (!cfg.token) throw apiErr;
+        remote = await fetchRemoteUserReviews(cfg, { preferApi: false, bust });
+      }
+      const localBefore = readLocalUserSyncPayload();
+      const { merged, changedFromLocal } = mergeUserSyncPayloads(localBefore, remote.payload);
+      if (changedFromLocal) applyMergedUserSyncPayload(merged, localBefore);
+      const count = Object.keys(merged.reviews).length;
+      setGhSyncState('synced', `已拉取云端复盘 · ${count} 笔 · ${shortTime()}`);
+      return { ok: true, count, changedFromLocal };
+    } catch (err) {
+      setGhSyncState('error', '拉取云端复盘失败：' + err.message);
+      if (!silent) notice('拉取云端复盘失败：' + err.message, 'error');
+      return { ok: false, error: err.message };
+    }
+  }
+  async function putRemoteUserReviews(cfg, payload, sha) {
+    const { owner, repo } = parseRepoSlug(cfg.repo);
+    const encodedPath = encodeRepoPath(cfg.path);
+    const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+    const count = Object.keys(payload.reviews || {}).length;
+    const body = {
+      message: `Update user trade reviews (${count} trades)`,
+      content: encodeBase64Utf8(JSON.stringify(payload, null, 2) + '\n'),
+      branch: cfg.branch,
+      ...(sha ? { sha } : {})
+    };
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        Authorization: 'Bearer ' + cfg.token,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (res.status === 409) {
+      const err = Error('SHA_CONFLICT');
+      err.status = 409;
+      throw err;
+    }
+    if (!res.ok) {
+      let detail = '';
+      try { detail = (await res.json())?.message || ''; } catch (e) {}
+      if (res.status === 401 || res.status === 403) throw Error('GitHub Token 无效或缺少 Contents 写权限 (HTTP ' + res.status + ')');
+      if (res.status === 404) throw Error('未找到仓库或分支：' + cfg.repo + '@' + cfg.branch);
+      throw Error((detail || 'GitHub 写入失败') + ' (HTTP ' + res.status + ')');
+    }
+    return await res.json();
+  }
+  function openGhSyncPanel() {
+    const more = byId('more-tools'), box = byId('github-sync-box');
+    if (more) more.open = true;
+    if (box) box.open = true;
+    byId('gh-token')?.focus();
+  }
+  async function runGhSyncOnce({ interactive = false, reason = '' } = {}) {
+    const cfg = loadGhConfig();
+    if (!cfg.token) {
+      if (interactive) {
+        openGhSyncPanel();
+        notice('请先填写 GitHub Token 以开启自动同步（只读拉取已可用）。', 'info');
+      }
+      return { ok: false, skipped: 'no_token' };
+    }
+    if (meaningful(read())) save();
+    const btn = byId('github-sync-btn');
+    setGhSyncState('syncing', '正在同步到 GitHub…');
+    if (btn) btn.textContent = '☁️ 同步中…';
+    try {
+      let attempt = 0;
+      while (attempt < 2) {
+        attempt += 1;
+        const remote = await fetchRemoteUserReviews(cfg, { preferApi: true, bust: true });
+        const localBefore = readLocalUserSyncPayload();
+        const { merged, changedFromRemote, changedFromLocal } = mergeUserSyncPayloads(localBefore, remote.payload);
+        if (changedFromLocal) applyMergedUserSyncPayload(merged, localBefore);
+        if (!changedFromRemote && remote.exists) {
+          const count = Object.keys(merged.reviews).length;
+          setGhSyncState('synced', `已是最新 · ${count} 笔 · ${shortTime()}`);
+          if (btn) { btn.textContent = '☁️ 同步 GitHub'; flashButton(btn, '✓ 已同步', 'done', 1800); }
+          if (interactive) notice('GitHub 复盘已同步，共 ' + count + ' 笔（无需新提交）。', 'success');
+          return { ok: true, pushed: false, count };
+        }
+        try {
+          await putRemoteUserReviews(cfg, merged, remote.sha);
+          const count = Object.keys(merged.reviews).length;
+          setGhSyncState('synced', `已提交到 GitHub · ${count} 笔 · ${shortTime()}`);
+          if (btn) { btn.textContent = '☁️ 同步 GitHub'; flashButton(btn, '✓ 已同步 GitHub', 'done', 2000); }
+          if (interactive) notice('已同步到 GitHub（共 ' + count + ' 笔复盘）。', 'success');
+          return { ok: true, pushed: true, count };
+        } catch (err) {
+          if (err.status === 409 && attempt < 2) continue;
+          throw err;
+        }
+      }
+    } catch (err) {
+      setGhSyncState('error', '同步失败：' + err.message);
+      if (btn) { btn.textContent = '☁️ 同步 GitHub'; flashButton(btn, '✕ 同步失败', 'error', 2400); }
+      notice('GitHub 同步失败：' + err.message + (reason ? '（本地已保存）' : ''), 'error');
+      return { ok: false, error: err.message };
+    }
+  }
+  function syncUserReviewsWithGitHub(opts = {}) {
+    const task = (ghSyncPromise || Promise.resolve()).catch(() => {}).then(() => runGhSyncOnce(opts));
+    ghSyncPromise = task;
+    return task;
+  }
+  function maybeAutoSyncGitHub(reason) {
+    const cfg = loadGhConfig();
+    if (!cfg.token || !cfg.autoSync) return;
+    syncUserReviewsWithGitHub({ interactive: false, reason });
+  }
+  function readGhConfigFromControls() {
+    const prev = loadGhConfig();
+    return {
+      repo: String(byId('gh-repo')?.value || prev.repo).trim() || GH_SYNC_DEFAULT.repo,
+      branch: String(byId('gh-branch')?.value || prev.branch).trim() || GH_SYNC_DEFAULT.branch,
+      path: String(byId('gh-path')?.value || prev.path).trim() || GH_SYNC_DEFAULT.path,
+      token: String(byId('gh-token')?.value ?? prev.token).trim(),
+      autoSync: byId('gh-auto-sync') ? Boolean(byId('gh-auto-sync').checked) : prev.autoSync
+    };
+  }
+  byId('github-sync-btn')?.addEventListener('click', () => {
+    const cfg = loadGhConfig();
+    if (!cfg.token) {
+      openGhSyncPanel();
+      notice('请先在「更多 → GitHub 云同步」填写 Token（仅存本地浏览器）。', 'info');
+      return;
+    }
+    syncUserReviewsWithGitHub({ interactive: true, reason: 'manual' });
+  });
+  byId('save-gh-config')?.addEventListener('click', () => {
+    try {
+      const cfg = readGhConfigFromControls();
+      parseRepoSlug(cfg.repo);
+      saveGhConfig(cfg);
+      renderGhConfigControls(cfg);
+      flashButton(byId('save-gh-config'), '✓ 已保存配置', 'done', 1800);
+      setGhSyncState(cfg.token ? 'synced' : 'idle', cfg.token ? '配置已保存 · 可点击立即同步' : '只读模式（未设置 Token）');
+      notice('GitHub 同步配置已保存到当前浏览器。', 'success');
+    } catch (err) {
+      flashButton(byId('save-gh-config'), '✕ 格式有误', 'error', 2000);
+      notice(err.message, 'error');
+    }
+  });
+  byId('run-gh-sync')?.addEventListener('click', async () => {
+    const cfg = readGhConfigFromControls();
+    saveGhConfig(cfg);
+    renderGhConfigControls(cfg);
+    await syncUserReviewsWithGitHub({ interactive: true, reason: 'manual-panel' });
+  });
+  byId('clear-gh-token')?.addEventListener('click', () => {
+    const cfg = { ...loadGhConfig(), token: '' };
+    saveGhConfig(cfg);
+    renderGhConfigControls(cfg);
+    setGhSyncState('idle', '已清除本地 Token，当前为只读拉取模式');
+    flashButton(byId('clear-gh-token'), '✓ 已清除', 'done', 1800);
+    notice('已从当前浏览器清除 GitHub Token。', 'info');
+  });
+  byId('export-user-sync')?.addEventListener('click', () => {
+    if (meaningful(read())) save();
+    const payload = readLocalUserSyncPayload();
+    payload.updatedAt = new Date().toISOString();
+    download('trade-review-user-sync.json', payload);
+    flashButton(byId('export-user-sync'), '✓ 已导出整库', 'done', 2000);
+    notice('已导出整库复盘（共 ' + Object.keys(payload.reviews).length + ' 笔，可直接用于换设备导入合并）。', 'success');
+  });
+  renderGhConfigControls();
 
   try {
     const raw = localStorage.getItem(KEY), old = localStorage.getItem(OLD_KEY);

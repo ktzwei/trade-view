@@ -315,7 +315,7 @@ test('15 & 16. Insights deduplicate multi-tag losses, enforce >=10 sample rankin
   assert.ok('evaluationDiffStats' in ins && 'managementBiasStats' in ins && 'reverseSignalStats' in ins && 'defenseBalanceStats' in ins && 'fixedVsActualStats' in ins && 'postDolRiskStats' in ins);
 
   // Cache version & workflow entry links
-  for (const asset of ['review-template.css?v=3.2', 'review-template-model.js?v=3.0', 'review-template-engine.js?v=3.0', 'review-template-chart.js?v=3.0', 'review-template.js?v=3.2']) {
+  for (const asset of ['review-template.css?v=3.3', 'review-template-model.js?v=3.0', 'review-template-engine.js?v=3.0', 'review-template-chart.js?v=3.0', 'review-template.js?v=3.3']) {
     assert.ok(html.includes(asset), 'missing versioned asset ' + asset);
   }
   for (const doc of ['1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4', '16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU', 'ktzwei.github.io/trade-dashboard', '1N93uZxN2l1C-Y2wO8vdgqx0MLOJ1i0w7DxSHNyjEo1A']) {

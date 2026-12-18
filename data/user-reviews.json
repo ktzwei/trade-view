@@ -1,0 +1,12 @@
+{
+  "schema": "trade-review-user-sync",
+  "version": 1,
+  "updatedAt": "",
+  "reviews": {},
+  "customTags": {
+    "locations": [],
+    "signals": [],
+    "good": [],
+    "mistakes": []
+  }
+}

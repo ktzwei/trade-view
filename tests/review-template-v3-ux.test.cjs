@@ -415,3 +415,30 @@ test('OKX references never infer original prices from later orders or overwrite 
   assert.equal(UI.entryReference([{ ...opening, state: 'canceled' }], 'initialTp').canceled, true);
   assert.equal(UI.entryReference([{ ...opening, initialSl: '' }], 'initialSl'), null);
 });
+
+test('streamlined layout keeps SL/TP metrics in section-1, folds unused fields with badges, and compacts AI/archive cards', () => {
+  const sec1 = html.slice(html.indexOf('id="section-1"'), html.indexOf('id="section-3"'));
+  assert.match(sec1, /class="derived-grid"[\s\S]*id="target-r"[\s\S]*id="computed-risk"/);
+
+  const htfDrawer = html.slice(html.indexOf('id="htf-detail-drawer"'), html.indexOf('id="ltf-analysis-card"'));
+  for (const token of ['id="htf-detail-badge"', 'name="marketCondition"', 'id="htf-dol-fields"', 'id="htf-notes-field"']) {
+    assert.ok(htfDrawer.includes(token), 'expected in #htf-detail-drawer: ' + token);
+  }
+
+  const ltfDrawer = html.slice(html.indexOf('id="ltf-note-drawer"'), html.indexOf('id="section-2"'));
+  assert.ok(ltfDrawer.includes('id="ltf-note-badge"') && ltfDrawer.includes('id="ltf-notes-field"'));
+
+  const stopDrawer = html.slice(html.indexOf('id="risk-stop-detail"'), html.indexOf('id="entry-formula-preview"'));
+  for (const token of ['id="risk-stop-badge"', 'name="invalidation"', 'id="tp-basis-field"']) {
+    assert.ok(stopDrawer.includes(token), 'expected in #risk-stop-detail: ' + token);
+  }
+
+  const selfDrawer = html.slice(html.indexOf('id="self-extra-drawer"'), html.indexOf('id="ai-review-card"'));
+  for (const token of ['id="self-extra-badge"', 'id="psychology-fields"', 'id="management-issue-fields"', 'name="cause"']) {
+    assert.ok(selfDrawer.includes(token), 'expected in #self-extra-drawer: ' + token);
+  }
+
+  const conclusionTail = html.slice(html.indexOf('id="ai-review-card"'), html.indexOf('id="section-5"'));
+  assert.doesNotMatch(conclusionTail, /class="ai-coach-bar/);
+  assert.ok(conclusionTail.includes('compact-bar-card'));
+});
