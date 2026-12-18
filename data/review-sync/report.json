@@ -1,14 +1,14 @@
 {
   "schema": "trade-review-sync-report",
   "version": 1,
-  "asofMs": 1797571800000,
+  "asofMs": 1797573600000,
   "mode": "refresh",
   "networkErrors": [],
   "orders": {},
   "published": false,
   "schedulerChanged": false,
   "lastRefresh": {
-    "asofMs": 1797570000000,
+    "asofMs": 1797571800000,
     "networkErrors": [],
     "marketErrors": [],
     "fundingCoverage": {
@@ -24,9 +24,9 @@
         }
       ],
       "terminalShortPage": true,
-      "startMs": 1789880400000,
-      "endMs": 1797570000000,
-      "queriedAtUtc": "2026-12-18T05:00:00.000Z",
+      "startMs": 1789882200000,
+      "endMs": 1797571800000,
+      "queriedAtUtc": "2026-12-18T05:30:00.000Z",
       "endpoint": "/api/v5/account/bills-archive",
       "type": "8",
       "retentionNote": "Conservative 89-day covered window; older trades remain unknown."
@@ -69,9 +69,9 @@
       }
     ],
     "terminalShortPage": true,
-    "startMs": 1789882200000,
-    "endMs": 1797571800000,
-    "queriedAtUtc": "2026-12-18T05:30:00.000Z",
+    "startMs": 1789884000000,
+    "endMs": 1797573600000,
+    "queriedAtUtc": "2026-12-18T06:00:00.000Z",
     "endpoint": "/api/v5/account/bills-archive",
     "type": "8",
     "retentionNote": "Conservative 89-day covered window; older trades remain unknown."
@@ -87,7 +87,7 @@
     {
       "tradeId": "OKX-XAU-USDT-SWAP-1797524453131",
       "plainBytes": 80732,
-      "gzipBytes": 15338,
+      "gzipBytes": 15336,
       "priceRows": 1519,
       "markRows": 79,
       "complete": {
@@ -96,26 +96,26 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-EWY-USDT-SWAP-1797475601547",
-      "plainBytes": 231336,
-      "gzipBytes": 41324,
-      "priceRows": 3044,
-      "markRows": 1604,
+      "plainBytes": 234300,
+      "gzipBytes": 41887,
+      "priceRows": 3074,
+      "markRows": 1634,
       "complete": {
         "price": true,
         "mark": true,
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-QQQ-USDT-SWAP-1797451444389",
       "plainBytes": 152434,
-      "gzipBytes": 31081,
+      "gzipBytes": 31082,
       "priceRows": 2251,
       "markRows": 811,
       "complete": {
@@ -124,7 +124,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-HYPE-USDT-SWAP-1797391709960",
@@ -138,7 +138,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-JP225-USDT-SWAP-1797367814983",
@@ -152,7 +152,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-ETH-USDT-SWAP-1797347716231",
@@ -166,7 +166,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-QQQ-USDT-SWAP-1797343226760",
@@ -180,7 +180,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-XAU-USDT-SWAP-1796997524278",
@@ -194,26 +194,26 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
-      "plainBytes": 367810,
-      "gzipBytes": 67159,
-      "priceRows": 5119,
-      "markRows": 2279,
+      "plainBytes": 370774,
+      "gzipBytes": 67702,
+      "priceRows": 5149,
+      "markRows": 2309,
       "complete": {
         "price": false,
         "mark": false,
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
       "plainBytes": 244888,
-      "gzipBytes": 62510,
+      "gzipBytes": 62509,
       "priceRows": 3183,
       "markRows": 1743,
       "complete": {
@@ -222,12 +222,12 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
       "plainBytes": 188060,
-      "gzipBytes": 29979,
+      "gzipBytes": 29978,
       "priceRows": 2772,
       "markRows": 1332,
       "complete": {
@@ -236,7 +236,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
@@ -250,7 +250,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
@@ -264,7 +264,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
@@ -278,12 +278,12 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
       "plainBytes": 481424,
-      "gzipBytes": 52425,
+      "gzipBytes": 52423,
       "priceRows": 6185,
       "markRows": 4273,
       "complete": {
@@ -292,12 +292,12 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
       "plainBytes": 449168,
-      "gzipBytes": 66289,
+      "gzipBytes": 66288,
       "priceRows": 6887,
       "markRows": 2960,
       "complete": {
@@ -306,12 +306,12 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-ZEC-USDT-SWAP-1796564523597",
       "plainBytes": 726725,
-      "gzipBytes": 181513,
+      "gzipBytes": 181511,
       "priceRows": 9957,
       "markRows": 4715,
       "complete": {
@@ -320,12 +320,12 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
       "plainBytes": 759985,
-      "gzipBytes": 183896,
+      "gzipBytes": 183898,
       "priceRows": 11292,
       "markRows": 4057,
       "complete": {
@@ -334,7 +334,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
@@ -348,12 +348,12 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
       "plainBytes": 734553,
-      "gzipBytes": 81518,
+      "gzipBytes": 81521,
       "priceRows": 10727,
       "markRows": 5372,
       "complete": {
@@ -362,7 +362,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
@@ -376,7 +376,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
@@ -390,12 +390,12 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-TTWO-USDT-SWAP-1795015089724",
       "plainBytes": 1616096,
-      "gzipBytes": 193434,
+      "gzipBytes": 193433,
       "priceRows": 31493,
       "markRows": 1086,
       "complete": {
@@ -404,12 +404,12 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-HYPE-USDT-SWAP-1795013109206",
       "plainBytes": 1940681,
-      "gzipBytes": 461831,
+      "gzipBytes": 461832,
       "priceRows": 34850,
       "markRows": 4381,
       "complete": {
@@ -418,7 +418,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-CL-USDT-SWAP-1795009720740",
@@ -432,7 +432,7 @@
         "actualPrice": true,
         "actualMark": true
       },
-      "asofMs": 1797571800000
+      "asofMs": 1797573600000
     },
     {
       "tradeId": "OKX-CL-USDT-SWAP-1794944655056",
@@ -995,8 +995,8 @@
       "asofMs": 1790782213249
     }
   ],
-  "totalPlainBytes": 120002224,
-  "totalGzipBytes": 23390995,
+  "totalPlainBytes": 120008152,
+  "totalGzipBytes": 23392098,
   "docPendingMappings": [
     {
       "text": "1｜ETH/USDT Long｜2026年9月13日–9月15日｜+2.30R",
