@@ -150,13 +150,13 @@ test('mergeUserSyncPayloads resolves disjoint merges, newer-wins conflicts, expl
   assert.equal(noop.changedFromLocal, false);
 });
 
-test('data/user-reviews.json exists and passes normalizeUserSyncPayload', () => {
+test('normalizing data/user-reviews.json preserves all synced reviews', () => {
   const filePath = path.join(root, 'data/user-reviews.json');
   assert.ok(fs.existsSync(filePath), 'missing data/user-reviews.json');
   const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   const normalized = UI.normalizeUserSyncPayload(parsed);
   assert.equal(normalized.schema, 'trade-review-user-sync');
-  assert.deepEqual(normalized.reviews, {});
+  assert.deepEqual(JSON.parse(JSON.stringify(normalized)), parsed);
 });
 
 test('HTML includes GitHub sync controls without name attributes and JS never exports GH_SYNC_KEY', () => {

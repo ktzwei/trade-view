@@ -1164,6 +1164,7 @@
   function definitionField(def, row = false) {
     const choice = def.type === 'multi' || def.type === 'radio', label = el(choice ? 'fieldset' : 'label', choice ? 'choice-field' : '');
     label.append(el(choice ? 'legend' : 'span', '', def.label));
+    if (def.multiple) label.firstChild.append(el('small','','多选'));
     if (choice) {
       const choices = el('div', 'choices');
       for (const [value, title] of options(def.options)) {
@@ -1187,7 +1188,7 @@
   mount('basic-fields',M.FIELDS.basic.filter(f=>f.name!=='tradeCategory'));
   mount('sl-basis-field', [{name:'invalidation',label:'止损依据',type:'select',options:['摆动高低点外','清扫极值外','信号 K 线外','POI 区域外','固定金额 / 比例','其他','不明确']}]);
   mount('tp-basis-field', [{name:'tpBasis',label:'止盈依据',type:'select',options:['前高 / 前低','目标流动性','反向关键区域','固定盈亏比','跟踪止盈','其他','不明确']}]);
-  mount('management-actions', [{name:'actionsTaken',label:'持仓',type:'multi',options:['全程未干预','推保本','移动止损','提前平仓','分批止盈','加仓','扩大止损','修改止盈']}]);
+  mount('management-actions', [{name:'actionsTaken',label:'持仓管理',multiple:true,type:'multi',options:['全程未干预','推保本','移动止损','提前平仓','分批止盈','加仓','扩大止损','修改止盈']}]);
   mount('risk-stop-fields',M.FIELDS.risk.filter(f=>['stopTriggerPrice','movedSL','stopFillPrice'].includes(f.name)));
   mount('risk-fields',M.FIELDS.risk.filter(f=>!['originalPlan','tpBasis','stopTriggerPrice','movedSL','stopFillPrice'].includes(f.name)));
   mount('htf-notes-field',M.FIELDS.risk.filter(f=>f.name==='originalPlan').map(f=>({...f,label:'大周期备注（可选）'})));
@@ -1197,11 +1198,11 @@
   mount('ltf-model-fields',M.FIELDS.logic.filter(f=>['entrySetupModel','ltfEntryPoi'].includes(f.name)));
   mount('ltf-pa-fields',M.FIELDS.logic.filter(f=>['signalCandleQuality','followThrough','breakLevel','closeConfirmation'].includes(f.name)));
   mount('strategy-fields',[{name:'reviewModels',type:'multi',label:'分析方式',options:PLAIN_ENTRY_MODELS.slice(0,3).map(x=>[x.value,x.short]),tips:Object.fromEntries(PLAIN_ENTRY_MODELS.map(x=>[x.value,x.summary]))}]);
-  mount('pullback-field',[{name:'pullback',type:'radio',label:'回调',options:[['','未选'],'主波段 50%','局部波段 50%','信号 K 50%','OTE','其他']}]);
+  mount('pullback-field',[{name:'pullback',type:'radio',label:'回调参考',options:[['','未选'],'主波段 50%','局部波段 50%','信号 K 50%','OTE','其他']}]);
   mount('entry-location-fields',[{name:'entryLocation',type:'multi',label:'位置标签',options:PLAIN_LOCATIONS}]);
-  mount('logic-basic-fields',[{name:'entryMethods',type:'multi',label:'入场',options:Object.entries(PLAIN_EXECUTION_DISPLAY),tips:Object.fromEntries(PLAIN_EXECUTIONS.map(x=>[x.value,x.summary]))}]);
+  mount('logic-basic-fields',[{name:'entryMethods',type:'multi',label:'入场方式',options:Object.entries(PLAIN_EXECUTION_DISPLAY),tips:Object.fromEntries(PLAIN_EXECUTIONS.map(x=>[x.value,x.summary]))}]);
   mount('reference-model-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'历史 / 通用模型标签',options:f.options.filter(([key])=>!['HTF POI','Single TF','直接小周期做'].includes(key))})));
-  mount('entry-condition-fields',[{name:'entryConditions',type:'multi',label:'依据',options:Object.entries(PLAIN_SIGNAL_DISPLAY)}]);
+  mount('entry-condition-fields',[{name:'entryConditions',type:'multi',label:'入场依据',multiple:true,options:Object.entries(PLAIN_SIGNAL_DISPLAY)}]);
   mount('legacy-entry-fields',M.FIELDS.logic.filter(f=>f.name==='entryModel'));
   mount('timeframe-fields',M.FIELDS.logic.filter(f=>['biasTF','poiTF','executionTF'].includes(f.name)));
   mount('logic-advanced-fields',M.FIELDS.logic.filter(f=>!['entryModel','entrySetupModel','entryLocation','entryMethods','reviewModels','entryConditions','biasTF','poiTF','executionTF','dealingRange','htfSweep','originalDOL','intermediateDOL','ltfEntryPoi','signalCandleQuality','followThrough','breakLevel','closeConfirmation','logicNotes'].includes(f.name)));
@@ -1271,7 +1272,6 @@
       if (value && ![...sel.options].some(o=>o.value === value)) sel.append(new Option(value,value));
       sel.value = value;
     }
-    byId('tf-quick-picks').hidden = Boolean(v.reviewModels?.length || v.reviewModel || v.biasTF?.length || v.executionTF?.length);
     const ltfBadge = byId('ltf-detail-badge');
     if (ltfBadge) {
       const cnt = [v.entrySetupModel, v.ltfEntryPoi, v.sweep, v.signalCandleQuality, v.displacement, v.followThrough, v.trigger, (v.required || []).length > 0, (v.structure || []).length > 0, v.breakLevel].filter(Boolean).length;
@@ -1294,11 +1294,23 @@
     sel.addEventListener('change', applyTfSelect);
   }
 
+  const tfToggle = byId('tf-toggle');
+  tfToggle.onclick = () => {
+    tfToggle.setAttribute('aria-expanded', String(byId('tf-options').hidden));
+    syncFrameworkVisibility(record);
+  };
   function syncFrameworkVisibility(r) {
     const v = r.values, models = M.entrySelections(r, 'reviewModels');
     const onlySingle = models.includes('Single TF') && !models.includes('HTF POI');
     const onlyLtf = models.includes('直接小周期做') && !models.includes('HTF POI');
     const unset = !models.length && !v.biasTF?.length && !v.executionTF?.length;
+    if (tfToggle.dataset.trade !== r.tradeId || !unset) tfToggle.setAttribute('aria-expanded', 'false');
+    tfToggle.dataset.trade = r.tradeId;
+    const custom = tfToggle.getAttribute('aria-expanded') === 'true';
+    tfToggle.hidden = !unset;
+    tfToggle.textContent = custom ? '快捷周期' : '自选周期';
+    byId('tf-quick-picks').hidden = !unset || custom;
+    byId('tf-options').hidden = unset && !custom;
     byId('tf-bias-wrap').hidden = unset || onlySingle || onlyLtf;
     byId('tf-exec-select').parentElement.hidden = unset;
     byId('exec-label').textContent = onlySingle ? '分析周期' : onlyLtf ? '执行周期' : '小周期';
@@ -1556,12 +1568,18 @@
   function renderSummary(r, s) {
     const v = r.values, a = s.research.actual || {}, account = s.research.account || {}, net = account.netR ?? s.cost.net, after = account.afterFeesR ?? s.cost.beforeFunding, recorded = M.n(v.actualR), actual = net ?? after ?? recorded;
     const summary = byId('summary-line'), empty = M.noFill(v);
-    const label = net != null ? '净' : after != null ? '未含资金费 ' : '';
-    const result = empty ? '未成交' : v.status !== 'closed' ? displayValue('status', v.status)
-      : actual == null ? 'R 未知' : label + (actual > 0 ? '+' : '') + M.rText(actual);
-    summary.replaceChildren(el('span','', price(v.entry) + ' → ' + price(v.exit)),
-      el('span','', 'MFE / MAE  ' + metric(a.mfe) + ' / ' + metric(a.mae)),
-      el('strong',actual > 0 ? 'is-win' : actual < 0 ? 'is-loss' : '', result));
+    const closed = !empty && v.status === 'closed';
+    byId('result-name').textContent = !closed ? '交易状态' : net != null ? '净盈亏' : after != null ? '盈亏 · 未含资金费' : '实际盈亏 R';
+    summary.textContent = empty ? '未成交' : !closed ? displayValue('status', v.status)
+      : actual == null ? '未知' : (actual > 0 ? '+' : '') + M.rText(actual);
+    summary.className = !closed ? '' : actual > 0 ? 'is-win' : actual < 0 ? 'is-loss' : '';
+    byId('plan-actual-entry').textContent = !empty && M.n(v.entry) > 0 ? price(v.entry) : '—';
+    byId('trade-exit').textContent = closed && M.n(v.exit) > 0 ? price(v.exit) : '—';
+    for (const key of ['mfe','mae']) {
+      const value = metric(a[key]);
+      byId(key+'-name').textContent = key.toUpperCase() + (value.includes('区间') ? ' · 区间' : '');
+      byId('trade-'+key).textContent = value.replace('（区间）','');
+    }
     const mins = Math.floor((E.tradeTime(r,'exitTime') - E.tradeTime(r,'entryTime')) / 60000);
     const held = v.entryTime && v.exitTime && mins >= 0 ? Math.floor(mins / 60) + '时' + mins % 60 + '分' : '';
     byId('cost-info').textContent = [displayValue('status',v.status),time(v.entryTime),time(v.exitTime),held,
@@ -1596,7 +1614,9 @@
       const sym = v.symbol === 'other' ? (v.customSymbol || '其他') : (v.symbol || v.instrument || '');
       const dir = v.direction === 'Long' ? '做多' : v.direction === 'Short' ? '做空' : '';
       const dt = v.entryTime ? v.entryTime.slice(5, 16).replace('T', ' ') : '';
-      labelEl.textContent = sym ? [sym, dir, dt].filter(Boolean).join(' · ') : (catalog.length ? '选择一笔交易（共 ' + catalog.length + ' 笔）' : catalogLabel);
+      labelEl.replaceChildren(el('b','',sym || (catalog.length ? '选择一笔交易' : catalogLabel)));
+      if (dir) labelEl.firstChild.append(el('em',v.direction,dir));
+      if (dt) labelEl.append(el('time','',dt));
     }
     if (byId('prev-trade')) byId('prev-trade').disabled = !catalog.length;
     if (byId('next-unreviewed')) byId('next-unreviewed').disabled = !catalog.length;
@@ -2345,10 +2365,9 @@
     if (!ref) return;
     const matches = M.n(value) === M.n(ref.price);
     const source = ref.modified ? 'OKX 首见价（曾改）' : 'OKX 开仓委托';
-    row.append(el('span', '', source), el('strong', '', ref.price));
-    if (ref.canceled) row.append(el('span', '', '已撤'));
-    if (matches) row.append(el('span', '', '✓ 一致'));
-    else {
+    row.append(el('span', '', (matches ? '✓ ' : '') + source + (matches ? '一致' : '') + (ref.canceled ? ' · 已撤' : '')));
+    if (!matches) {
+      row.append(el('strong', '', ref.price));
       const btn = el('button', M.n(value) > 0 ? 'differs' : '', M.n(value) > 0 ? '改用此价' : '填入');
       btn.type = 'button';
       btn.setAttribute('aria-label', (field === 'initialSL' ? '止损' : '止盈') + '填入 OKX 参考价 ' + ref.price);
@@ -2518,7 +2537,6 @@
     byId('risk-legs-panel').hidden = v.entryComposition !== 'multiple';
     byId('add-leg').hidden = true;
     const auto = s.research.automatic || {}, target = risk.targets[0];
-    if (byId('plan-actual-entry')) byId('plan-actual-entry').textContent = M.noFill(v) || !(M.n(v.entry) > 0) ? '待确认' : price(v.entry);
     byId('planned-r').textContent = target?.planned === null || !target ? '待确认' : fmt(target.planned) + 'R';
     byId('target-r').textContent = target?.actual === null || !target ? '—' : fmt(target.actual) + 'R';
     byId('computed-risk').textContent = risk.initialRisk === null ? '—' : price(risk.initialRisk) + ' USDT';
