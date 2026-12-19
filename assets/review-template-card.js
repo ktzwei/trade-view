@@ -5,8 +5,12 @@
   function entryModelSummaryText(r, ctx) {
     const { M, displays } = ctx;
     const { PLAIN_MODEL_DISPLAY } = displays;
+    const daily = r.extensions?.daily || {};
     const models = M.entrySelections(r, 'reviewModels');
-    if (models.length) return models.map(k => PLAIN_MODEL_DISPLAY[k] || M.entryChoiceText('reviewModels', k)).join(' + ');
+    if (models.length) return models.map(k => {
+      const label = PLAIN_MODEL_DISPLAY[k] || M.entryChoiceText('reviewModels', k);
+      return k === 'Other' ? withOther(label, daily.otherReviewModel) : label;
+    }).join(' + ');
     if (r.values.reviewModel) return PLAIN_MODEL_DISPLAY[r.values.reviewModel] || M.entryChoiceText('reviewModel', r.values.reviewModel);
     if (r.values.entryModel) return PLAIN_MODEL_DISPLAY[r.values.entryModel] || M.entryChoiceText('entryModel', r.values.entryModel);
     return '';
@@ -229,7 +233,9 @@
     const head = el('header', 'card-head'), title = el('div');
     title.append(el('div', 'card-overline', 'TRADING REVIEW / 单笔复盘'), el('h2', '', (v.symbol === 'other' ? M.str(v.customSymbol) : M.str(v.symbol)) + ' · ' + (v.direction === 'Long' ? '做多' : v.direction === 'Short' ? '做空' : M.str(v.direction))));
     const side = el('div', 'card-side');
-    side.append(el('strong', '', M.str(v.exchange)), el('span', 'card-status', displayValue('status', v.status, ctx)));
+    const daily = r.extensions?.daily || {};
+    const exchangeText = v.exchange === '其他' ? withOther(M.str(v.exchange), daily.otherExchange) : M.str(v.exchange);
+    side.append(el('strong', '', exchangeText), el('span', 'card-status', displayValue('status', v.status, ctx)));
     if (v.entryTime) side.append(el('div', '', '开仓 ' + v.entryTime.replace('T', ' ')));
     if (v.exitTime) side.append(el('div', '', '清仓 ' + v.exitTime.replace('T', ' ')));
     side.append(el('div', '', r.tradeId));
@@ -247,7 +253,22 @@
     card.append(meta);
     if (!fullCard) { renderCompactCard(r, card, s, ctx); return; }
     const grid = el('div', 'card-plan-grid');
-    appendFacts(grid, '入场计划与依据', [['交易类型', displayValue('tradeCategory', v.tradeCategory, ctx)], ['怎么进场的', entryModelSummaryText(r, ctx)], ['进场方式组合', displayValue('entryMethods', M.entrySelections(r, 'entryMethods'), ctx)], ['入场条件', displayValue('entryConditions', M.entrySelections(r, 'entryConditions'), ctx)], ['参考位置', displayValue('entryLocation', v.entryLocation, ctx)], ['具体规则与顺序', v.entryRuleNotes], ['方向 / POI / 执行周期', [v.biasTF?.join('+'), v.poiTF?.join('+'), v.executionTF?.join('+')].filter(Boolean).join(' / ')], ['实际下单', M.noFill(v) ? '未成交' : displayValue('orderType', v.orderType, ctx)], ['入场理由', v.thesis]], ctx);
+    const fmtMultiOther = (name, values, trigger, detail) => {
+      if (!values.length) return '';
+      return values.map(item => {
+        const label = displayValue(name, item, ctx);
+        return item === trigger ? withOther(label, detail) : label;
+      }).join(' + ');
+    };
+    const categoryText = v.tradeCategory === '其他' ? withOther(displayValue('tradeCategory', v.tradeCategory, ctx), daily.otherTradeCategory) : displayValue('tradeCategory', v.tradeCategory, ctx);
+    const setupModelText = v.entrySetupModel === 'Other' ? withOther(displayValue('entrySetupModel', v.entrySetupModel, ctx), daily.otherEntrySetupModel) : displayValue('entrySetupModel', v.entrySetupModel, ctx);
+    const instTypeText = v.instrumentType === '其他' ? withOther(displayValue('instrumentType', v.instrumentType, ctx), daily.otherInstrumentType) : displayValue('instrumentType', v.instrumentType, ctx);
+    const invalidationText = v.invalidation === '其他' ? withOther(displayValue('invalidation', v.invalidation, ctx), daily.otherInvalidation) : displayValue('invalidation', v.invalidation, ctx);
+    const tpBasisText = v.tpBasis === '其他' ? withOther(displayValue('tpBasis', v.tpBasis, ctx), daily.otherTpBasis) : displayValue('tpBasis', v.tpBasis, ctx);
+    const pullbackText = daily.pullback === '其他' ? withOther(daily.pullback, daily.otherPullback) : daily.pullback;
+    const locationsText = fmtMultiOther('entryLocation', Array.isArray(v.entryLocation) ? v.entryLocation : [], '其他关键位', daily.otherLocation);
+    const conditionsText = fmtMultiOther('entryConditions', M.entrySelections(r, 'entryConditions'), 'OtherBasis', daily.otherBasis);
+    appendFacts(grid, '入场计划与依据', [['交易类型', categoryText], ['品种类型', v.instrumentType ? instTypeText : ''], ['怎么进场的', entryModelSummaryText(r, ctx)], ['实际入场模型', v.entrySetupModel ? setupModelText : ''], ['进场方式组合', displayValue('entryMethods', M.entrySelections(r, 'entryMethods'), ctx)], ['挂单回调参考', displays.limitEntry(r) ? pullbackText : ''], ['入场条件', conditionsText], ['参考位置', locationsText], ['SL 失效依据', v.invalidation ? invalidationText : ''], ['TP 依据', v.tpBasis ? tpBasisText : ''], ['具体规则与顺序', v.entryRuleNotes], ['方向 / POI / 执行周期', [v.biasTF?.join('+'), v.poiTF?.join('+'), v.executionTF?.join('+')].filter(Boolean).join(' / ')], ['实际下单', M.noFill(v) ? '未成交' : displayValue('orderType', v.orderType, ctx)], ['入场理由', v.thesis]], ctx);
     const optionalNames = ['plannedEntry', 'tpEvidence', 'slType', 'movedSL', 'stopFillPrice', 'atr', 'atrTF', 'atrPeriod', 'riskEvidenceNote', 'poiFormedTime', 'poiTouches', 'poiLow', 'poiHigh', 'poiRetestTime', 'sameDisplacement', 'oppositeDisplacement', 'displacementTF', 'breakLevel', 'closeConfirmation', 'logicNotes', 'positionRemainder'];
     appendFacts(grid, '补充与结构字段', optionalNames.filter(k => v[k] !== '' && v[k] !== null && v[k] !== undefined).map(k => [M.labelMap[k] || k, displayValue(k, v[k], ctx)]), ctx);
     card.append(grid);
@@ -259,7 +280,9 @@
       r.events.forEach((e, i) => {
         const st = s.events[i], p = el('p', 'card-optional'), kind = options(M.EVENT[0].options).find(([val]) => val === e.kind)?.[1] || '未分类事件';
         const reasonText = e.reason === '其他' ? withOther(e.reason, e.otherReason) : e.reason;
-        let line = (i + 1) + '. ' + kind + (reasonText ? ' · ' + reasonText : '') + '；风险信号 ' + time(e.signalTime) + ' → 实际执行 ' + time(e.executionTime);
+        const sigTypeText = e.signalType === '其他' ? withOther(e.signalType, e.otherSignalType) : e.signalType;
+        const actionText = e.actualAction === '其他' ? withOther(e.actualAction, e.otherActualAction) : e.actualAction;
+        let line = (i + 1) + '. ' + kind + (reasonText ? ' · ' + reasonText : '') + (sigTypeText ? ' · ' + sigTypeText : '') + (actionText ? ' · ' + actionText : '') + '；风险信号 ' + time(e.signalTime) + ' → 实际执行 ' + time(e.executionTime);
         if (e.price || e.quantity) line += '；价格 ' + price(e.price) + ' / 数量 ' + qty(e.quantity);
         if (st.valid) line += '；占初始 ' + fmt(st.initialPercent) + '%，占当时剩余 ' + fmt(st.remainingPercent) + '%，余 ' + qty(st.remaining);
         if (e.note) line += '；' + e.note;

@@ -241,6 +241,7 @@
     window.scrollTo(0, 0);
     if (parts.length === 0) return overviewView(view);
     switch (parts[0]) {
+      case 'week':
       case 'weeks': return parts[1] ? weekDetail(view, decodeURIComponent(parts[1])) : weeksView(view);
       case 'trades': return tradesView(view);
       case 'trade': return tradeDetail(view, decodeURIComponent(parts[1] || ''));
@@ -874,7 +875,7 @@
     return `<div class="week" id="week-${esc(w.label)}">
       <div class="week-head">
         <div class="week-title">
-          <h2><a href="#/week/${encodeURIComponent(w.label)}">${esc(w.label)}</a></h2>
+          <h2><a href="#/weeks/${encodeURIComponent(w.label)}">${esc(w.label)}</a></h2>
           <span class="dates">${esc(w.start)} – ${esc(w.end)}</span>
         </div>
         <div class="week-nums">
@@ -941,9 +942,9 @@
     const pts = [[xs[0], y(0)], ...curve.map((c, i) => [xs[i], y(c.cum)])];
     const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
     return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-      <line x1="${pad}" x2="${w - pad}" y1="${y(0)}" y2="${y(0)}" stroke="#dcdbd7" stroke-dasharray="3 3"/>
-      <path d="${path}" fill="none" stroke="#345d8f" stroke-width="2"/>
-      ${curve.map((c, i) => `<circle cx="${xs[i]}" cy="${y(c.cum)}" r="3.5" fill="#345d8f"><title>${esc(c.symbolLabel)} ${esc(c.date)} ${c.r > 0 ? '+' : ''}${c.r}R → 累计 ${c.cum}R</title></circle>`).join('')}</svg>`;
+      <line x1="${pad}" x2="${w - pad}" y1="${y(0)}" y2="${y(0)}" stroke="var(--border-strong)" stroke-dasharray="3 3"/>
+      <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      ${curve.map((c, i) => `<circle cx="${xs[i]}" cy="${y(c.cum)}" r="3.5" fill="var(--accent)"><title>${esc(c.symbolLabel)} ${esc(c.date)} ${c.r > 0 ? '+' : ''}${c.r}R → 累计 ${c.cum}R</title></circle>`).join('')}</svg>`;
   }
   function perfTable(rows, firstCol) {
     if (!rows.length) return '<div class="muted small">暂无数据</div>';

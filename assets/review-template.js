@@ -133,7 +133,7 @@
   const fieldLabels = { symbol: '品种', customSymbol: '具体合约代码', instrument: '行情合约', exchange: '交易所', instrumentType: '品种类型', status: '交易状态', direction: '方向', entryTime: '实际开仓时间', exitTime: '最终清仓时间', entry: '实际 Entry', plannedEntry: '计划 Entry', initialSL: '原始 SL', initialTP: '原始 TP', slEvidence: 'SL 证据', tpBasis: 'TP 结构/流动性依据', stopTriggerPrice: '止损触发价', entryComposition: '入场构成', quantity: '首单初始数量', quantityUnit: '数量单位', riskAmount: '手填风险金额', minRR: '事前最低 RR', planTiming: '计划记录时点', planNotes: '计划补充', htfBias: '方向倾向', poi: 'POI 类型', orderType: '实际下单方式', reviewModel: '策略模型', thesis: '交易逻辑', actualR: '已记录实际 R', rBasis: '已记录 R 成本口径', fees: '成交费现金流 USDT', funding: '资金费现金流 USDT', adherence: '执行遵循', shouldTake: '该不该做', quality: '人工评级', mistake: '实际规则问题', cause: '问题经过', didWell: '做得好的', nextAction: '下次只改一件事', managementNotes: '管理补充', strategyExitTime: '策略退出时间', mfe: '旧版手填 MFE', mae: '旧版手填 MAE', equityPeakR: '旧版手填收益峰值' };
   Object.assign(M.labelMap, fieldLabels);
 
-  let record = M.normalize({ version: 2, values: {} }), timer, mode = 'edit', viewScope = 'simple', summaryScope = 'all', summaryTab = 'focus', generatedAt = '', pendingAction = null, fullCard = false;
+  let record = M.normalize({ version: 2, values: {} }), timer, savePending = false, mode = 'edit', viewScope = 'simple', summaryScope = 'all', summaryTab = 'focus', generatedAt = '', pendingAction = null, fullCard = false;
   let drawerStatus = 'all', drawerSearch = '', drawerLimit = 20, drawerOpen = false;
   let catalogLabel = '正在读取交易…', catalogRequest = null;
   const catalogUrl = 'data/review-imports-v2.json';
@@ -485,8 +485,12 @@
     const picker = byId('screenshot-role');
     const roles = onlySingle ? ['Single'] : onlyLtf ? ['LTF'] : ['HTF','LTF'];
     for (const option of picker.options) option.hidden = ![...roles,'Exit','Management','Other'].includes(option.value);
-    if (picker.selectedOptions[0]?.hidden || picker.dataset.trade !== r.tradeId) picker.value = roles[0];
+    if (picker.selectedOptions[0]?.hidden || picker.dataset.trade !== r.tradeId) {
+      if (picker.dataset.trade !== r.tradeId && shotOtherInput) shotOtherInput.value = '';
+      picker.value = roles[0];
+    }
     picker.dataset.trade = r.tradeId;
+    syncShotOtherRole(false);
     const d = r.extensions?.daily || {};
     const count = supplementKeys.filter(key=>d[key]).length;
     byId('supplement-count').hidden = !count;
@@ -1173,7 +1177,7 @@
   }
 
   function save() {
-    clearTimeout(timer); record = read(); record.updatedAt = new Date().toISOString();
+    clearTimeout(timer); savePending = false; record = read(); record.updatedAt = new Date().toISOString();
     try {
       if (protectedDraftRaw !== null) { localStorage.setItem(KEY + '-unreadable-backup-' + Date.now(), protectedDraftRaw); protectedDraftRaw = null; }
       localStorage.setItem(KEY, JSON.stringify(record));
@@ -1409,8 +1413,9 @@
         appendRow('实盘出场', chips => {
           for (const ev of exits) {
             const px = String(ev.price);
-            const metaText = (ev.time ? String(ev.time).replace('T', ' ').slice(5, 16) : '') || '平仓';
-            const tooltip = '实盘平仓 · 量 ' + qty(ev.quantity) + (ev.time ? ' · ' + ev.time : '');
+            const exTime = ev.executionTime || ev.time || '';
+            const metaText = (exTime ? String(exTime).replace('T', ' ').slice(5, 16) : '') || '平仓';
+            const tooltip = '实盘平仓 · 量 ' + qty(ev.quantity) + (exTime ? ' · ' + exTime : '');
             const cls = 'candidate-pill' + (M.n(v.initialTP) === M.n(px) ? ' is-active' : '');
             chips.append(makeCandidateBtn(cls, px, metaText, tooltip, () => {
               applyField('initialTP', px);
@@ -1441,13 +1446,13 @@
     byId('price-options').hidden = box.children.length === 0;
   }
 
-  function update(r = read(), dailyOnly = false) {
+  function update(r = read(), dailyOnly = false, focusSourceName = '') {
     const v = r.values;
     syncTagPickers(v);
     syncZonePills(v);
     syncTimeframeControls(v);
     syncFrameworkVisibility(r);
-    syncOtherInputs(r);
+    syncOtherInputs(r, focusSourceName);
     renderAiReviewSection(r);
     const s = M.summary(r), risk = s.risk;
     renderIssues(s.warnings);
@@ -1726,8 +1731,8 @@
     }
     record = next;
     const dailyOnly = Boolean(field.closest('.daily') || ['biasTF','executionTF','poi'].includes(field.name) || OTHER_INPUT_NAMES.has(field.name));
-    update(next, dailyOnly);
-    if (field.name && OTHER_FIELD_SPECS.some(s => s.sourceName === field.name)) syncOtherInputs(next, field.name);
+    const focusSourceName = field.name && OTHER_FIELD_SPECS.some(s => s.sourceName === field.name) ? field.name : '';
+    update(next, dailyOnly, focusSourceName);
     if (field.dataset.rowField && ['reason', 'signalType', 'actualAction'].includes(field.dataset.rowField) && field.value === '其他') {
       const targetWrap = field.closest('[data-row-id]')?.querySelector(`.other-inline-field[data-other-for="${field.dataset.rowField}"]`);
       if (targetWrap) { targetWrap.hidden = false; targetWrap.querySelector('input')?.focus(); }
@@ -1735,6 +1740,7 @@
     const footerStatus = byId('footer-save-status');
     if (footerStatus) { footerStatus.textContent = '未保存修改…'; footerStatus.dataset.state = 'dirty'; }
     clearTimeout(timer);
+    savePending = true;
     timer = setTimeout(save, 200);
     if (!dailyOnly) queueRecalc();
   });
@@ -2356,6 +2362,7 @@
     return { exists: true, sha: null, payload: normalizeUserSyncPayload(parsed) };
   }
   async function pullUserReviews({ silent = true, bust = false } = {}) {
+    if (savePending) save();
     const cfg = loadGhConfig();
     try {
       let remote;

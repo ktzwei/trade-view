@@ -53,8 +53,8 @@ test('both index.html and review-template.html share design-tokens.css, theme.js
   const reviewHtml = fs.readFileSync(path.join(root, 'review-template.html'), 'utf8');
 
   for (const [name, doc] of [['index.html', indexHtml], ['review-template.html', reviewHtml]]) {
-    assert.ok(doc.includes('assets/design-tokens.css?v=4.0'), name + ' missing design-tokens.css');
-    assert.ok(doc.includes('assets/theme.js?v=4.0'), name + ' missing theme.js');
+    assert.ok(doc.includes('assets/design-tokens.css?v=4.1'), name + ' missing design-tokens.css');
+    assert.ok(doc.includes('assets/theme.js?v=4.1'), name + ' missing theme.js');
     assert.ok(doc.includes('id="theme-toggle"'), name + ' missing #theme-toggle');
     assert.ok(doc.includes('data-theme="light"'), name + ' should default to light theme');
   }
@@ -222,4 +222,44 @@ test('all Other options expose inline detail inputs, persist across merge/patch,
   ]) {
     assert.ok(prompt.includes(expected), 'missing in AI prompt: ' + expected);
   }
+});
+
+test('review-template CSS avoids ID-in-:is specificity override on pills and protects selected hover states', () => {
+  const css = fs.readFileSync(path.join(root, 'assets/review-template.css'), 'utf8');
+  assert.doesNotMatch(css, /:is\([^)]*#strategy-fields/);
+  assert.doesNotMatch(css, /:is\([^)]*#entry-condition-fields/);
+  assert.doesNotMatch(css, /:is\([^)]*#management-actions/);
+  assert.match(css, /\.daily \.pills span,\s*\.daily :where\(#strategy-fields\) \.choices span/);
+  assert.match(css, /\.daily \.choices :checked\+span/);
+  assert.match(css, /\.daily \.tag-pill\[aria-pressed=true\]/);
+  assert.match(css, /\.daily \.neutral-pill\[aria-pressed=true\]/);
+  assert.match(css, /\.daily \.choices label:hover > input:not\(:checked\) \+ span/);
+  assert.match(css, /\.tag-pill:not\(\[aria-pressed=true\]\):hover/);
+  for (const val of ['Good', 'Bad', 'Pending']) {
+    assert.match(css, new RegExp(`\\.daily \\.quality-pills input\\[value="${val}"\\]:checked \\+ span\\s*\\{[^}]*color:\\s*var\\(--accent-ink\\)`));
+  }
+  assert.match(css, /button\.primary\.is-btn-done\s*\{[^}]*color:\s*var\(--accent-ink\)\s*!important/);
+});
+
+test('dashboard CSS has no cyclic vars and keeps core trade/review layout classes', () => {
+  const appCss = fs.readFileSync(path.join(root, 'assets/app.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
+  assert.doesNotMatch(appCss, /(--[a-z0-9-]+)\s*:\s*var\(\1\)\s*;/i);
+  for (const selector of ['.td-head .rr', '.kv', '.review-grid', '.rbox', '.phase-sub', '.chip.goodq', '.chip.badq', '.focusline.bad span', '.focusline.rule span', '.reasons']) {
+    assert.ok(appCss.includes(selector), 'missing dashboard CSS selector ' + selector);
+  }
+  assert.match(appJs, /href="#\/weeks\//);
+  assert.match(appJs, /case 'week':/);
+  assert.match(appJs, /stroke="var\(--accent\)"/);
+  assert.match(appJs, /stroke="var\(--border-strong\)"/);
+});
+
+test('review-template.js preserves Other focus, resets screenshot Other role, reads executionTime, and flushes pending save on pull', () => {
+  const reviewJs = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
+  assert.match(reviewJs, /function update\(r = read\(\), dailyOnly = false, focusSourceName = ''\)/);
+  assert.match(reviewJs, /syncOtherInputs\(r, focusSourceName\);/);
+  assert.match(reviewJs, /if \(picker\.dataset\.trade !== r\.tradeId && shotOtherInput\) shotOtherInput\.value = '';/);
+  assert.match(reviewJs, /syncShotOtherRole\(false\);/);
+  assert.match(reviewJs, /const exTime = ev\.executionTime \|\| ev\.time \|\| '';/);
+  assert.match(reviewJs, /async function pullUserReviews\([\s\S]*?if \(savePending\) save\(\);/);
 });

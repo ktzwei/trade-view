@@ -55,7 +55,7 @@ button.is-btn-done {
 button.primary.is-btn-done {
   background: var(--win) !important;
   border-color: var(--win) !important;
-  color: #fffdf8 !important;
+  color: var(--accent-ink) !important;
 }
 button.is-btn-error, button.primary.is-btn-error {
   background: var(--loss-bg) !important;
@@ -730,17 +730,20 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
   border-radius: 9px;
   line-height: 1.4;
 }
-.daily :is(.locations, #entry-condition-fields, #management-actions) :is(.choices span, .tag-pill) {
+.daily :where(.locations, #entry-condition-fields, #management-actions) .choices span,
+.daily :where(.locations, #entry-condition-fields, #management-actions) .tag-pill {
   border-radius: 999px;
 }
 .daily .choices span { width: 100%; }
-.daily :where(#logic-basic-fields, #pullback-field, #tf-quick-picks) :is(.choices span, .tag-pill) {
+.daily :where(#logic-basic-fields, #pullback-field) .choices span,
+.daily :where(#tf-quick-picks) .tag-pill {
   background: var(--bg-paper);
   border-color: var(--border);
 }
 
 /* 单选分段条：燕麦槽底 + 赤陶实心高亮 */
-.daily :is(.pills, #strategy-fields .choices) {
+.daily .pills,
+.daily :where(#strategy-fields) .choices {
   display: flex;
   padding: 4px;
   gap: 3px;
@@ -748,15 +751,19 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
 }
-.daily :is(.pills, #strategy-fields .choices) label { flex: 1 0 auto; }
-.daily :is(.pills, #strategy-fields .choices) span {
+.daily .pills label,
+.daily :where(#strategy-fields) .choices label { flex: 1 0 auto; }
+.daily .pills span,
+.daily :where(#strategy-fields) .choices span {
   min-height: 32px;
   padding: 5px 8px;
   border-radius: 8px;
   background: transparent;
   border-color: transparent;
 }
-.daily .choices :checked+span, .daily [aria-pressed=true] {
+.daily .choices :checked+span,
+.daily .tag-pill[aria-pressed=true],
+.daily [aria-pressed=true] {
   background: var(--accent);
   color: var(--accent-ink);
   font-weight: 620;
@@ -766,21 +773,22 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
 .daily .quality-pills input[value="Good"]:checked + span {
   background: var(--win);
   border-color: var(--win);
-  color: #fffdf8;
+  color: var(--accent-ink);
 }
 .daily .quality-pills input[value="Bad"]:checked + span {
   background: var(--loss);
   border-color: var(--loss);
-  color: #fffdf8;
+  color: var(--accent-ink);
 }
 .daily .quality-pills input[value="Pending"]:checked + span {
   background: var(--warn);
   border-color: var(--warn);
-  color: #fffdf8;
+  color: var(--accent-ink);
 }
 
 /* 多选标签：雾青板岩浅底描边，与单选形成清晰区分 */
-.daily :is(.locations, #entry-condition-fields, #management-actions) :is(:checked + span, [aria-pressed=true]) {
+.daily :where(.locations, #entry-condition-fields, #management-actions) .choices :checked + span,
+.daily :where(.locations, #entry-condition-fields, #management-actions) .tag-pill[aria-pressed=true] {
   background: var(--multi-soft);
   color: var(--multi);
   border-color: var(--multi-border);
@@ -796,12 +804,19 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
   color: var(--win);
   border-color: var(--win-border);
 }
-.daily .choices label:hover span, .daily .tag-pill:hover {
+.daily .neutral-pill[aria-pressed=true] {
+  background: var(--bg-chip);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.daily .choices label:hover > input:not(:checked) + span,
+.daily .tag-pill:not([aria-pressed=true]):hover {
   border-color: var(--border-strong);
   color: var(--ink);
 }
-.daily .choices :checked:hover + span, .daily [aria-pressed=true]:hover {
-  opacity: 0.94;
+.daily .choices label:hover > :checked + span,
+.daily .tag-pill[aria-pressed=true]:hover {
+  opacity: 0.92;
 }
 
 .bases { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1031,7 +1046,7 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
   font-size: 12px;
   line-height: 1.4;
 }
-.tag-pill:hover { background: var(--bg-hover); color: var(--ink); border-color: var(--border-strong); }
+.tag-pill:not([aria-pressed=true]):hover { background: var(--bg-hover); color: var(--ink); border-color: var(--border-strong); }
 .good-pill[aria-pressed=true] { border-color: var(--win-border); background: var(--win-bg); color: var(--win); font-weight: 550; }
 .bad-pill[aria-pressed=true] { border-color: var(--loss-border); background: var(--loss-bg); color: var(--loss); font-weight: 550; }
 .neutral-pill[aria-pressed=true] { border-color: var(--border-strong); background: var(--bg-chip); color: var(--ink); font-weight: 550; }
@@ -1552,7 +1567,7 @@ body.capture .review-app { width: min(100%, 1060px); }
 }
 
 @media(max-width:550px) {
-  .review-app { padding: 10px 10px 76px; }
+  .review-app { padding: 10px 10px 96px; }
   .topbar-inner { padding: 8px 12px; gap: 8px; }
   .brand-mark { width: 26px; height: 26px; font-size: 10.5px; }
   .header-links h1 { font-size: 15px; }

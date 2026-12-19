@@ -316,16 +316,16 @@ test('15 & 16. Insights deduplicate multi-tag losses, enforce >=10 sample rankin
 
   // Cache version & workflow entry links
   for (const asset of [
-    'design-tokens.css?v=4.0',
-    'review-template.css?v=4.0',
-    'theme.js?v=4.0',
+    'design-tokens.css?v=4.1',
+    'review-template.css?v=4.1',
+    'theme.js?v=4.1',
     'review-template-model.js?v=3.0',
-    'review-template-engine.js?v=4.0',
-    'review-template-chart.js?v=4.0',
-    'review-template-insights.js?v=4.0',
-    'review-template-ai-sync.js?v=4.0',
-    'review-template-card.js?v=4.0',
-    'review-template.js?v=4.0'
+    'review-template-engine.js?v=4.1',
+    'review-template-chart.js?v=4.1',
+    'review-template-insights.js?v=4.1',
+    'review-template-ai-sync.js?v=4.1',
+    'review-template-card.js?v=4.1',
+    'review-template.js?v=4.1'
   ]) {
     assert.ok(html.includes(asset), 'missing versioned asset ' + asset);
   }
