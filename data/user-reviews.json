@@ -1,8 +1,4276 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-19T07:45:54.127Z",
+  "updatedAt": "2026-12-19T12:04:20.116Z",
   "reviews": {
+    "TR-54e912d6-b337-47df-abe4-458373778f6c": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "TR-54e912d6-b337-47df-abe4-458373778f6c",
+      "values": {
+        "tradeId": "TR-54e912d6-b337-47df-abe4-458373778f6c",
+        "initialSL": "",
+        "initialTP": "",
+        "slEvidence": "",
+        "tpEvidence": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "ICT/SMC主策略",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "poiAttention": "",
+        "poi": [],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "quality": "",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [],
+      "events": [],
+      "extensions": {
+        "removedRows": []
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": []
+      },
+      "updatedAt": "2026-12-12T02:46:27.802Z"
+    },
+    "OKX-EWY-USDT-SWAP-1796913187971": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+      "values": {
+        "tradeId": "OKX-EWY-USDT-SWAP-1796913187971",
+        "initialSL": "152.5",
+        "initialTP": "141",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [
+          "FVG",
+          "OTE",
+          "流动性清扫"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [
+          "无明显心理干扰"
+        ],
+        "quality": "Good Win",
+        "qualityBasis": "AI 辅助点评后人工确认",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "对当前浮盈R值的估计不够准确",
+        "cause": "4H清扫上方流动性后出现看跌反应，等待1H强势下跌推动并在50%回调位置限价做空。价格到达前期低点后，结合临近睡觉的因素主动减仓50%，剩余主要仓位到达预期目标。整体符合核心交易规则。",
+        "didWell": "4H溢价区、OTE及流动性清扫形成共振；等待1H强势下跌推动后在50%回调位置挂限价单；在前期低点兑现部分利润；保留剩余主要仓位到达高周期目标",
+        "nextAction": "提前减仓前按照真实原始止损准确核算当前浮盈R值",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4174533325001388033",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4174701841801342977-1796918210161-145.98",
+          "kind": "exit",
+          "fillBillIds": [
+            "4174701841801342978"
+          ],
+          "userEditedKeys": [
+            "reason",
+            "note"
+          ],
+          "reason": "分批止盈",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "接近2r，同时到达前期低点。而且睡觉，先止盈一半",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4175686530162814977-1796947556161-140.97",
+          "kind": "exit",
+          "fillBillIds": [
+            "4175686530196369409",
+            "4175686530196369410"
+          ],
+          "userEditedKeys": [
+            "reason",
+            "note"
+          ],
+          "reason": "原始TP",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "到达预期目标",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4175717651697168385-1796948483655-141.22",
+          "kind": "exit",
+          "fillBillIds": [
+            "4175717651697168386"
+          ],
+          "userEditedKeys": [
+            "note",
+            "reason"
+          ],
+          "reason": "原始TP",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "到达预期目标，系统自动止盈",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": []
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "initialSL",
+          "initialTP",
+          "adherence",
+          "quality",
+          "didWell",
+          "mistake",
+          "psychology",
+          "cause",
+          "nextAction",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-12T03:43:32.225Z"
+    },
+    "OKX-EWT-USDT-SWAP-1796261074085": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+      "values": {
+        "tradeId": "OKX-EWT-USDT-SWAP-1796261074085",
+        "initialSL": "95",
+        "initialTP": "83",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "还清扫流动性，并出现一段强势下跌k线",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [
+          "FVG",
+          "OTE",
+          "流动性清扫"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "回调了几根阳线后，又出现强势下跌k线，说明上涨动力不强",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [
+          "入场有些着急"
+        ],
+        "quality": "Bad Win",
+        "qualityBasis": "AI 辅助点评后人工确认",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "独立加仓计划RR仅1.47R，不满足最低盈亏比要求 + 首次入场偏急",
+        "cause": "4H清扫上方流动性后出现强势下跌，结合1H反应回调做空。首次入场RR为2.73R，后续独立加仓RR仅1.47R，违反最低RR要求。最终净盈利2.144U，但盈利不能抵消交易规则违规，因此评级为Bad Win。",
+        "didWell": "4H空头背景与OTE、IMB、流动性清扫形成共振；观察后续空头力度并采用回调限价入场；首次入场计划RR达标；加仓设置独立止损",
+        "nextAction": "每次独立入场及加仓前，分别核算计划RR，严格大于1.5R才允许下单",
+        "adherence": "Deviation",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4152652014024454147",
+          "sl": "",
+          "evidence": "",
+          "note": "逐腿原始止损与事先风险预算未确认。",
+          "userEditedKeys": []
+        },
+        {
+          "id": "entry-4157081202840104961",
+          "sl": "",
+          "evidence": "",
+          "note": "逐腿原始止损与事先风险预算未确认。",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "add-4157081202840104961-1796393074198-89.9",
+          "kind": "add",
+          "fillBillIds": [
+            "4157081202840104965"
+          ],
+          "userEditedKeys": [
+            "reason",
+            "note"
+          ],
+          "reason": "其他",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "左侧一波强势下跌k，在反弹后继续做空",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4158809967878270977-1796444595411-88.31",
+          "kind": "exit",
+          "fillBillIds": [
+            "4158809967878270978"
+          ],
+          "userEditedKeys": [
+            "reason",
+            "note"
+          ],
+          "reason": "主动锁定利润",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "左侧有一个看涨OB快，在他的上方平仓一半",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4163462142738886657-1796583241026-89.63",
+          "kind": "exit",
+          "fillBillIds": [
+            "4163462142738886658"
+          ],
+          "userEditedKeys": [
+            "reason",
+            "note"
+          ],
+          "reason": "其他",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "连续出现多跟阳线，避免亏损平仓",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4163462142738886657-1796583241026-89.64",
+          "kind": "exit",
+          "fillBillIds": [
+            "4163462142738886659"
+          ],
+          "userEditedKeys": [
+            "note"
+          ],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "这个影视是系统问题，系统平仓可能不是一次性评完",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": []
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "biasTF",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "originalPlan",
+          "logicNotes",
+          "executionTF",
+          "entryMethods",
+          "initialSL",
+          "initialTP",
+          "adherence",
+          "quality",
+          "didWell",
+          "mistake",
+          "cause",
+          "nextAction",
+          "psychology",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-12T03:23:09.599Z"
+    },
+    "OKX-BTC-USDT-SWAP-1796223135880": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+      "values": {
+        "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+        "initialSL": "60143.9",
+        "initialTP": "58496.9",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "流动性清扫"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "1H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "Trending",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Good Loss",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "止损太窄被扫",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "Sweep",
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4151379019104579587",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4151617927532834820-1796230255906-60147.2",
+          "kind": "exit",
+          "fillBillIds": [
+            "4151617927566389249"
+          ],
+          "userEditedKeys": [],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Loss",
+          "didWell": "在1H空头背景下识别局部上方流动性清扫，观察看跌反应后等待回调限价入场，原始止盈目标具有前期低点流动性依据，实际退出价格与原始止损基本一致。",
+          "mistake": "实际入场处于截图所示主要下跌波段的Discount区域，对主要结构与内部结构的区分存在优化空间。原始止损低于前述流动性清扫高点，可能与所交易的结构级别不完全匹配。入场附近存在较多K线重叠及双向波动，但具体止损失效依据尚未确认，以上属于研究优化项，未确认违反原计划。",
+          "psychology": [],
+          "cause": "1H主要空头推动后进入局部震荡，价格清扫上方流动性并出现看跌反应，随后回调限价做空。持仓期间价格出现有利波动，但随后反向上涨触及原始止损附近并全仓退出。主要区间位置偏低及止损结构匹配问题可能影响交易质量，尚不能仅凭平仓后的下跌认定止损设置错误。",
+          "nextAction": "入场前明确标记本次交易所依赖的摆动结构及真正的结构失效高点，先确定合理止损位置，再计算RR及仓位。",
+          "tradeId": "OKX-BTC-USDT-SWAP-1796223135880",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-13 16:57:48"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "marketCondition",
+          "entryConditions",
+          "entryMethods",
+          "initialSL",
+          "initialTP",
+          "quality",
+          "mistake"
+        ]
+      },
+      "updatedAt": "2026-12-13T09:09:57.162Z"
+    },
+    "OKX-ZEC-USDT-SWAP-1796900164719": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+      "values": {
+        "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
+        "initialSL": "825",
+        "initialTP": "686",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "ICT/SMC主策略",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "OTE"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [
+          "主观想锁定部分利润"
+        ],
+        "managementIssues": [],
+        "quality": "Good Win",
+        "qualityBasis": "AI 辅助点评后人工确认",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "主观认为浮盈接近2R，但第一次减仓实际成交仅为0.90R",
+        "cause": "4H空头背景下等待OTE及1H流动性清扫，确认空头力度后回调做空。第一次主观认为接近2R而减仓50%，实际为0.90R，剩余仓位保持原始止损。随后因临近睡觉及出现反弹迹象主动清仓。",
+        "didWell": "耐心等待4H OTE关键位置；等待1H流动性清扫及空头力度确认；在下跌波段50%回调位置挂限价单；设置合理结构止损且全程未移动；分批止盈降低剩余风险",
+        "nextAction": "开仓后在TradingView提前标记1R、2R、3R对应的价格，避免凭感觉判断浮盈R值",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Sweep",
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [
+        {
+          "id": "original-tp",
+          "price": "686",
+          "percent": "",
+          "evidence": "user",
+          "note": "原始分配比例未记录。"
+        }
+      ],
+      "riskLegs": [
+        {
+          "id": "entry-4174096337244844033",
+          "sl": "825",
+          "evidence": "user",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4175384345659109377-1796938575732-761.66",
+          "kind": "exit",
+          "fillBillIds": [
+            "4175385196968603649"
+          ],
+          "userEditedKeys": [],
+          "reason": "分批止盈",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4177602803171913729-1797004669571-707.96",
+          "kind": "exit",
+          "fillBillIds": [
+            "4177602938228502529"
+          ],
+          "userEditedKeys": [],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "睡觉，提前止盈，而且又反弹迹象",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": []
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "initialSL",
+          "initialTP",
+          "adherence",
+          "quality",
+          "didWell",
+          "psychology",
+          "mistake",
+          "cause",
+          "nextAction",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-14T05:41:01.601Z"
+    },
+    "OKX-CL-USDT-SWAP-1796817125188": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+      "values": {
+        "tradeId": "OKX-CL-USDT-SWAP-1796817125188",
+        "initialSL": "82.95",
+        "initialTP": "79.95",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "回调50%上方，清扫后，强势的下跌k线",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [
+          "流动性清扫"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "quality": "Good Loss",
+        "qualityBasis": "AI 辅助点评后人工确认",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "过度重视局部流动性清扫和单根反向强势阳线，未充分评估整个反向波段的力度。下方SSL清扫幅度较小，清扫后未立即出现明显看涨位移，而是经过多根弱势上涨K线后才出现强势阳线。在未见关键空头结构明确失效 + 原始DOL改变的情况下，过早将止损移动至盈亏平衡点。",
+        "cause": "1H浅层SSL Sweep后出现低效率反弹，多根弱势K线之后出现单根强势阳线。可能高估了局部反向力度对原有空头趋势的威胁，将反转警告过早转化为防御性移损动作，导致止损进入震荡区间内部，最终保本退出并错过后续空头趋势延续。原始SL为82.95，TP为79.50，计划RR为2.67R，实际持仓期MFE为1.44R、MAE为0.90R。",
+        "didWell": "顺应4H空头趋势，耐心等待关键位置、上方流动性清扫及看跌K线反应，结合后续力度确认，采用回调限价入场。持仓期间主动识别1H下方SSL Sweep及反向强势阳线，并等待阳线收盘确认后执行防御性保本移损。",
+        "nextAction": "以ICT为核心、阿布PA为辅助，综合判断被清扫流动性的重要程度、清扫后的反应速度、反向Displacement质量、整个波段的推动效率、强势K线出现阶段、Follow Through及关键结构变化。区分反转警告、结构恶化与原始交易逻辑失效，不仅凭单根反向强势K线决定推保本。持续对比固定SL/TP、防御性BE、部分减仓及结构性退出的长期表现，积累样本后再制定正式持仓管理规则。",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4171309992948592641",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4173987727588257793-1796896927900-82.01",
+          "kind": "exit",
+          "fillBillIds": [
+            "4173987727621812225"
+          ],
+          "userEditedKeys": [],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": []
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "htfBias",
+          "poi",
+          "originalPlan",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "initialSL",
+          "initialTP",
+          "adherence",
+          "didWell",
+          "psychology",
+          "cause",
+          "quality",
+          "mistake",
+          "nextAction",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-13T03:49:43.319Z"
+    },
+    "OKX-GIGADEV-USDT-SWAP-1796609442581": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+      "values": {
+        "tradeId": "OKX-GIGADEV-USDT-SWAP-1796609442581",
+        "initialSL": "35.2",
+        "initialTP": "28",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [
+          "FVG",
+          "流动性清扫"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "1h级别，强势k50%回调做空",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [
+          "害怕利润回吐",
+          "赌博心理"
+        ],
+        "quality": "Good Loss",
+        "qualityBasis": "AI 辅助点评后人工确认",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "持仓期间观察到了较强的反向上涨力度，但仍然希望价格继续下跌至原始TP。未充分重新评估反向Displacement + 近期SSL兑现及原始DOL的有效性，存在低估反向风险和希望式持仓的问题。止盈本身具有结构依据，不能仅凭未达到目标认定TP过远。",
+        "cause": "价格向预期方向运行并达到1.17R的最大有利波动后，出现较明显的反向上涨。用户观察到了反向力度，但由于认为原始空头结构尚未失效、希望坚持固定SL/TP，同时仍抱有行情继续下跌至28附近OB的预期，因此选择继续持仓。用户明确承认存在赌行情继续下跌的心理，最终亏损退出。实际出场价格与原始SL的差异仍待核实。",
+        "didWell": "等待4H上方流动性清扫、看跌Displacement及FVG，结合1H强势阴线50%回调限价入场。原始止盈28具有4H Bullish OB结构依据，交易执行总体遵循原始计划。",
+        "nextAction": "以ICT为核心，客观评估反向Sweep、Displacement、FVG、MSS及原始DOL变化，区分基于市场结构的理性持仓与基于主观预期的希望式持仓。将本笔与CL Short作为重点对照案例，研究反向力度质量与防御程度之间的关系，持续比较固定SL/TP、推保本、防御性减仓及结构性退出的效果，暂不新增强制管理规则。",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Reaction",
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4164341321034428417",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4173116041930272769-1796870949643-34.545",
+          "kind": "exit",
+          "fillBillIds": [
+            "4173116041963827201"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4173116041930272769-1796870949643-34.546",
+          "kind": "exit",
+          "fillBillIds": [
+            "4173116041963827202"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": []
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "initialSL",
+          "initialTP",
+          "thesis",
+          "adherence",
+          "didWell",
+          "mistake",
+          "psychology",
+          "quality",
+          "cause",
+          "nextAction",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-13T06:04:41.877Z"
+    },
+    "OKX-KR200-USDT-SWAP-1796608667523": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+      "values": {
+        "tradeId": "OKX-KR200-USDT-SWAP-1796608667523",
+        "initialSL": "841.7",
+        "initialTP": "695",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "流行性清扫后，出现一根强势阴线",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [
+          "流动性清扫"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "poiAttention": "",
+        "poi": [],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "在第二次流动性清扫后，出现一个强势k线，回调做空",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "quality": "Bad Loss",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "没到位置提前进",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Deviation",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [
+        {
+          "id": "TR-8805a60f-5c6f-4736-bdd6-3a267016906e",
+          "price": "695",
+          "percent": "8.2",
+          "evidence": "user",
+          "note": "OKX 策略单 · 数量 0.005 · 初版",
+          "userEditedKeys": [
+            "price",
+            "evidence"
+          ]
+        },
+        {
+          "id": "TR-96f44b65-b1e4-4c08-b80b-7084f9ec443b",
+          "price": "695",
+          "percent": "91.8",
+          "evidence": "user",
+          "note": "OKX 策略单 · 数量 0.056 · 初版",
+          "userEditedKeys": [
+            "price",
+            "evidence"
+          ]
+        }
+      ],
+      "riskLegs": [
+        {
+          "id": "entry-4164315314369916929",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4172625589649076225-1796856333025-844.1",
+          "kind": "exit",
+          "fillBillIds": [
+            "4172625589649076226"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4172625589649076225-1796856333025-844.2",
+          "kind": "exit",
+          "fillBillIds": [
+            "4172625589649076227"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4172913803999899649-1796864922482-827.2",
+          "kind": "exit",
+          "fillBillIds": [
+            "4172913803999899650"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "操作残余清理",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Deviation",
+          "quality": "Bad Loss",
+          "didWell": "正确识别4H大级别BSL Sweep及强烈看跌Displacement，观察第二次局部流动性清扫和看跌信号后，使用50%回调限价入场，并按原始SL执行退出。",
+          "mistake": "过度关注内部看跌信号与局部50%回调，未充分考虑第一次主要下跌波段的Dealing Range位置，在主要区间Discount区域过早做空。用户自评存在提前入场偏差，但具体事前强制位置要求仍待确认。",
+          "psychology": [],
+          "cause": "第一次大级别流动性清扫及强烈下跌位移形成空头观点，随后市场进入局部震荡。第二次局部BSL Sweep及强势阴线提供做空信号，用户急于寻找入场机会，采用内部信号K线50%回调做空，未充分考虑主要看跌波段的价格位置。随后价格反弹并触发原始SL，最终净亏1.03R。",
+          "nextAction": "寻找局部入场信号之前，先明确主要Dealing Range及当前价格位置，区分主要波段50%与内部信号K线50%，并记录局部信号与整体位置是否匹配。",
+          "updatedAt": "2026-12-13 14:23:55"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "htfBias",
+          "entryLocation",
+          "originalPlan",
+          "entryConditions",
+          "entryMethods",
+          "initialTP",
+          "tpEvidence",
+          "initialSL",
+          "thesis",
+          "adherence",
+          "quality",
+          "mistake"
+        ]
+      },
+      "updatedAt": "2026-12-13T06:43:09.544Z"
+    },
+    "OKX-ZEC-USDT-SWAP-1796729747627": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+      "values": {
+        "tradeId": "OKX-ZEC-USDT-SWAP-1796729747627",
+        "initialSL": "798.57",
+        "initialTP": "690.66",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "1H"
+        ],
+        "poiAttention": "",
+        "poi": [],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [
+          "害怕止损"
+        ],
+        "quality": "Bad Loss",
+        "qualityBasis": "采用 AI 教练评测结论",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "未充分等待符合原计划的交易位置，过度关注内部OTE及局部看跌信号，在1H主要下跌波段的Discount区域提前做空。持仓管理同时受到客观市场风险及经历浮亏后害怕再次亏损的心理影响。",
+        "cause": "1H内部下跌波段回调至OTE附近并出现看跌信号，用户未充分等待合适位置便回调挂单做空。入场后最高达到1.4R，随后反向上涨并转为浮亏。当价格重新回到成本附近时，受到客观反向风险及害怕再次亏损的共同影响，主动减仓40%，剩余60%仓位按原始SL退出，最终净亏0.61R。",
+        "didWell": "识别1H内部下跌波段OTE区域，等待看跌信号K出现后采用局部下跌波段50%以上回调限价入场。原始TP690.66具有4H等低点流动性依据。持仓期间主动降低40%仓位风险，剩余仓位按原始SL退出。",
+        "nextAction": "每次入场前先确认当前价格位置满足事前交易计划，区分主要Dealing Range与内部Dealing Range，不因局部OTE或强势信号K出现而降低原有入场位置要求。",
+        "adherence": "Deviation",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "直接小周期做"
+        ],
+        "entryConditions": [
+          "Reaction",
+          "OTE回调区"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4168378088519692289",
+          "sl": "",
+          "evidence": "",
+          "note": ""
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4171185253508771841-1796813407663-768.46",
+          "kind": "exit",
+          "fillBillIds": [
+            "4171185253508771842"
+          ],
+          "userEditedKeys": [
+            "note",
+            "reason"
+          ],
+          "reason": "其他",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "有浮亏变为打平，平了一半",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4171499389698502657-1796822769652-798.44",
+          "kind": "exit",
+          "fillBillIds": [
+            "4171499389732057089"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Deviation",
+          "quality": "Bad Loss",
+          "didWell": "识别1H内部下跌波段OTE区域，等待看跌信号K出现后采用局部下跌波段50%以上回调限价入场。原始TP690.66具有4H等低点流动性依据。持仓期间主动降低40%仓位风险，剩余仓位按原始SL退出。",
+          "mistake": "未充分等待符合原计划的交易位置，过度关注内部OTE及局部看跌信号，在1H主要下跌波段的Discount区域提前做空。持仓管理同时受到客观市场风险及经历浮亏后害怕再次亏损的心理影响。",
+          "psychology": [
+            "害怕止损"
+          ],
+          "cause": "1H内部下跌波段回调至OTE附近并出现看跌信号，用户未充分等待合适位置便回调挂单做空。入场后最高达到1.4R，随后反向上涨并转为浮亏。当价格重新回到成本附近时，受到客观反向风险及害怕再次亏损的共同影响，主动减仓40%，剩余60%仓位按原始SL退出，最终净亏0.61R。",
+          "nextAction": "每次入场前先确认当前价格位置满足事前交易计划，区分主要Dealing Range与内部Dealing Range，不因局部OTE或强势信号K出现而降低原有入场位置要求。",
+          "updatedAt": "2026-12-13 15:15:49"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "entryConditions",
+          "entryMethods",
+          "logicNotes",
+          "adherence",
+          "quality",
+          "didWell",
+          "mistake",
+          "psychology",
+          "cause",
+          "nextAction",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-13T07:16:42.252Z"
+    },
+    "OKX-BTC-USDT-SWAP-1796617266578": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+      "values": {
+        "tradeId": "OKX-BTC-USDT-SWAP-1796617266578",
+        "initialSL": "47559.4",
+        "initialTP": "45545",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [
+          "OTE"
+        ],
+        "biasTF": [
+          "1H"
+        ],
+        "poiTF": [],
+        "executionTF": [
+          "15m"
+        ],
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "quality": "Good Loss",
+        "qualityBasis": "采用 AI 教练评测结论",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "短线交易前没有充分观察4H及日线等更大周期背景，对整体市场结构及价格交付方向的分析不够全面。15m流动性清扫后的看跌反应相对于此前上涨波段力度有限。止损后残余仓位未及时清理，产生额外价格损失。上述问题未被确认为违反事前交易规则。",
+        "cause": "当时采用短线交易思路，在1H空头背景及接近OTE的位置寻找15m做空机会。局部流动性清扫后出现看跌信号，随后回调限价入场，但空头未能形成持续下跌，价格反向上涨触发原始SL。残余仓位随后以更不利价格清理，最终净亏1.25R。用户事后发现缺少更大周期背景分析。",
+        "didWell": "采用1H与15m大小周期联动的短线交易模型，在1H Premium及接近OTE的区域寻找做空机会，等待15m局部流动性清扫及看跌信号后回调挂限价单入场，主要仓位按原始SL退出。",
+        "nextAction": "即使进行短线交易，也在寻找入场信号之前快速检查更大周期的主要市场结构、关键流动性及DOL，明确局部交易所处的整体市场环境。",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Sweep",
+          "Reaction"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4164603850776178689",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4164653939892744193-1796618759349-47561.7",
+          "kind": "exit",
+          "fillBillIds": [
+            "4164653940060516354"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4164981336559120385-1796628519949-48163.5",
+          "kind": "exit",
+          "fillBillIds": [
+            "4164981451281723393"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "操作残余清理",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Loss",
+          "didWell": "采用1H与15m大小周期联动的短线交易模型，在1H Premium及接近OTE的区域寻找做空机会，等待15m局部流动性清扫及看跌信号后回调挂限价单入场，主要仓位按原始SL退出。",
+          "mistake": "短线交易前没有充分观察4H及日线等更大周期背景，对整体市场结构及价格交付方向的分析不够全面。15m流动性清扫后的看跌反应相对于此前上涨波段力度有限。止损后残余仓位未及时清理，产生额外价格损失。上述问题未被确认为违反事前交易规则。",
+          "psychology": [],
+          "cause": "当时采用短线交易思路，在1H空头背景及接近OTE的位置寻找15m做空机会。局部流动性清扫后出现看跌信号，随后回调限价入场，但空头未能形成持续下跌，价格反向上涨触发原始SL。残余仓位随后以更不利价格清理，最终净亏1.25R。用户事后发现缺少更大周期背景分析。",
+          "nextAction": "即使进行短线交易，也在寻找入场信号之前快速检查更大周期的主要市场结构、关键流动性及DOL，明确局部交易所处的整体市场环境。",
+          "updatedAt": "2026-12-13 15:50:25"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "executionTF",
+          "reviewModels",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "adherence",
+          "quality",
+          "didWell",
+          "mistake",
+          "psychology",
+          "cause",
+          "nextAction",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-13T07:54:23.561Z"
+    },
+    "OKX-CL-USDT-SWAP-1796598595451": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+      "values": {
+        "tradeId": "OKX-CL-USDT-SWAP-1796598595451",
+        "initialSL": "81.43",
+        "initialTP": "86.7",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "Reaction + Pullback",
+        "entryLocation": [
+          "流动性清扫"
+        ],
+        "biasTF": [
+          "4H"
+        ],
+        "poiTF": [],
+        "executionTF": [
+          "1H"
+        ],
+        "poiAttention": "未关注",
+        "poi": [
+          "Discount"
+        ],
+        "atrTF": "",
+        "poiTouches": "当时未关注",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "出现反应后等待回调入场，参考信号K线最高点。",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "quality": "Good Loss",
+        "qualityBasis": "采用 AI 教练评测结论",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "4H流动性清扫后的整体看涨推动力度相对于此前下跌偏弱，对反转质量仍有进一步分析空间。主动平仓后未及时确认全部仓位已经退出，剩余2张产生额外损失，疑似系统或订单执行问题，具体原因尚未核实。",
+        "cause": "4H前期看涨结构突破后，价格回调至Discount区域并清扫下方SSL，出现看涨反应后等待回调做多。入场后价格一度达到约1.29R的有利波动，随后出现较强反向下跌及结构恶化，用户主动决定退出，实际成交16张，剩余2张随后止损退出。按确认后的原始SL81.43计算，最终净亏约0.30R。",
+        "didWell": "识别4H前期看涨结构突破及Discount区域的SSL清扫，观察看涨反应后等待小周期回调限价入场。持仓期间发现反向下跌力度增强及结构恶化后主动退出，降低了原始止损可能造成的损失。",
+        "nextAction": "主动执行全部平仓后，立即核对实际成交数量及剩余持仓，确认仓位完全退出，避免非计划残余仓位产生额外损失。",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "intentional",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [
+          "原始SL",
+          "反向力度防御"
+        ],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4163977351748448257",
+          "sl": "81.43",
+          "evidence": "user",
+          "note": "user-task-2026-12-10",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4165910021231407105-1796656193491-82.71",
+          "kind": "exit",
+          "fillBillIds": [
+            "4165910021264961537",
+            "4165910021264961538",
+            "4165910021264961539"
+          ],
+          "userEditedKeys": [],
+          "reason": "反向力度防御",
+          "signalTime": "",
+          "signalTF": "1H",
+          "confirmation": "收盘确认",
+          "signalRole": "实际退出信号",
+          "signalType": "反向强势K线",
+          "preplannedPercent": "no",
+          "newSL": "",
+          "intentionalRemainder": "yes",
+          "note": "主观决定先减16张（16/18，约88.89%）；有意保留2张，不是操作残余。",
+          "candleTF": "1H",
+          "measure": "range",
+          "structureBreak": "",
+          "strengthNote": "用户近似观察：此前同向约1.6%，反向约2%，均含影线高低区间；归一化分母和对应K线时间未记录，不能据实际退出时间补造。",
+          "forwardPercent": "1.6",
+          "reversePercent": "2"
+        },
+        {
+          "id": "exit-4166708641811722241-1796680077320-81.12",
+          "kind": "exit",
+          "fillBillIds": [
+            "4166711429581041665"
+          ],
+          "userEditedKeys": [],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "原始SL触发",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "na",
+          "note": "用户确认有意保留的2张后续止损；执行价来自真实成交，不等于原始SL价。",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Loss",
+          "didWell": "识别4H前期看涨结构突破及Discount区域的SSL清扫，观察看涨反应后等待小周期回调限价入场。持仓期间发现反向下跌力度增强及结构恶化后主动退出，降低了原始止损可能造成的损失。",
+          "mistake": "4H流动性清扫后的整体看涨推动力度相对于此前下跌偏弱，对反转质量仍有进一步分析空间。主动平仓后未及时确认全部仓位已经退出，剩余2张产生额外损失，疑似系统或订单执行问题，具体原因尚未核实。",
+          "psychology": [],
+          "cause": "4H前期看涨结构突破后，价格回调至Discount区域并清扫下方SSL，出现看涨反应后等待回调做多。入场后价格一度达到约1.29R的有利波动，随后出现较强反向下跌及结构恶化，用户主动决定退出，实际成交16张，剩余2张随后止损退出。按确认后的原始SL81.43计算，最终净亏约0.30R。",
+          "nextAction": "主动执行全部平仓后，立即核对实际成交数量及剩余持仓，确认仓位完全退出，避免非计划残余仓位产生额外损失。",
+          "updatedAt": "2026-12-13 16:11:28"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "adherence",
+          "quality",
+          "didWell",
+          "mistake",
+          "psychology",
+          "cause",
+          "nextAction",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-13T08:22:17.069Z"
+    },
+    "OKX-XAU-USDT-SWAP-1796136957798": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+      "values": {
+        "tradeId": "OKX-XAU-USDT-SWAP-1796136957798",
+        "initialSL": "3689.7",
+        "initialTP": "3505",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entryLocation": [
+          "流动性清扫"
+        ],
+        "biasTF": [
+          "4H"
+        ],
+        "poiTF": [],
+        "executionTF": [
+          "1H"
+        ],
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [
+          "害怕少赚"
+        ],
+        "quality": "Good Win",
+        "qualityBasis": "采用 AI 教练评测结论",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "持仓期间过于关注原始关键空头结构是否失效，没有及时识别持续反向上涨的力度及内部结构恶化，导致剩余仓位较多浮盈回吐。4H主要下跌波段与1H内部下跌波段的Premium位置也需要进一步区分。",
+        "cause": "4H空头背景及局部上方流动性清扫后，等待1H看跌反应并回调入场。价格下跌后兑现约30%的仓位，随后出现持续反向上涨。由于当时认为关键空头结构尚未失效，同时未及时意识到反向力度已经足够强，继续持有剩余仓位，最终在接近开仓价时主动退出。害怕少赚属于用户自评，未确认其主导持仓决策。",
+        "didWell": "在4H空头背景下识别上方流动性清扫，等待1H看跌反应后回调限价入场，止损具有局部结构依据，计划盈亏比4.84R。在价格向有利方向发展后分批止盈，并在连续反向强势K线出现后主动退出剩余仓位。",
+        "nextAction": "持仓期间出现持续反向位移时，重新评估反向波段的推动效率、连续性及内部结构变化，不仅关注原始关键结构是否失效。",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4148487362512220161",
+          "sl": "",
+          "evidence": "",
+          "note": ""
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4149810154222448641-1796176384119-3587.6",
+          "kind": "exit",
+          "fillBillIds": [
+            "4149810290319224833"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "分批止盈",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": ""
+        },
+        {
+          "id": "exit-4151217593060749313-1796218325009-3658.6",
+          "kind": "exit",
+          "fillBillIds": [
+            "4151217593094303745"
+          ],
+          "userEditedKeys": [
+            "reason",
+            "note"
+          ],
+          "reason": "反向力度防御",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "出现连续强势k线，同时也接近开仓价",
+          "structureBreak": "",
+          "strengthNote": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Win",
+          "didWell": "在4H空头背景下识别上方流动性清扫，等待1H看跌反应后回调限价入场，止损具有局部结构依据，计划盈亏比4.84R。在价格向有利方向发展后分批止盈，并在连续反向强势K线出现后主动退出剩余仓位。",
+          "mistake": "持仓期间过于关注原始关键空头结构是否失效，没有及时识别持续反向上涨的力度及内部结构恶化，导致剩余仓位较多浮盈回吐。4H主要下跌波段与1H内部下跌波段的Premium位置也需要进一步区分。",
+          "psychology": [
+            "害怕少赚"
+          ],
+          "cause": "4H空头背景及局部上方流动性清扫后，等待1H看跌反应并回调入场。价格下跌后兑现约30%的仓位，随后出现持续反向上涨。由于当时认为关键空头结构尚未失效，同时未及时意识到反向力度已经足够强，继续持有剩余仓位，最终在接近开仓价时主动退出。害怕少赚属于用户自评，未确认其主导持仓决策。",
+          "nextAction": "持仓期间出现持续反向位移时，重新评估反向波段的推动效率、连续性及内部结构变化，不仅关注原始关键结构是否失效。",
+          "updatedAt": "2026-12-13 16:42:32"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "initialSL",
+          "initialTP",
+          "adherence",
+          "quality",
+          "didWell",
+          "mistake",
+          "psychology",
+          "cause",
+          "nextAction",
+          "qualityBasis"
+        ]
+      },
+      "updatedAt": "2026-12-13T08:43:46.472Z"
+    },
+    "OKX-XAU-USDT-SWAP-1796346902860": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+      "values": {
+        "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+        "initialSL": "3790",
+        "initialTP": "3629.4",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "FVG",
+          "OTE"
+        ],
+        "biasTF": [
+          "4H"
+        ],
+        "poiTF": [],
+        "executionTF": [
+          "1H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Good Win",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "等到了关键位置；及时保护了利润",
+        "nextAction": "",
+        "adherence": "Deviation",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Reaction",
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4155531949785280515",
+          "sl": "",
+          "evidence": "",
+          "note": ""
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4156831068004872193-1796385619600-3664.5",
+          "kind": "exit",
+          "fillBillIds": [
+            "4156831068038426625"
+          ],
+          "userEditedKeys": [
+            "reason",
+            "note"
+          ],
+          "reason": "反向力度防御",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "出现两根强势信号k",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Win",
+          "didWell": "识别4H空头背景及Premium区域的OTE与IMB重叠位置，等待1H看跌反应后回调限价入场，止损及止盈具有结构依据。价格接近目标区域后，识别两根反向强势K线并主动退出，保护了大部分浮盈。",
+          "mistake": "入场前1H空头推动的连续性及关键结构突破尚未充分确认。提前退出时的反向信号质量及具体结构变化仍有进一步研究空间，未发现明确的事前规则违规。",
+          "psychology": [],
+          "cause": "4H空头背景下价格回调至OTE与IMB重叠区域，观察1H看跌反应后回调限价做空。价格向原始目标发展，最高有利波动达到2.42R，接近目标区域后出现两根反向强势K线，主动全部平仓，最终净盈利1.72R。提前退出属于酌情力度防御，不构成已确认的执行违规。",
+          "nextAction": "进行反向力度防御时，结合整个反向波段的推动效率、连续性及结构变化判断风险，而不是仅依据强势K线的数量。",
+          "tradeId": "OKX-XAU-USDT-SWAP-1796346902860",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-13 17:24:30"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "initialSL",
+          "initialTP",
+          "adherence",
+          "quality",
+          "didWell"
+        ]
+      },
+      "updatedAt": "2026-12-13T09:25:33.063Z"
+    },
+    "OKX-HYPE-USDT-SWAP-1796394731599": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+      "values": {
+        "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+        "initialSL": "65",
+        "initialTP": "57",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "OTE"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "多次出现更低的高点",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Deviation",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "draft",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "Reaction"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4157136815955701762",
+          "sl": "",
+          "evidence": "",
+          "note": "逐腿原始止损与事先风险预算未确认。",
+          "userEditedKeys": []
+        },
+        {
+          "id": "entry-4162082491567239171",
+          "sl": "",
+          "evidence": "",
+          "note": "逐腿原始止损与事先风险预算未确认。",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4158534408984129537-1796436383116-58.367",
+          "kind": "exit",
+          "fillBillIds": [
+            "4158534408984129538"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "分批止盈",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4159546019978997761-1796466531473-57.306",
+          "kind": "exit",
+          "fillBillIds": [
+            "4159546019978997768"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "分批止盈",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "add-4162082491567239171-1796542124217-60.074",
+          "kind": "add",
+          "fillBillIds": [
+            "4162082491567239177"
+          ],
+          "userEditedKeys": [
+            "note"
+          ],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "回踩补仓",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4162448903682977793-1796553044150-62.032",
+          "kind": "exit",
+          "fillBillIds": [
+            "4162448903716532225",
+            "4162448903716532226"
+          ],
+          "userEditedKeys": [
+            "note"
+          ],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "加仓部分亏损，减仓",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4162448903682977793-1796553044150-62.033",
+          "kind": "exit",
+          "fillBillIds": [
+            "4162448903716532227",
+            "4162448903716532228"
+          ],
+          "userEditedKeys": [
+            "note"
+          ],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "加仓部分亏损，减仓",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4162496877964357633-1796554473894-62.364",
+          "kind": "exit",
+          "fillBillIds": [
+            "4162496877964357634"
+          ],
+          "userEditedKeys": [
+            "note"
+          ],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "全部减仓",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Deviation",
+          "quality": "Bad Win",
+          "didWell": "识别空头背景及多个更低高点形成后的看跌信号，首次入场后获得较大的有利价格波动，并在4.53R及5.42R附近分批止盈，兑现了三分之二的初始仓位。",
+          "mistake": "后续加仓未符合事前交易计划，加仓的独立入场依据及原始止损未记录，加仓亏损消耗约25.1%的首仓毛收益。首次入场位于图示主要Dealing Range的Discount区域，也存在进一步研究空间。",
+          "psychology": [],
+          "cause": "空头背景下识别多个更低高点及看跌信号后入场，价格下跌过程中分批止盈。随后行情反弹，在60.074加仓5张，该次加仓不符合事前交易计划。价格继续反向上涨，加仓部分亏损退出，随后清理剩余首仓。整笔交易虽然盈利，但存在明确的加仓执行偏离，因此评为Bad Win。",
+          "nextAction": "每次加仓前，将加仓视为独立的新交易，核对入场条件、结构失效位置及新增风险是否符合事前计划。",
+          "tradeId": "OKX-HYPE-USDT-SWAP-1796394731599",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-13 17:43:09"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "reviewModels",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "logicNotes",
+          "initialSL",
+          "initialTP",
+          "adherence"
+        ]
+      },
+      "updatedAt": "2026-12-14T13:17:16.671Z"
+    },
+    "OKX-XAU-USDT-SWAP-1796997524278": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-XAU-USDT-SWAP-1796997524278",
+      "values": {
+        "tradeId": "OKX-XAU-USDT-SWAP-1796997524278",
+        "initialSL": "3751.0",
+        "initialTP": "3644.8",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "ICT/SMC主策略",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "流动性清扫"
+        ],
+        "biasTF": [
+          "4H"
+        ],
+        "poiTF": [],
+        "executionTF": [
+          "1H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Good Loss",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "止损太窄被扫",
+        "cause": "",
+        "didWell": "严格按计划执行",
+        "nextAction": "",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "HTF POI"
+        ],
+        "entryConditions": [
+          "Reaction",
+          "Displacement",
+          "OTE回调区"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [
+        {
+          "id": "original-tp",
+          "price": "3644.8",
+          "percent": "",
+          "evidence": "user",
+          "note": "原始分配比例未记录。"
+        }
+      ],
+      "riskLegs": [
+        {
+          "id": "entry-4177363181946859521",
+          "sl": "3751.0",
+          "evidence": "user",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4177604695507660801-1797004721943-3699.2",
+          "kind": "exit",
+          "fillBillIds": [
+            "4177604695507660802"
+          ],
+          "userEditedKeys": [],
+          "reason": "分批止盈",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4184384464559599617-1797206774806-3751.2",
+          "kind": "exit",
+          "fillBillIds": [
+            "4184384464559599618"
+          ],
+          "userEditedKeys": [],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Loss",
+          "didWell": "4H高位流动性清扫后出现看跌位移，在溢价区域等待1H反应及回调入场；以波段低点作为目标具有结构依据；分批止盈降低了最终损失。",
+          "mistake": "尚未确认明确的执行错误。止损缓冲空间及1H入场结构质量仍值得研究，但不能仅凭止损被触发认定止损过窄。",
+          "psychology": [],
+          "cause": "4H看空背景下等待1H回调做空，9张分批止盈，剩余30张最终触发原始止损，实际净亏损0.70R。",
+          "nextAction": "继续保持入场前确认4H方向、关键位置、1H反应及结构失效点的流程，不因止损后价格反转而随意扩大止损。",
+          "tradeId": "OKX-XAU-USDT-SWAP-1796997524278",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-14 21:44:23"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "adherence",
+          "quality",
+          "didWell",
+          "mistake"
+        ]
+      },
+      "updatedAt": "2026-12-19T07:45:52.063Z"
+    },
+    "OKX-XAU-USDT-SWAP-1793298385688": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+      "values": {
+        "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+        "initialSL": "3986",
+        "initialTP": "4064",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "ICT/SMC主策略",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "OTE"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "4H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bullish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "msb 然后出现强势k线，在整体波段挂限价多单",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Good Loss",
+        "qualityBasis": "【⑩ Result & Review】本笔正式归类Good Loss：网页真实Long Entry4014.10、Exit3986.30、19张，净亏-0.604U。用户确认是按原始止损触发出场、非手动或移动止损，事前Original TP4066。以止损真实成交价暂代原始SL委托价，风险价格距离约27.80、目标盈利距离51.90，估算计划RR≈1.87R（高于最低>1.5R）、净实际≈-1.14R（含费）；严格RR仍须取得原始SL订单设置价才能精算。入场模型4H Bullish MSB+强上涨K→4H OTE限价回调买多，真实Entry4014.10在画图0.8线下方；用户已明确当时允许价格超过0.8、继续深入有效POI买入，因此不存在仅因价格低于0.8产生的规则违规。原始止损执行与入场模型均符合当前已确认的当时规则，故按执行质量定Good Loss，而非因为最后亏损就认定策略或纪律失败。",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "等到了关键位置",
+        "nextAction": "",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "2026-10-30T15:49:20",
+        "managementNotes": "【⑨ Trade Management】用户2026-11-01确认最终为原始止损出场，并非手动主动减仓或移动止损。交易网页2026-10-30 15:49北京时间一次性平多全部19张，止损真实Exit Fill=3986.30，Gross PnL=-0.528U，Fees=-0.0760U，Net PnL=-0.604U。实际止损成交价与预设止损触发价可能有差异，原始订单详情未提供；暂按实际止损成交距离4014.10−3986.30估算Net Actual R≈-1.14R。无需再追问是否由止损平仓，优先确认原始TP、OTE合规性。",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "OTE回调区"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [
+        {
+          "id": "original-tp",
+          "price": "4064",
+          "percent": "",
+          "evidence": "user",
+          "note": "原始分配比例未记录。",
+          "userEditedKeys": [
+            "price",
+            "evidence"
+          ]
+        }
+      ],
+      "riskLegs": [
+        {
+          "id": "entry-4053240687670120448",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4054857176827351040-1793346560819-3986.3",
+          "kind": "exit",
+          "fillBillIds": [
+            "4054857176827351041"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Loss",
+          "didWell": "4H出现MSB及强势向上位移，价格回调至0.62-0.79 OTE区域后按计划限价做多；入场、止盈、止损与截图基本吻合，最终按照原始止损退出。",
+          "mistake": "入场时价格已经出现明显连续下跌，OTE区域没有明确的多头恢复确认条件；此外，SL 3986与截图中约3980的Fib低点关系需要重新核对。",
+          "psychology": [],
+          "cause": "4H多头位移后的回调未能形成持续的多头延续，空头动能继续增强，最终触发原始止损。",
+          "nextAction": "为4H OTE限价模型增加明确撤单条件：若回调过程中出现连续强势空头位移且没有多头恢复反应，则取消挂单；同时核对止损是否真正位于受保护结构低点下方。",
+          "tradeId": "OKX-XAU-USDT-SWAP-1793298385688",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-14 22:58:04"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "thesis",
+          "adherence",
+          "didWell"
+        ]
+      },
+      "updatedAt": "2026-12-16T14:20:36.194Z"
+    },
+    "OKX-JP225-USDT-SWAP-1797367814983": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-JP225-USDT-SWAP-1797367814983",
+      "values": {
+        "tradeId": "OKX-JP225-USDT-SWAP-1797367814983",
+        "initialSL": "57465",
+        "initialTP": "59211",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "4h周期 出现结构突破，后有一段强势上涨，预期会出现反转。所以在回调后的一波小上涨的折价区做多 ",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "4H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Discount"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bullish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "大波段的OTE 嵌套小波段的OTE",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Bad Loss",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "没等好信号 K 就进 + 追单 / 怕错过",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "OTE回调区"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4189788076228014081",
+          "sl": "",
+          "evidence": "",
+          "note": ""
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4190143795821342721-1797378416253-57239",
+          "kind": "exit",
+          "fillBillIds": [
+            "4190143795821342726"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4190143795821342721-1797378416253-57270",
+          "kind": "exit",
+          "fillBillIds": [
+            "4190143795821342725"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4190143795821342721-1797378416253-57274",
+          "kind": "exit",
+          "fillBillIds": [
+            "4190143795821342724"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4190143795821342721-1797378416253-57333",
+          "kind": "exit",
+          "fillBillIds": [
+            "4190143795821342723"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4190143795821342721-1797378416253-57339",
+          "kind": "exit",
+          "fillBillIds": [
+            "4190143795821342722"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Bad Loss",
+          "didWell": "识别出4H内部及次级空头结构突破，具有潜在反转的看多依据，在折价区寻找入场机会，提前设置止盈止损，未发现持仓管理违规。",
+          "mistake": "未充分区分内部结构、次级结构和外部结构的反转意义，在近期空头位移明显且反弹受阻的情况下，缺少新的多头确认便挂单做多。大小波段OTE嵌套需要进一步核实，止损位置可能与交易结构级别不匹配，实际止损产生约0.53R不利滑点。",
+          "psychology": [],
+          "cause": "对早期多头结构突破赋予过高权重，未充分考虑入场前近期空头力度及结构变化，过度依赖折价区和OTE位置优势。",
+          "nextAction": "当4H大波段看多偏见与近期空头力度发生冲突时，将OTE区域内明确的4H多头反应设为入场确认条件，未确认前不直接挂单。",
+          "tradeId": "OKX-JP225-USDT-SWAP-1797367814983",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-16 22:41:32"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "poi",
+          "originalPlan",
+          "entryConditions",
+          "logicNotes",
+          "entryMethods",
+          "adherence",
+          "quality",
+          "mistake"
+        ]
+      },
+      "updatedAt": "2026-12-16T14:42:09.785Z"
+    },
+    "OKX-QQQ-USDT-SWAP-1797343226760": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-QQQ-USDT-SWAP-1797343226760",
+      "values": {
+        "tradeId": "OKX-QQQ-USDT-SWAP-1797343226760",
+        "initialSL": "631",
+        "initialTP": "651",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "OTE"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "4H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bullish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Bad Loss",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "OTE回调区"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4188963032371359745",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4189530003555020801-1797360123818-631",
+          "kind": "exit",
+          "fillBillIds": [
+            "4189530003588575233"
+          ],
+          "userEditedKeys": [],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Bad Loss",
+          "didWell": "识别出4H大波段OTE关键区域，并等待该区域出现明显多头位移，采用回调限价单入场，提前设置止盈止损，目标盈亏比1.87R，止盈位于近期反弹高点附近，止损执行无滑点，未发现违规持仓管理行为。",
+          "mistake": "此前的多头位移尚未明确突破近期关键空头结构，入场前又出现新的强势空头位移，但缺少重新确认便挂单做多。小波段OTE选取及止损对应的结构失效位置仍存在不确定性。",
+          "psychology": [],
+          "cause": "过度依赖此前OTE区域产生的多头位移，未充分评估最新空头位移对原有做多逻辑的影响。",
+          "nextAction": "当OTE区域出现多头位移后，如果回调过程中再次出现强势空头位移，应暂停原有挂单计划，重新验证4H结构及多头反应，确认做多逻辑仍然有效后再评估入场。",
+          "tradeId": "OKX-QQQ-USDT-SWAP-1797343226760",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-16 22:50:29"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "adherence",
+          "quality",
+          "initialTP"
+        ]
+      },
+      "updatedAt": "2026-12-17T13:53:24.775Z"
+    },
+    "OKX-ETH-USDT-SWAP-1797347716231": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-ETH-USDT-SWAP-1797347716231",
+      "values": {
+        "tradeId": "OKX-ETH-USDT-SWAP-1797347716231",
+        "initialSL": "1328",
+        "initialTP": "1470",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "FVG"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "4H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Discount"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bullish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "在价格再次到达fvg后，在一波强势上涨后，在回调做多",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Bad Loss",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "没到位置提前进 + 追单 / 怕错过",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Deviation",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "OTE回调区"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4189113673987190785",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4191905401488076801-1797430916193-1346.54",
+          "kind": "exit",
+          "fillBillIds": [
+            "4191905401488076803"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4191966920720576513-1797432749609-1337.49",
+          "kind": "exit",
+          "fillBillIds": [
+            "4191966920754130945"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Deviation",
+          "quality": "Bad Loss",
+          "didWell": "识别4H Discount与FVG交易机会，采用回调限价入场，事前设定风险目标，持仓期间通过移动止盈减少最终亏损。",
+          "mistake": "提前入场，未充分等待预期OTE位置，多头反转结构依据不足；原计划精确入场边界仍待核实。",
+          "psychology": [
+            "FOMO",
+            "怕错过"
+          ],
+          "cause": "入场位置偏早，FVG附近反弹未形成持续多头延续，价格再次下跌，最终通过移动止盈退出。",
+          "nextAction": "下单前明确允许成交的POI边界及OTE所属波段，避免因怕错过行情而提前入场。",
+          "tradeId": "OKX-ETH-USDT-SWAP-1797347716231",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-17 22:29:24"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "poi",
+          "originalPlan",
+          "entryLocation",
+          "entryConditions",
+          "logicNotes",
+          "entryMethods",
+          "adherence",
+          "quality",
+          "mistake"
+        ]
+      },
+      "updatedAt": "2026-12-17T14:34:33.953Z"
+    },
+    "OKX-QQQ-USDT-SWAP-1797451444389": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-QQQ-USDT-SWAP-1797451444389",
+      "values": {
+        "tradeId": "OKX-QQQ-USDT-SWAP-1797451444389",
+        "initialSL": "652",
+        "initialTP": "622",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "OTE",
+          "流动性清扫"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "4H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Good Loss",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "没等好信号 K 就进",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "Displacement",
+          "OTE回调区"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4192594213411287041",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4194224571286351873-1797500032839-652",
+          "kind": "exit",
+          "fillBillIds": [
+            "4194224571286351874",
+            "4194224571286351875",
+            "4194224571286351876",
+            "4194224571286351877",
+            "4194224571286351878",
+            "4194224571286351879",
+            "4194224571286351880",
+            "4194224571286351881"
+          ],
+          "userEditedKeys": [],
+          "reason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Loss",
+          "didWell": "4H空头背景明确，识别上方流动性清扫及后续强势空头位移，等待价格回调至OTE区域限价做空，止损位于清扫高点上方，实际按原始风险计划退出。",
+          "mistake": "价格回调进入OTE时反向多头力度较强，未等待新的有效空头信号K确认；但原计划没有强制确认条件，不构成已确认的执行违规。",
+          "psychology": [],
+          "cause": "流动性清扫后的空头位移未能形成持续空头延续，价格强势反弹并触及原始止损。",
+          "nextAction": "单独记录OTE回调过程中的反向力度及入场区域信号K质量，通过历史样本对比强势回调与弱势回调情况下限价入场的表现。",
+          "tradeId": "OKX-QQQ-USDT-SWAP-1797451444389",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-17 22:36:23"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "adherence",
+          "quality",
+          "mistake"
+        ]
+      },
+      "updatedAt": "2026-12-17T14:45:49.249Z"
+    },
+    "OKX-HYPE-USDT-SWAP-1797391709960": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-HYPE-USDT-SWAP-1797391709960",
+      "values": {
+        "tradeId": "OKX-HYPE-USDT-SWAP-1797391709960",
+        "initialSL": "65.3",
+        "initialTP": "59.1",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "OTE",
+          "流动性清扫"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "1H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Bad Loss",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "没等好信号 K 就进",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Reaction + Pullback"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "Displacement"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4190589858608902145",
+          "sl": "",
+          "evidence": "",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4192106916353994753-1797436921804-61.176",
+          "kind": "exit",
+          "fillBillIds": [
+            "4192106916387549189"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "分批止盈",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4193194671850975235-1797469339444-65.3",
+          "kind": "exit",
+          "fillBillIds": [
+            "4193194671850975236"
+          ],
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Bad Loss",
+          "didWell": "识别出前高上方潜在的流动性清扫及随后的明显空头位移，提前设置止盈止损，在前期回落低点附近分批止盈，有效降低最终亏损，剩余仓位按照原始止损退出。",
+          "mistake": "主要多头结构尚未明确反转，按照截图所选斐波那契波段计算，实际入场仅处于约47.5%的回调位置，未进入Premium及OTE区域，且入场附近缺少明确的新一轮空头确认。",
+          "psychology": [],
+          "cause": "过度依赖此前冲高回落产生的空头位移，未充分区分内部空头反应与主要结构反转，同时实际挂单价格与截图中的OTE关键位置不匹配。",
+          "nextAction": "挂单前核对真实入场价格是否处于所选有效波段的OTE区域，避免尚未到达计划关键位置便提前入场。",
+          "tradeId": "OKX-HYPE-USDT-SWAP-1797391709960",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-17 22:57:51"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryMethods",
+          "entryConditions",
+          "adherence",
+          "quality",
+          "mistake"
+        ]
+      },
+      "updatedAt": "2026-12-19T12:04:19.235Z"
+    },
     "OKX-ZEC-USDT-SWAP-1796564523597": {
       "schema": "trade-review",
       "version": 2,
@@ -92,13 +4360,15 @@
           "id": "entry-4162834090040291329",
           "sl": "780",
           "evidence": "user",
-          "note": ""
+          "note": "",
+          "userEditedKeys": []
         }
       ],
       "events": [
         {
           "id": "zec-reverse-candle-warning",
           "kind": "warning",
+          "userEditedKeys": [],
           "reason": "",
           "signalTime": "",
           "signalTF": "",
@@ -119,6 +4389,7 @@
             "4164500657811550209",
             "4164500657811550210"
           ],
+          "userEditedKeys": [],
           "reason": "反向信号后延迟退出",
           "signalTime": "",
           "signalTF": "",
@@ -141,376 +4412,18 @@
         "userEditedKeys": []
       },
       "updatedAt": "2026-12-12T04:36:34.911Z"
-    },
-    "OKX-ZEC-USDT-SWAP-1796900164719": {
-      "schema": "trade-review",
-      "version": 2,
-      "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
-      "values": {
-        "tradeId": "OKX-ZEC-USDT-SWAP-1796900164719",
-        "initialSL": "825",
-        "initialTP": "686",
-        "slEvidence": "user",
-        "tpEvidence": "user",
-        "tpBasis": "",
-        "stopTriggerPrice": "",
-        "plannedEntry": "",
-        "planTiming": "",
-        "planNotes": "",
-        "originalPlan": "",
-        "tradeCategory": "ICT/SMC主策略",
-        "slType": "",
-        "reviewModel": "",
-        "confirmationMode": "",
-        "required": [],
-        "entryModel": "",
-        "entrySetupModel": "",
-        "entryLocation": [],
-        "biasTF": [],
-        "poiTF": [],
-        "executionTF": [],
-        "dealingRange": "",
-        "htfSweep": "",
-        "originalDOL": "",
-        "intermediateDOL": "",
-        "ltfEntryPoi": "",
-        "signalCandleQuality": "",
-        "followThrough": "",
-        "poiAttention": "",
-        "poi": [],
-        "atrTF": "",
-        "poiTouches": "",
-        "poiLow": "",
-        "poiHigh": "",
-        "poiFormedTime": "",
-        "poiRetestTime": "",
-        "htfBias": "",
-        "marketCondition": "",
-        "sameDisplacement": "",
-        "oppositeDisplacement": "",
-        "displacementTF": "",
-        "breakLevel": "",
-        "closeConfirmation": "",
-        "logicNotes": "",
-        "thesis": "",
-        "invalidation": "",
-        "trigger": "",
-        "sweep": "",
-        "displacement": "",
-        "structure": [],
-        "htfTF": [],
-        "ltfTF": [],
-        "psychology": [],
-        "managementIssues": [],
-        "quality": "",
-        "qualityBasis": "",
-        "qualityPending": "",
-        "questions": "",
-        "mistake": "",
-        "cause": "",
-        "didWell": "",
-        "nextAction": "",
-        "adherence": "",
-        "shouldTake": "",
-        "positionRemainder": "",
-        "strategyExitTime": "",
-        "managementNotes": "",
-        "exitReasons": [],
-        "management": [],
-        "bias1W": "",
-        "bias1D": "",
-        "bias4H": "",
-        "bias1H": "",
-        "entryRuleNotes": ""
-      },
-      "targets": [
-        {
-          "id": "original-tp",
-          "price": "686",
-          "percent": "",
-          "evidence": "user",
-          "note": "原始分配比例未记录。"
-        }
-      ],
-      "riskLegs": [
-        {
-          "id": "entry-4174096337244844033",
-          "sl": "825",
-          "evidence": "user",
-          "note": "",
-          "userEditedKeys": []
-        }
-      ],
-      "events": [
-        {
-          "id": "exit-4175384345659109377-1796938575732-761.66",
-          "kind": "exit",
-          "fillBillIds": [
-            "4175385196968603649"
-          ],
-          "userEditedKeys": [],
-          "reason": "",
-          "signalTime": "",
-          "signalTF": "",
-          "confirmation": "",
-          "signalRole": "",
-          "signalType": "",
-          "preplannedPercent": "",
-          "newSL": "",
-          "intentionalRemainder": "",
-          "note": "",
-          "structureBreak": "",
-          "strengthNote": "",
-          "sweptLiquidityLevel": "",
-          "sweepQuality": "",
-          "reverseDisplacement": "",
-          "reverseMomentumStage": "",
-          "pushEfficiency": "",
-          "candleOverlap": "",
-          "reverseFollowThrough": "",
-          "reverseFvg": "",
-          "brokenStructureLevel": "",
-          "originalDolChanged": "",
-          "signalStage": "",
-          "userJudgment": "",
-          "actualAction": "",
-          "actionR": "",
-          "actionPercent": "",
-          "managementBasis": ""
-        },
-        {
-          "id": "exit-4177602803171913729-1797004669571-707.96",
-          "kind": "exit",
-          "fillBillIds": [
-            "4177602938228502529"
-          ],
-          "userEditedKeys": [],
-          "reason": "",
-          "signalTime": "",
-          "signalTF": "",
-          "confirmation": "",
-          "signalRole": "",
-          "signalType": "",
-          "preplannedPercent": "",
-          "newSL": "",
-          "intentionalRemainder": "",
-          "note": "",
-          "structureBreak": "",
-          "strengthNote": "",
-          "sweptLiquidityLevel": "",
-          "sweepQuality": "",
-          "reverseDisplacement": "",
-          "reverseMomentumStage": "",
-          "pushEfficiency": "",
-          "candleOverlap": "",
-          "reverseFollowThrough": "",
-          "reverseFvg": "",
-          "brokenStructureLevel": "",
-          "originalDolChanged": "",
-          "signalStage": "",
-          "userJudgment": "",
-          "actualAction": "",
-          "actionR": "",
-          "actionPercent": "",
-          "managementBasis": ""
-        }
-      ],
-      "extensions": {
-        "removedRows": []
-      },
-      "provenance": {
-        "subjectivePatch": true,
-        "userEditedKeys": []
-      },
-      "updatedAt": "2026-12-14T05:41:01.601Z"
-    },
-    "OKX-XAU-USDT-SWAP-1796997524278": {
-      "schema": "trade-review",
-      "version": 2,
-      "tradeId": "OKX-XAU-USDT-SWAP-1796997524278",
-      "values": {
-        "tradeId": "OKX-XAU-USDT-SWAP-1796997524278",
-        "initialSL": "3751.0",
-        "initialTP": "3644.8",
-        "slEvidence": "user",
-        "tpEvidence": "user",
-        "tpBasis": "",
-        "stopTriggerPrice": "",
-        "plannedEntry": "",
-        "planTiming": "",
-        "planNotes": "",
-        "originalPlan": "",
-        "tradeCategory": "ICT/SMC主策略",
-        "slType": "",
-        "reviewModel": "",
-        "confirmationMode": "",
-        "required": [],
-        "entryModel": "",
-        "entrySetupModel": "",
-        "entryLocation": [],
-        "biasTF": [],
-        "poiTF": [],
-        "executionTF": [],
-        "dealingRange": "",
-        "htfSweep": "",
-        "originalDOL": "",
-        "intermediateDOL": "",
-        "ltfEntryPoi": "",
-        "signalCandleQuality": "",
-        "followThrough": "",
-        "poiAttention": "",
-        "poi": [],
-        "atrTF": "",
-        "poiTouches": "",
-        "poiLow": "",
-        "poiHigh": "",
-        "poiFormedTime": "",
-        "poiRetestTime": "",
-        "htfBias": "",
-        "marketCondition": "",
-        "sameDisplacement": "",
-        "oppositeDisplacement": "",
-        "displacementTF": "",
-        "breakLevel": "",
-        "closeConfirmation": "",
-        "logicNotes": "",
-        "thesis": "",
-        "invalidation": "",
-        "trigger": "",
-        "sweep": "",
-        "displacement": "",
-        "structure": [],
-        "htfTF": [],
-        "ltfTF": [],
-        "psychology": [],
-        "managementIssues": [],
-        "quality": "",
-        "qualityBasis": "",
-        "qualityPending": "",
-        "questions": "",
-        "mistake": "",
-        "cause": "",
-        "didWell": "",
-        "nextAction": "",
-        "adherence": "",
-        "shouldTake": "",
-        "positionRemainder": "",
-        "strategyExitTime": "",
-        "managementNotes": "",
-        "exitReasons": [],
-        "management": [],
-        "bias1W": "",
-        "bias1D": "",
-        "bias4H": "",
-        "bias1H": "",
-        "entryRuleNotes": ""
-      },
-      "targets": [
-        {
-          "id": "original-tp",
-          "price": "3644.8",
-          "percent": "",
-          "evidence": "user",
-          "note": "原始分配比例未记录。"
-        }
-      ],
-      "riskLegs": [
-        {
-          "id": "entry-4177363181946859521",
-          "sl": "3751.0",
-          "evidence": "user",
-          "note": "",
-          "userEditedKeys": []
-        }
-      ],
-      "events": [
-        {
-          "id": "exit-4177604695507660801-1797004721943-3699.2",
-          "kind": "exit",
-          "fillBillIds": [
-            "4177604695507660802"
-          ],
-          "userEditedKeys": [],
-          "reason": "",
-          "signalTime": "",
-          "signalTF": "",
-          "confirmation": "",
-          "signalRole": "",
-          "signalType": "",
-          "preplannedPercent": "",
-          "newSL": "",
-          "intentionalRemainder": "",
-          "note": "",
-          "structureBreak": "",
-          "strengthNote": "",
-          "sweptLiquidityLevel": "",
-          "sweepQuality": "",
-          "reverseDisplacement": "",
-          "reverseMomentumStage": "",
-          "pushEfficiency": "",
-          "candleOverlap": "",
-          "reverseFollowThrough": "",
-          "reverseFvg": "",
-          "brokenStructureLevel": "",
-          "originalDolChanged": "",
-          "signalStage": "",
-          "userJudgment": "",
-          "actualAction": "",
-          "actionR": "",
-          "actionPercent": "",
-          "managementBasis": ""
-        },
-        {
-          "id": "exit-4184384464559599617-1797206774806-3751.2",
-          "kind": "exit",
-          "fillBillIds": [
-            "4184384464559599618"
-          ],
-          "userEditedKeys": [],
-          "reason": "",
-          "signalTime": "",
-          "signalTF": "",
-          "confirmation": "",
-          "signalRole": "",
-          "signalType": "",
-          "preplannedPercent": "",
-          "newSL": "",
-          "intentionalRemainder": "",
-          "note": "",
-          "structureBreak": "",
-          "strengthNote": "",
-          "sweptLiquidityLevel": "",
-          "sweepQuality": "",
-          "reverseDisplacement": "",
-          "reverseMomentumStage": "",
-          "pushEfficiency": "",
-          "candleOverlap": "",
-          "reverseFollowThrough": "",
-          "reverseFvg": "",
-          "brokenStructureLevel": "",
-          "originalDolChanged": "",
-          "signalStage": "",
-          "userJudgment": "",
-          "actualAction": "",
-          "actionR": "",
-          "actionPercent": "",
-          "managementBasis": ""
-        }
-      ],
-      "extensions": {
-        "removedRows": []
-      },
-      "provenance": {
-        "subjectivePatch": true,
-        "userEditedKeys": []
-      },
-      "updatedAt": "2026-12-19T07:45:52.063Z"
     }
   },
   "customTags": {
-    "locations": [],
-    "signals": [],
+    "locations": [
+      "流动性清扫"
+    ],
+    "signals": [
+      "OTE回调区"
+    ],
     "good": [],
-    "mistakes": []
+    "mistakes": [
+      "止盈位置太远"
+    ]
   }
 }
