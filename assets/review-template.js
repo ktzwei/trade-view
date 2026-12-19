@@ -4,9 +4,9 @@
   const E = typeof module === 'object' && module.exports ? require('./review-template-engine.js') : root.ReviewEngine;
 
   const PLAIN_ENTRY_MODELS = [
-    { value: 'HTF POI', label: '大小周期联动', short: '大小周期联动', summary: '大周期定趋势和关键位 → 切小周期看反应再进' },
-    { value: 'Single TF', label: '只看单一周期', short: '只看单一周期', summary: '全程只看一个周期（如只看 4H / 1H / 1D），同周期看趋势、关键位与信号' },
-    { value: '直接小周期做', label: '直接小周期做', short: '直接小周期做', summary: '不靠大周期关键位，直接看小周期扫流动性 + 信号 K' },
+    { value: 'HTF POI', label: '大小周期联动', short: '多周期', summary: '大周期定趋势和关键位 → 切小周期看反应再进' },
+    { value: 'Single TF', label: '只看单一周期', short: '单周期', summary: '全程只看一个周期（如只看 4H / 1H / 1D），同周期看趋势、关键位与信号' },
+    { value: '直接小周期做', label: '直接小周期交易', short: '直接小周期', summary: '不靠大周期关键位，直接看小周期扫流动性 + 信号 K' },
     { value: 'Other', label: '其他 / 临时试单', short: '其他/试单', summary: '消息面、试探新手法，或没按固定框架进' }
   ];
   const PLAIN_MODEL_DISPLAY = {
@@ -23,19 +23,17 @@
     'Strong Candle + HH': '强阳 + 新高后回调'
   };
   const TF_PRESETS = [
-    { label: '1D → 4H', bias: ['1D'], exec: ['4H'] },
-    { label: '4H → 1H', bias: ['4H'], exec: ['1H'] },
-    { label: '1H → 15m', bias: ['1H'], exec: ['15m'] },
-    { label: '单周期 1D', bias: [], exec: ['1D'] },
-    { label: '单周期 4H', bias: [], exec: ['4H'] },
-    { label: '单周期 1H', bias: [], exec: ['1H'] }
+    { label: '4H → 1H', model: 'HTF POI', bias: ['4H'], exec: ['1H'] },
+    { label: '单周期 4H', model: 'Single TF', bias: [], exec: ['4H'] },
+    { label: '单周期 1H', model: 'Single TF', bias: [], exec: ['1H'] },
+    { label: '小周期 1H', model: '直接小周期做', bias: [], exec: ['1H'] }
   ];
   const PLAIN_LOCATIONS = [
-    ['前高/前低', '前高 / 前低'],
-    ['OB', '订单块 OB'],
-    ['FVG', '缺口 FVG / IMB'],
-    ['OTE', 'OTE 回调区'],
-    ['其他关键位', '其他关键位']
+    ['前高/前低', '前高/低'],
+    ['OB', 'OB'],
+    ['FVG', 'FVG/IMB'],
+    ['OTE', 'OTE'],
+    ['支撑阻力转换', '支撑阻力转换'], ['其他关键位', '其他']
   ];
   const PLAIN_LOCATION_DISPLAY = {
     ...Object.fromEntries(PLAIN_LOCATIONS),
@@ -48,15 +46,16 @@
     '其他': '其他'
   };
   const PLAIN_SIGNAL_DISPLAY = {
-    Sweep: '扫了流动性',
-    Reaction: '出现好信号 K',
-    Displacement: '后续 K 线够强',
-    Structure: '小周期结构转强'
+    Sweep: '流动性清扫', Reaction: '好信号 K 线', Displacement: '强势位移',
+    FollowThrough: '后续跟随良好', Structure: '结构突破 / 转变', BreakRetest: '突破回踩',
+    LocationOnly: '仅依据关键位置', OtherBasis: '其他'
   };
   const PLAIN_EXECUTIONS = [
-    { value: 'Reaction + Pullback', label: '回调挂限价单', summary: '等价格回踩再接' },
-    { value: '主动跟价入场', label: '直接市价进', summary: '看到信号直接进' },
-    { value: 'Direct POI Entry', label: '到位提前挂单', summary: '到关键位直接挂限价，不等小周期确认' }
+    { value: 'Direct POI Entry', label: '提前挂单', summary: '到预设位置成交，无需额外确认' },
+    { value: '主动跟价入场', label: '确认后直接入场', summary: '出现信号后直接进场' },
+    { value: 'Reaction + Pullback', label: '确认后回调挂单', summary: '出现信号后等待回调成交' },
+    { value: 'Breakout Entry', label: '突破触发入场', summary: '突破指定价格触发' },
+    { value: 'Spontaneous', label: '临时入场', summary: '无明确预设条件，临时决定' }
   ];
   const PLAIN_EXECUTION_DISPLAY = Object.fromEntries(PLAIN_EXECUTIONS.map(x => [x.value, x.label]));
   const CORE_SIGNALS = ['Sweep', 'Reaction', 'Displacement'];
@@ -78,11 +77,17 @@
   ];
   const CORE_EVENT_REASON_KEYS = new Set(CORE_EVENT_REASONS.map(([k]) => k));
   const ADD_EVENT_NOTES = ['顺势加仓', '回踩补仓', '扛单摊成本', '临时起意加仓'];
-  const GOOD_TAGS = ['等到了关键位置', '等齐了信号才进', '止损放得合理', '严格按计划执行', '及时保护了利润', '心态稳没乱动'];
+  const GOOD_TAGS = ['等到了关键位置', '等齐了信号才进', '止损放得合理', '严格按计划执行', '及时保护了利润', '心态稳没乱动', '成交前重验了逻辑', '按结构变化退出'];
   const MISTAKE_GROUPS = [
-    { group: '进场', items: ['没到位置提前进', '没等好信号 K 就进', '追单 / 怕错过', '盈亏比不好还硬做', '逆势硬扛'] },
-    { group: '止损', items: ['止损太窄被扫', '乱改止损 / 扛单'] },
-    { group: '出场', items: ['拿不住，提前跑了', '赚了很多又吐回去', '该走没走'] },
+    { group: '方向', items: ['趋势判断错误', '逆势交易'] },
+    { group: '位置', items: ['位置不好', '回调不充分', '混淆主次波段', '追涨杀跌'] },
+    { group: '清扫', items: ['清扫不明显', '清扫对象选择错误'] },
+    { group: '信号', items: ['信号弱', '确认不足', '把内部突破当反转', '信号出现太晚'] },
+    { group: '入场', items: ['提前入场', '入场太晚', '错过最佳位置', '反向位移后未重验'] },
+    { group: '风控', items: ['止损太近', '止损依据不足', '目标不合理'] },
+    { group: '管理', items: ['过早推保本', '过早止盈', '随意移动止损', '计划外加仓', '退出未清仓'] },
+    { group: '心态', items: ['FOMO', '主观猜测', '赌行情延续'] },
+    { group: '执行', items: ['手机看图不完整', '未按计划执行'] },
     { group: '无问题', items: [{ value: 'None', label: '无明显问题' }] }
   ];
   const LEGACY_MISTAKE_MAP = {
@@ -96,7 +101,7 @@
     'Poor RR': '盈亏比不好还硬做',
     'Early Exit': '拿不住，提前跑了',
     'Poor Risk Management': '乱改止损 / 扛单',
-    'FOMO': '追单 / 怕错过',
+
     'Revenge Trade': '急于回本',
     'None': '无明显问题',
     '确认无主要问题': '无明显问题'
@@ -116,13 +121,17 @@
   const BIAS_DISPLAY = {
     Bullish: '看多',
     Bearish: '看空',
-    Neutral: '震荡'
+    Neutral: '震荡', Unclear: '不明确'
   };
   const ADHERENCE_DISPLAY = {
     'Followed Plan': '完全按计划',
-    'Deviation': '有偏离',
+    'Deviation': '有偏离', Partial: '部分偏离', Severe: '严重偏离', Unknown: '无法确认',
     'Unplanned': '临时起意（没计划）'
   };
+  function adherenceDiffers(self, ai) {
+    if (!self || !ai || self === 'Unknown') return false;
+    return (['Partial', 'Severe'].includes(self) ? 'Deviation' : self) !== ai;
+  }
   const QUALITY_DISPLAY = {
     'Good Win': '好交易 · 赚了',
     'Good Loss': '好交易 · 亏了',
@@ -183,6 +192,8 @@
   }
   function bucketEntryModel(record) {
     const selected = M.entrySelections(record, 'reviewModels');
+    const explicit = selected.filter(key => PLAIN_ENTRY_MODELS.some(x => x.value === key));
+    if (explicit.length) return explicit;
     const candidates = [...selected, record.values?.reviewModel, record.values?.entryModel, record.values?.entrySetupModel].filter(Boolean);
     const buckets = new Set();
     for (const item of candidates) {
@@ -206,15 +217,69 @@
     const buckets = new Set();
     for (const m of methods) {
       if (m === 'Reaction + Pullback' || m === 'Structure Confirmation') buckets.add('Reaction + Pullback');
-      else if (m === '主动跟价入场' || m === 'Breakout Entry') buckets.add('主动跟价入场');
-      else if (m === 'Direct POI Entry') buckets.add('Direct POI Entry');
+      else if (PLAIN_EXECUTION_DISPLAY[m]) buckets.add(m);
     }
     if (!buckets.size) buckets.add('未标注');
     return [...buckets];
   }
-  // An old pending confirmation has no editor now. Preserve it in exports
-  // and let current self-review fields determine whether more input is needed.
+  function limitEntry(r) {
+    const methods = M.entrySelections(r, 'entryMethods');
+    return methods.length === 1 && ['Direct POI Entry','Reaction + Pullback'].includes(methods[0]);
+  }
+  function entryPattern(r) {
+    const { reviewModels, entryMethods, direction, biasTF, executionTF } = r.values;
+    if (reviewModels?.length !== 1 || entryMethods?.length !== 1 || executionTF?.length !== 1) return '';
+    const model = PLAIN_ENTRY_MODELS.slice(0,3).find(m => m.value === reviewModels[0]);
+    const method = PLAIN_EXECUTION_DISPLAY[entryMethods[0]], multi = model?.value === 'HTF POI';
+    if (!model || !method || !['Long','Short'].includes(direction) || (multi && biasTF?.length !== 1)) return '';
+    const period = (multi ? biasTF[0] + ' → ' : model.short + ' ') + executionTF[0];
+    return [period, direction === 'Long' ? '多' : '空', method].join(' · ');
+  }
+  function previousAction(current, records) {
+    const pattern = entryPattern(current), start = M.epoch(current.values.entryTime);
+    if (!pattern || !Number.isFinite(start)) return;
+    let previous, latest = -Infinity;
+    for (const r of records) {
+      const v = r.values;
+      if (r.tradeId === current.tradeId || v.status !== 'closed' || !v.nextAction?.trim() ||
+          r.extensions?.daily?.pullback !== current.extensions?.daily?.pullback ||
+          !r.provenance.userEditedKeys?.includes('nextAction') || entryPattern(r) !== pattern) continue;
+      const exit = M.epoch(v.exitTime);
+      if (exit < start && exit > latest) { previous = r; latest = exit; }
+    }
+    return previous;
+  }
+  function supplementText(r) {
+    const d = r.extensions?.daily || {};
+    return [d.reportedR && d.reportedR + 'R', d.reportedFee && '手续费 ' + d.reportedFee + ' USDT',
+      d.reportedFunding && '资金费 ' + d.reportedFunding + ' USDT', d.reportedFacts].filter(Boolean).join(' · ');
+  }
+  function dailyResult(r) {
+    const v = r.values;
+    if (v.status !== 'closed' || M.noFill(v)) return { outcome: 'unknown', basis: '等待平仓' };
+    const gross = M.n(v.grossPnl), fees = M.n(v.fees);
+    if (gross !== null && fees !== null) {
+      const verified = M.fundingVerified(r);
+      return { outcome: M.classifyNetPnlOutcome(gross + fees + (verified ? M.n(v.funding) : 0)),
+        basis: verified ? '含手续费和资金费' : '扣手续费，未含资金费' };
+    }
+    const recorded = M.n(v.actualR) ?? M.n(r.extensions?.daily?.reportedR);
+    return { outcome: M.classifyNetPnlOutcome(recorded), basis: recorded === null ? '盈亏未知' : M.n(v.actualR) === null ? '按手动补录 R' : '按已记录 R' };
+  }
+  // Recompute only opt-in ratings. Imported six-way ratings retain their original meaning.
+  function applyDailyQuality(r) {
+    const choice = r.extensions?.daily?.qualityChoice;
+    if (!choice) return r;
+    const { outcome } = dailyResult(r);
+    const quality = ['Good','Bad'].includes(choice) && outcome !== 'unknown' ? choice + ' ' + outcome : '';
+    return { ...r, values: { ...r.values, quality, ...(!quality ? { reviewState: 'needs_info' } : {}) } };
+  }
   function reviewStage(r) {
+    const v = r.values;
+    if (r.extensions?.daily?.qualityChoice && v.status === 'closed') {
+      if (!v.quality || v.qualityPending || v.questions) return 'pending_verification';
+      if (r.extensions.finalReview?.status !== 'confirmed') return 'draft_saved';
+    }
     if (r.extensions?.finalReview?.status !== 'pending_verification') return M.reviewStage(r);
     return M.reviewStage({ ...r, extensions: { ...r.extensions, finalReview: undefined } });
   }
@@ -232,12 +297,13 @@
   }
   function isTradeReviewed(r) {
     const v = r?.values || {};
+    if (r.extensions?.daily?.qualityChoice && !v.quality) return false;
     if (M.isFinalizedReview(r)) return true;
     if (v.reviewState === 'reviewed') return true;
     return false;
   }
   function computeReviewInsights(records, { scope = 'all' } = {}) {
-    const sorted = M.sortRecords((records || []).map(r => M.normalize(r)));
+    const sorted = M.sortRecords((records || []).map(r => applyDailyQuality(M.normalize(r))));
     let filtered = sorted;
     if (scope === 'rated') filtered = sorted.filter(r => { const q = M.effectiveEvaluation(r).quality; return M.QUADRANT_QUALITIES.includes(q) || M.BE_QUALITIES.includes(q); });
     else if (scope === 'recent10') filtered = sorted.slice(0, 10);
@@ -251,6 +317,7 @@
     let adherenceCount = 0, followedCount = 0;
     let knownRCount = 0, totalR = 0;
     const strengthMap = new Map(), mistakeMap = new Map(), selfMistakeMap = new Map(), aiMistakeMap = new Map(), finalMistakeMap = new Map(), hypothesisMap = new Map();
+    const basisMap = new Map(), patternMap = new Map(), pullbackMap = new Map();
     const modelMap = new Map(), signalMap = new Map(), execMap = new Map(), alignMap = new Map(), reverseSignalMap = new Map(), mgmtBiasMap = new Map();
     for (const m of PLAIN_ENTRY_MODELS) modelMap.set(m.value, { key: m.value, label: m.label, short: m.short, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
     for (const [k, label] of [['full', '3 个核心信号全齐（扫流动性 + 好信号 K + 后续 K 强）'], ['partial', '满足 1–2 个信号'], ['none', '未标注信号']]) signalMap.set(k, { key: k, label, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
@@ -313,7 +380,7 @@
         if (activeQ === 'Good BE') beGoodCount++;
         else beBadCount++;
       }
-      if (['Followed Plan', 'Deviation', 'Unplanned'].includes(activeAdh)) {
+      if (['Followed Plan', 'Deviation', 'Partial', 'Severe', 'Unplanned'].includes(activeAdh)) {
         adherenceCount++;
         if (activeAdh === 'Followed Plan') followedCount++;
       }
@@ -361,6 +428,25 @@
         modelMap.set(key, row);
       }
 
+      const pattern = v.status === 'closed' && entryPattern(r);
+      if (pattern) {
+        const net = account.netR ?? s.cost.net, anchor = r.extensions?.daily?.pullback;
+        const add = (map,label) => addTokenCount(map, label, 'pattern', { ...info, actualR:net }, Number.isFinite(net), net);
+        add(patternMap, pattern);
+        if (anchor && limitEntry(r)) add(pullbackMap, pattern + ' · ' + anchor);
+      }
+      const bases = M.entrySelections(r, 'entryConditions');
+      if (r.extensions?.daily?.basisRecorded && bases.length && v.status === 'closed') {
+        for (const signal of ['Sweep','Reaction']) {
+          const used = bases.includes(signal);
+          const key = signal + (used ? '-used' : '-unselected');
+          const row = basisMap.get(key) || { key, label: PLAIN_SIGNAL_DISPLAY[signal] + (used ? ' · 已选' : ' · 未选'), count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 };
+          row.count++;
+          if (isQuadrant) { row.ratedCount++; if (activeQ.startsWith('Good')) row.goodCount++; }
+          if (hasR) { row.knownRCount++; row.totalR += actualR; }
+          basisMap.set(key, row);
+        }
+      }
       const sigKey = bucketSignalCompleteness(r), sigRow = signalMap.get(sigKey);
       sigRow.count++;
       if (isQuadrant) { sigRow.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') sigRow.goodCount++; }
@@ -396,7 +482,7 @@
       if (v.quality && ai?.quality) { selfVsAiTotal++; if (v.quality !== ai.quality) selfVsAiDiffCount++; }
       if (v.quality && fr?.status === 'confirmed' && fr.quality) { selfVsFinalTotal++; if (v.quality !== fr.quality) selfVsFinalDiffCount++; }
       if (ai?.quality && fr?.status === 'confirmed' && fr.quality) { aiVsFinalTotal++; if (ai.quality !== fr.quality) aiVsFinalDiffCount++; }
-      if ((v.quality && ai?.quality && v.quality !== ai.quality) || (v.quality && fr?.status === 'confirmed' && fr.quality && v.quality !== fr.quality) || (v.adherence && ai?.adherence && v.adherence !== ai.adherence)) {
+      if ((v.quality && ai?.quality && v.quality !== ai.quality) || (v.quality && fr?.status === 'confirmed' && fr.quality && v.quality !== fr.quality) || adherenceDiffers(v.adherence, ai?.adherence)) {
         evalDiffs.push({ tradeId: r.tradeId, symbol, entryTime: v.entryTime || '', selfQuality: v.quality || '', aiQuality: ai?.quality || '', finalQuality: fr?.status === 'confirmed' ? (fr.quality || '') : '', selfAdherence: v.adherence || '', aiAdherence: ai?.adherence || '', finalAdherence: fr?.status === 'confirmed' ? (fr.adherence || '') : '' });
       }
 
@@ -509,6 +595,9 @@
       },
       entryModelStats: finalizeStats(modelMap),
       signalStats: finalizeStats(signalMap),
+      patternStats: finalizeStats(patternMap).sort((a,b) => b.count - a.count),
+      pullbackStats: finalizeStats(pullbackMap).sort((a,b) => b.count - a.count),
+      basisStats: finalizeStats(basisMap),
       executionStats: finalizeStats(execMap),
       alignmentStats: finalizeStats(alignMap),
       alignmentUntaggedCount,
@@ -538,13 +627,15 @@
     const dir = v.direction === 'Long' ? '做多 Long' : v.direction === 'Short' ? '做空 Short' : '未记录';
     const biasTf = v.biasTF?.join('/') || '未选', poiTf = v.poiTF?.join('/') || '未选', execTf = v.executionTF?.join('/') || '未选';
     const selectedModels = M.entrySelections(r, 'reviewModels');
+    const direct = selectedModels.includes('直接小周期做') && !selectedModels.includes('HTF POI');
     const isSingleTf = selectedModels.includes('Single TF') && !selectedModels.includes('HTF POI');
     const frameworks = selectedModels.map(x => PLAIN_MODEL_DISPLAY[x] || x).join(' + ') || '未选';
-    const singleTf = execTf !== '未选' ? execTf : biasTf;
+    const singleTf = execTf !== '未选' || r.provenance.userEditedKeys?.includes('reviewModels') ? execTf : biasTf;
     const trend = BIAS_DISPLAY[v.htfBias] || '未记录';
     const mktCond = v.marketCondition || '未记录';
     const zones = (v.poi || []).filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x]).join(' + ') || '未选';
     const locations = (v.entryLocation || []).map(x => PLAIN_LOCATION_DISPLAY[x] || x).join(' + ') || '未选';
+    const signalLabel = r.extensions?.daily?.basisRecorded ? '入场依据' : '盘面反应';
     const signals = M.entrySelections(r, 'entryConditions').map(x => PLAIN_SIGNAL_DISPLAY[x] || x).join(' + ') || '未选';
     const methods = M.entrySelections(r, 'entryMethods').map(x => PLAIN_EXECUTION_DISPLAY[x] || x).join(' + ') || '未选';
     const targetRR = s.risk?.targets?.[0]?.actual, plannedRR = s.risk?.targets?.[0]?.planned;
@@ -563,7 +654,7 @@
       const sigMeta = [e.signalTime ? `信号时间 ${M.displayTime(e.signalTime)}` : '', e.signalTF ? `信号周期 ${e.signalTF}` : '', revDetails].filter(Boolean).join('；');
       opLines.push(`  - 操作${opNo}（${kindText}）: ${e.kind === 'warning' ? '无成交执行' : `${M.displayTime(e.executionTime)} @ ${e.price || '未知'} 数量 ${e.quantity || '未知'}`}${remText} ${e.reason || ''} ${e.note || ''}${sigMeta ? ' ｜ 风险信号：' + sigMeta : ''}`.trim());
     });
-    const requiredText = Array.isArray(v.required) && v.required.length ? v.required.map(x => M.ENTRY_LABELS.required[x] || x).join(' + ') : '未设定强制条件';
+    const requiredText = Array.isArray(v.required) && v.required.length ? v.required.map(x => M.ENTRY_LABELS.required[x] || x).join(' + ') : '未记录';
     const htfExtra = [poiTf !== '未选' ? `POI周期:${poiTf}` : '', v.dealingRange ? `Dealing Range:${v.dealingRange}` : '', v.htfSweep ? `HTF Sweep:${v.htfSweep}` : '', v.originalDOL ? `原始DOL:${v.originalDOL}` : '', v.intermediateDOL ? `中间DOL:${v.intermediateDOL}` : ''].filter(Boolean).join(' ｜ ');
     const ltfExtra = [v.entrySetupModel ? `入场模型:${v.entrySetupModel}` : '', `原计划必需确认:${requiredText}`, v.sweep ? `Sweep:${v.sweep}` : '', v.signalCandleQuality ? `信号K:${v.signalCandleQuality}` : '', v.displacement ? `Displacement:${v.displacement}` : '', v.followThrough ? `Follow Through:${v.followThrough}` : '', Array.isArray(v.structure) && v.structure.length ? `结构:${v.structure.join('+')}` : '', v.breakLevel ? `突破级别:${v.breakLevel}` : '', v.ltfEntryPoi ? `LTF POI:${v.ltfEntryPoi}` : '', v.trigger ? `触发:${v.trigger}` : ''].filter(Boolean).join(' ｜ ');
     const slMeta = [v.invalidation ? `SL失效依据:${v.invalidation}` : '', v.tpBasis ? `TP依据:${v.tpBasis}` : '', v.stopTriggerPrice ? `止损触发价:${v.stopTriggerPrice}` : '', v.movedSL ? `调整后SL:${v.movedSL}` : '', v.stopFillPrice ? `实际止损成交价:${v.stopFillPrice}` : '', M.n(v.minRR) > 0 ? `事前强制最低RR:${v.minRR}R` : ''].filter(Boolean).join(' ｜ ');
@@ -572,25 +663,32 @@
       `- 交易：${sym} · ${dir}（${v.status || '未知状态'}）`,
       `- 时间：${M.displayTime(v.entryTime)} → ${v.exitTime ? M.displayTime(v.exitTime) : '未平仓/未知'}`,
       `- 分析方式：${frameworks}`,
-      ...(isSingleTf ? [
+      ...(direct ? [
+        `- 【直接小周期交易】执行周期 ${execTf} ｜ 趋势背景：${trend} ｜ 价格区间：${zones} ｜ 关键位置：${locations} ｜ 入场依据：${signals}`,
+        ...[v.originalPlan, v.logicNotes, ltfExtra].filter(Boolean)
+      ] : isSingleTf ? [
         `- 【单一周期 · 趋势与关键位置】周期 ${singleTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
         ...(htfExtra ? [`- 【单一周期 · 区间与目标】${htfExtra}`] : []),
         `- 【单一周期 · 盘面情况描述】${v.originalPlan || '无'}`,
-        `- 【单一周期 · 盘面反应与触发】周期 ${singleTf} ｜ 盘面反应：${signals}`,
+        `- 【单一周期 · 盘面反应与触发】周期 ${singleTf} ｜ ${signalLabel}：${signals}`,
         ...(ltfExtra ? [`- 【单一周期 · 结构与 PA 观察】${ltfExtra}`] : []),
         `- 【单一周期 · 反应补充描述】${v.logicNotes || '无'}`
       ] : [
         `- 【大周期分析】周期 ${biasTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
         ...(htfExtra ? [`- 【大周期区间与流动性目标】${htfExtra}`] : []),
         `- 【大周期情况描述】${v.originalPlan || '无'}`,
-        `- 【小周期反应】周期 ${execTf} ｜ 盘面反应：${signals}`,
+        `- 【小周期反应】周期 ${execTf} ｜ ${signalLabel}：${signals}`,
         ...(ltfExtra ? [`- 【小周期结构与 PA 观察】${ltfExtra}`] : []),
         `- 【小周期情况描述】${v.logicNotes || '无'}`
       ]),
       `- 【入场与风控计划】下单方式：${methods} ｜ 实际Entry ${M.str(v.entry)} ｜ 原始 SL ${M.str(v.initialSL)} ｜ 原始 TP ${M.str(v.initialTP)} ｜ 实际出场 ${M.str(v.exit)}`,
+      ...(limitEntry(r) && r.extensions?.daily?.pullback ? ['- 挂单回调参考：' + r.extensions.daily.pullback] : []),
       ...(slMeta ? [`- 【SL/TP 依据与止损核对】${slMeta}`] : []),
-      `- 风险与结果：计划 RR ${plannedRR ? M.displayNumber(plannedRR) + 'R' : '未确认'} ｜ 目标盈亏比 ${targetRR ? M.displayNumber(targetRR) + 'R' : '未确认'} ｜ 初始风险 ${s.risk?.initialRisk ? M.priceText(s.risk.initialRisk) + ' USDT' : '待确认'} ｜ 实际净 R ${actualR !== null && actualR !== undefined ? M.displayNumber(actualR) + 'R' : '未知'} ｜ 最高浮盈/浮亏 ${M.metricDisplayText(a.mfe)} / ${M.metricDisplayText(a.mae)}`,
+      `- 风险与结果：计划 RR ${plannedRR ? M.displayNumber(plannedRR) + 'R' : '未确认'} ｜ 目标盈亏比 ${targetRR ? M.displayNumber(targetRR) + 'R' : '未确认'} ｜ 初始风险 ${s.risk?.initialRisk ? M.priceText(s.risk.initialRisk) + ' USDT' : '待确认'} ｜ 实际 R（${(c.netR ?? s.cost.net) != null ? "含全部成本" : (c.afterFeesR ?? s.cost.beforeFunding) != null ? "扣手续费，未含资金费" : "原记录"}） ${actualR !== null && actualR !== undefined ? M.displayNumber(actualR) + 'R' : '未知'} ｜ 最高浮盈/浮亏 ${M.metricDisplayText(a.mfe)} / ${M.metricDisplayText(a.mae)}`,
       `- 入场理由 / 计划补充：${v.thesis || '无'}`,
+      ...(supplementText(r) ? ['- 手动补录（与成交档案分开）：' + supplementText(r)] : []),
+      ...(r.extensions?.daily?.actionsTaken?.length ? ['- 持仓管理：' + r.extensions.daily.actionsTaken.join('、'),
+        ...(!r.extensions.daily.actionsTaken.includes('全程未干预') ? ['操作时机、原因及备注：' + [r.extensions.daily.actionTiming,r.extensions.daily.actionReason,r.extensions.daily.actionNote].filter(Boolean).join(' · ')] : [])] : []),
       ...(opLines.length ? ['- 完整操作与持仓管理（含反向风险观察）：\n' + opLines.join('\n')] : [])
     ];
   }
@@ -621,7 +719,8 @@
       ...(selfNotes.length ? ['', '### 用户原始自评（供独立对照，请独立判断，不得盲从）', ...selfNotes] : []),
       '',
       '### 分析与七字段 JSON 输出要求',
-      '- 简要说明做得好的地方、存在的问题和下次可改进的一件事。',
+      '- 分开判断计划执行与机会质量。只认当时采用的依据，不用成交后走势补证，不给提前挂单追加确认条件。',
+      '- 区分主波段、内部波段和信号 K，说明做对的动作与主要问题。nextAction 只写一句「再遇到…，我会…」或继续执行。',
       '- adherence 选 Followed Plan、Deviation 或 Unplanned。quality 选 Good Win、Good Loss、Bad Win、Bad Loss、Good BE、Bad BE 或 N/A。无法判断的字段留空。',
       '- 在回复最末尾附上严格七字段标准 JSON 块（无确认心理干扰时 psychology 输出 []）：',
       '```json',
@@ -804,7 +903,7 @@
   function extractReviewPatch(rawRecord) {
     const rec = M.normalize(rawRecord);
     const savedExt = { removedRows: rec.extensions?.removedRows || [] };
-    for (const extKey of ['aiReview', 'finalReview', 'gdocArchive', 'screenshots', 'ruleMeta']) {
+    for (const extKey of ['aiReview', 'finalReview', 'gdocArchive', 'screenshots', 'ruleMeta', 'daily']) {
       if (rec.extensions?.[extKey] !== undefined) savedExt[extKey] = rec.extensions[extKey];
     }
     return {
@@ -832,7 +931,7 @@
       if (Array.isArray(v) ? v.length > 0 : (v !== null && v !== undefined && v !== '')) return true;
     }
     const ext = patch.extensions || {};
-    for (const k of ['aiReview', 'finalReview', 'gdocArchive']) {
+    for (const k of ['aiReview', 'finalReview', 'gdocArchive', 'daily']) {
       if (ext[k] && typeof ext[k] === 'object' && Object.keys(ext[k]).length > 0) return true;
     }
     if (Array.isArray(ext.screenshots) && ext.screenshots.length > 0) return true;
@@ -883,6 +982,13 @@
     const reviews = Object.fromEntries(Object.entries(payload.reviews || {}).map(([k, v]) => [k, { ...v, updatedAt: '' }]));
     return E.stable({ reviews, customTags: payload.customTags });
   }
+  // The calculation engine treats unknown extensions as incoming metadata.
+  // A daily review belongs to the same user patch as the six-way rating.
+  function mergeReview(prior, incoming) {
+    const merged = E.mergeRecord(prior, incoming);
+    if (prior?.extensions?.daily) merged.extensions.daily = { ...prior.extensions.daily };
+    return incoming.provenance?.subjectivePatch ? merged : applyDailyQuality(merged);
+  }
   function mergeUserSyncPayloads(localRaw, remoteRaw) {
     const local = normalizeUserSyncPayload(localRaw);
     const remote = normalizeUserSyncPayload(remoteRaw);
@@ -895,7 +1001,7 @@
       else if (l && r) {
         const lTs = Date.parse(l.updatedAt) || 0, rTs = Date.parse(r.updatedAt) || 0;
         const [newer, older] = lTs >= rTs ? [l, r] : [r, l];
-        const mergedPatch = extractReviewPatch(E.mergeRecord(newer, older));
+        const mergedPatch = extractReviewPatch(mergeReview(newer, older));
         mergedPatch.updatedAt = newer.updatedAt || older.updatedAt || '';
         reviews[tid] = mergedPatch;
       }
@@ -917,11 +1023,14 @@
   M.entryReference = entryReference;
   M.isTradeReviewed = isTradeReviewed;
   M.buildAiTradePrompt = buildAiTradePrompt;
+  M.mergeReview = mergeReview;
+  M.applyDailyQuality = applyDailyQuality;
   M.buildAiPrompt = buildAiTradePrompt;
   M.parseAiEvaluation = parseAiEvaluation;
   M.compactHistory = compactHistory;
   M.issueLevel = issueLevel;
   M.computeReviewInsights = computeReviewInsights;
+  M.previousAction = previousAction;
   M.encodeBase64Utf8 = encodeBase64Utf8;
   M.decodeBase64Utf8 = decodeBase64Utf8;
   M.extractReviewPatch = extractReviewPatch;
@@ -1049,26 +1158,26 @@
     if (ttl > 0) timerId = setTimeout(dismiss, ttl);
   }
   function notice(message, kind = 'info', opts = {}) {
-    const n = byId('notice');
-    if (n) { n.textContent = message; n.hidden = !message; n.dataset.kind = kind; }
+    byId('notice').hidden = true;
     if (message && opts.toast !== false) showToast(message, kind, opts);
   }
   function definitionField(def, row = false) {
-    const choice = def.type === 'multi', label = el(choice ? 'fieldset' : 'label', choice ? 'choice-field' : '');
+    const choice = def.type === 'multi' || def.type === 'radio', label = el(choice ? 'fieldset' : 'label', choice ? 'choice-field' : '');
     label.append(el(choice ? 'legend' : 'span', '', def.label));
     if (choice) {
       const choices = el('div', 'choices');
       for (const [value, title] of options(def.options)) {
         const l = el('label'), c = el('input');
-        c.type = 'checkbox'; c.name = def.name; c.value = value;
-        const text = el('span', '', M.ENTRY_LABELS[def.name]?.[value] || title);
+        c.type = def.type === 'radio' ? 'radio' : 'checkbox'; c.name = def.name; c.value = value;
+        const text = el('span', '', title);
+        if (def.tips) l.title = def.tips[value] || '';
         l.append(c, text); choices.append(l);
       }
       label.append(choices); return label;
     }
     const control = el(def.type === 'select' ? 'select' : def.type === 'textarea' ? 'textarea' : 'input');
     if (row) control.dataset.rowField = def.name; else control.name = def.name;
-    if (def.type === 'select') { control.append(new Option('未知 / 未记录', '')); for (const [value, title] of options(def.options)) control.append(new Option(M.ENTRY_LABELS[def.name]?.[value] || title, value)); }
+    if (def.type === 'select') { control.append(new Option('未选', '')); for (const [value, title] of options(def.options)) control.append(new Option(M.ENTRY_LABELS[def.name]?.[value] || title, value)); }
     else if (def.type === 'textarea') { control.rows = 2; control.maxLength = 1600; }
     else { control.type = def.type; if (def.type === 'number') control.step = 'any'; if (def.type === 'datetime-local') control.step = '1'; else if (def.type === 'text') control.maxLength = 400; }
     if (def.readonly) control.readOnly = true; control.dataset.label = def.label; label.append(control); return label;
@@ -1076,7 +1185,9 @@
   function mount(id, defs) { const target = byId(id); if (!target) return; for (const def of defs) target.append(definitionField(def)); }
   mount('plan-category',M.FIELDS.basic.filter(f=>f.name==='tradeCategory'));
   mount('basic-fields',M.FIELDS.basic.filter(f=>f.name!=='tradeCategory'));
-  mount('tp-basis-field',M.FIELDS.risk.filter(f=>f.name==='tpBasis'));
+  mount('sl-basis-field', [{name:'invalidation',label:'止损依据',type:'select',options:['摆动高低点外','清扫极值外','信号 K 线外','POI 区域外','固定金额 / 比例','其他','不明确']}]);
+  mount('tp-basis-field', [{name:'tpBasis',label:'止盈依据',type:'select',options:['前高 / 前低','目标流动性','反向关键区域','固定盈亏比','跟踪止盈','其他','不明确']}]);
+  mount('management-actions', [{name:'actionsTaken',label:'持仓',type:'multi',options:['全程未干预','推保本','移动止损','提前平仓','分批止盈','加仓','扩大止损','修改止盈']}]);
   mount('risk-stop-fields',M.FIELDS.risk.filter(f=>['stopTriggerPrice','movedSL','stopFillPrice'].includes(f.name)));
   mount('risk-fields',M.FIELDS.risk.filter(f=>!['originalPlan','tpBasis','stopTriggerPrice','movedSL','stopFillPrice'].includes(f.name)));
   mount('htf-notes-field',M.FIELDS.risk.filter(f=>f.name==='originalPlan').map(f=>({...f,label:'大周期备注（可选）'})));
@@ -1085,11 +1196,12 @@
   mount('ltf-notes-field',M.FIELDS.logic.filter(f=>f.name==='logicNotes').map(f=>({...f,label:'小周期备注（可选）'})));
   mount('ltf-model-fields',M.FIELDS.logic.filter(f=>['entrySetupModel','ltfEntryPoi'].includes(f.name)));
   mount('ltf-pa-fields',M.FIELDS.logic.filter(f=>['signalCandleQuality','followThrough','breakLevel','closeConfirmation'].includes(f.name)));
-  mount('strategy-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'分析方式',options:[['HTF POI','大小周期联动'],['Single TF','只看单一周期'],['直接小周期做','直接小周期做'],['Other','其他 / 临时试单']]})));
-  mount('entry-location-fields',M.FIELDS.logic.filter(f=>f.name==='entryLocation').map(f=>({...f,label:'关键位置',options:[['前高/前低','前高 / 前低'],['OB','订单块 OB'],['FVG','缺口 FVG / IMB'],['OTE','OTE 回调区'],['其他关键位','其他关键位']]})));
-  mount('logic-basic-fields',M.FIELDS.logic.filter(f=>f.name==='entryMethods').map(f=>({...f,label:'下单方式',options:[['Reaction + Pullback','回调挂限价单'],['主动跟价入场','直接市价进'],['Direct POI Entry','到位提前挂单']]})));
-  mount('reference-model-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'历史 / 通用模型标签',options:f.options.filter(([key])=>!['HTF POI','Single TF','直接小周期做','Other'].includes(key))})));
-  mount('entry-condition-fields',M.FIELDS.logic.filter(f=>f.name==='entryConditions').map(f=>({...f,label:'看到的信号',options:[['Sweep','扫了流动性'],['Reaction','出现好信号 K'],['Displacement','后续 K 线够强'],['Structure','小周期结构转强']]})));
+  mount('strategy-fields',[{name:'reviewModels',type:'multi',label:'分析方式',options:PLAIN_ENTRY_MODELS.slice(0,3).map(x=>[x.value,x.short]),tips:Object.fromEntries(PLAIN_ENTRY_MODELS.map(x=>[x.value,x.summary]))}]);
+  mount('pullback-field',[{name:'pullback',type:'radio',label:'回调',options:[['','未选'],'主波段 50%','局部波段 50%','信号 K 50%','OTE','其他']}]);
+  mount('entry-location-fields',[{name:'entryLocation',type:'multi',label:'位置标签',options:PLAIN_LOCATIONS}]);
+  mount('logic-basic-fields',[{name:'entryMethods',type:'multi',label:'入场',options:Object.entries(PLAIN_EXECUTION_DISPLAY),tips:Object.fromEntries(PLAIN_EXECUTIONS.map(x=>[x.value,x.summary]))}]);
+  mount('reference-model-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'历史 / 通用模型标签',options:f.options.filter(([key])=>!['HTF POI','Single TF','直接小周期做'].includes(key))})));
+  mount('entry-condition-fields',[{name:'entryConditions',type:'multi',label:'依据',options:Object.entries(PLAIN_SIGNAL_DISPLAY)}]);
   mount('legacy-entry-fields',M.FIELDS.logic.filter(f=>f.name==='entryModel'));
   mount('timeframe-fields',M.FIELDS.logic.filter(f=>['biasTF','poiTF','executionTF'].includes(f.name)));
   mount('logic-advanced-fields',M.FIELDS.logic.filter(f=>!['entryModel','entrySetupModel','entryLocation','entryMethods','reviewModels','entryConditions','biasTF','poiTF','executionTF','dealingRange','htfSweep','originalDOL','intermediateDOL','ltfEntryPoi','signalCandleQuality','followThrough','breakLevel','closeConfirmation','logicNotes'].includes(f.name)));
@@ -1100,28 +1212,6 @@
   mount('management-issue-fields',M.FIELDS.review.filter(f=>f.name==='managementIssues').map(f=>({...f,label:'管理问题（研究用）'})));
   mount('review-fields',M.FIELDS.review.filter(f=>!['psychology','managementIssues'].includes(f.name)));
 
-  // Enhance mounted plain-Chinese cards & dropdown labels without breaking VM mount test.
-  for (const card of byId('strategy-fields').querySelectorAll('label')) {
-    const input = card.querySelector('input'), span = card.querySelector('span');
-    const info = PLAIN_ENTRY_MODELS.find(x => x.value === input?.value);
-    if (info && span) { card.title = info.summary; span.textContent = info.label; }
-  }
-  for (const card of byId('logic-basic-fields').querySelectorAll('label')) {
-    const input = card.querySelector('input'), span = card.querySelector('span');
-    const info = PLAIN_EXECUTIONS.find(x => x.value === input?.value);
-    if (info && span) { card.title = info.summary; span.textContent = info.label; }
-  }
-  for (const boxId of ['entry-location-fields', 'entry-condition-fields']) {
-    const map = boxId === 'entry-location-fields' ? PLAIN_LOCATION_DISPLAY : PLAIN_SIGNAL_DISPLAY;
-    for (const label of byId(boxId)?.querySelectorAll('label') || []) {
-      const input = label.querySelector('input'), span = label.querySelector('span');
-      if (input && span && map[input.value]) span.textContent = map[input.value];
-    }
-  }
-  const htfTextarea = form.querySelector('textarea[name="originalPlan"]');
-  if (htfTextarea) htfTextarea.placeholder = '用一句人话描述大周期：例如 1D 上升趋势，回落到折价区前低 + FVG，上方有等高点目标';
-  const ltfTextarea = form.querySelector('textarea[name="logicNotes"]');
-  if (ltfTextarea) ltfTextarea.placeholder = '用一句人话描述小周期反应：例如 4H 扫破前低后收强阳，后续一根大阳线延续';
   const categorySelect = byId('plan-category')?.querySelector('select[name="tradeCategory"]');
   if (categorySelect) {
     const labelSpan = categorySelect.closest('label')?.querySelector('span');
@@ -1161,61 +1251,27 @@
       const btn = el('button', 'tag-pill tf-pill', preset.label);
       btn.type = 'button'; btn.dataset.tfLabel = preset.label; btn.setAttribute('aria-pressed', 'false');
       btn.onclick = () => {
-        const current = read().values;
-        const already = E.stable(current.biasTF || []) === E.stable(preset.bias) && E.stable(current.executionTF || []) === E.stable(preset.exec);
-        const nextBias = already ? [] : preset.bias, nextExec = already ? [] : preset.exec;
-        for (const c of flatControls().filter(x => x.name === 'biasTF')) c.checked = nextBias.includes(c.value);
-        for (const c of flatControls().filter(x => x.name === 'executionTF')) c.checked = nextExec.includes(c.value);
-        const triggerControl = flatControls().find(x => x.name === 'executionTF') || flatControls().find(x => x.name === 'biasTF');
-        if (triggerControl) triggerControl.dispatchEvent(new Event('input', { bubbles: true }));
+        const model = byId('strategy-fields').querySelector('input[value="' + preset.model + '"]');
+        model.checked = true;
+        for (const c of flatControls()) {
+          if (c.name === 'biasTF') c.checked = preset.bias.includes(c.value);
+          if (c.name === 'executionTF') c.checked = preset.exec.includes(c.value);
+        }
+        model.dispatchEvent(new Event('input', { bubbles: true }));
       };
       box.append(btn);
     }
   }
   renderTfQuickPicks();
 
-  function optionalDrawerCounts(v) {
-    return {
-      htf: [v.marketCondition, v.originalDOL, v.originalPlan, (v.poiTF || []).length > 0, v.dealingRange, v.htfSweep, v.intermediateDOL].filter(Boolean).length,
-      ltfNote: v.logicNotes ? 1 : 0,
-      riskStop: [v.invalidation, v.tpBasis, v.stopTriggerPrice, v.movedSL, v.stopFillPrice].filter(Boolean).length,
-      selfExtra: (Array.isArray(v.psychology) ? v.psychology.length : 0) + (Array.isArray(v.managementIssues) ? v.managementIssues.length : 0) + (v.cause ? 1 : 0)
-    };
-  }
-  function syncOptionalDrawers(v) {
-    const counts = optionalDrawerCounts(v);
-    for (const [id, cnt, text] of [
-      ['htf-detail-badge', counts.htf, counts.htf ? '已填 ' + counts.htf + ' 项' : ''],
-      ['ltf-note-badge', counts.ltfNote, counts.ltfNote ? '已填' : ''],
-      ['risk-stop-badge', counts.riskStop, counts.riskStop ? '已填 ' + counts.riskStop + ' 项' : ''],
-      ['self-extra-badge', counts.selfExtra, counts.selfExtra ? '已填 ' + counts.selfExtra + ' 项' : '']
-    ]) {
-      const badge = byId(id);
-      if (badge) { badge.hidden = cnt === 0; badge.textContent = text; }
-    }
-  }
+  const timeframeFields = [['tf-bias-select','biasTF'], ['tf-poi-select','poiTF'], ['tf-exec-select','executionTF']];
   function syncTimeframeControls(v) {
-    const biasSel = byId('tf-bias-select'), poiSel = byId('tf-poi-select'), execSel = byId('tf-exec-select');
-    if (biasSel) {
-      const bVal = Array.isArray(v.biasTF) && v.biasTF.length ? v.biasTF[0] : '';
-      if (bVal && ![...biasSel.options].some(o => o.value === bVal)) biasSel.append(new Option(bVal, bVal));
-      biasSel.value = bVal;
+    for (const [id,key] of timeframeFields) {
+      const sel = byId(id), value = Array.isArray(v[key]) ? v[key][0] || '' : '';
+      if (value && ![...sel.options].some(o=>o.value === value)) sel.append(new Option(value,value));
+      sel.value = value;
     }
-    if (poiSel) {
-      const pVal = Array.isArray(v.poiTF) && v.poiTF.length ? v.poiTF[0] : '';
-      if (pVal && ![...poiSel.options].some(o => o.value === pVal)) poiSel.append(new Option(pVal, pVal));
-      poiSel.value = pVal;
-    }
-    if (execSel) {
-      const eVal = Array.isArray(v.executionTF) && v.executionTF.length ? v.executionTF[0] : '';
-      if (eVal && ![...execSel.options].some(o => o.value === eVal)) execSel.append(new Option(eVal, eVal));
-      execSel.value = eVal;
-    }
-    document.querySelectorAll('#tf-quick-picks [data-tf-label]').forEach(btn => {
-      const preset = TF_PRESETS.find(p => p.label === btn.dataset.tfLabel);
-      const active = preset && E.stable(v.biasTF || []) === E.stable(preset.bias) && E.stable(v.executionTF || []) === E.stable(preset.exec);
-      btn.setAttribute('aria-pressed', String(Boolean(active)));
-    });
+    byId('tf-quick-picks').hidden = Boolean(v.reviewModels?.length || v.reviewModel || v.biasTF?.length || v.executionTF?.length);
     const ltfBadge = byId('ltf-detail-badge');
     if (ltfBadge) {
       const cnt = [v.entrySetupModel, v.ltfEntryPoi, v.sweep, v.signalCandleQuality, v.displacement, v.followThrough, v.trigger, (v.required || []).length > 0, (v.structure || []).length > 0, v.breakLevel].filter(Boolean).length;
@@ -1224,7 +1280,7 @@
     }
   }
 
-  for (const [selId, fieldName] of [['tf-bias-select', 'biasTF'], ['tf-poi-select', 'poiTF'], ['tf-exec-select', 'executionTF']]) {
+  for (const [selId, fieldName] of timeframeFields) {
     const sel = byId(selId);
     if (!sel) continue;
     const applyTfSelect = event => {
@@ -1239,19 +1295,31 @@
   }
 
   function syncFrameworkVisibility(r) {
-    const v = r.values || {}, models = M.entrySelections(r, 'reviewModels');
-    const onlySingle = models.length === 1 && models[0] === 'Single TF';
-    const onlyLtf = models.length === 1 && models[0] === '直接小周期做';
-    const onlyOther = models.length === 1 && models[0] === 'Other';
-    const hasBias = Array.isArray(v.biasTF) && v.biasTF.length > 0;
-    const hasZone = Array.isArray(v.poi) && v.poi.some(x => ['Discount', 'Premium', 'Equilibrium'].includes(x));
-    const hasHtfData = hasBias || Boolean(v.htfBias) || hasZone || (Array.isArray(v.entryLocation) && v.entryLocation.length > 0) || Boolean(v.marketCondition) || Boolean(v.originalDOL) || Boolean(v.originalPlan);
-    const hasLtfData = (Array.isArray(v.executionTF) && v.executionTF.length > 0) || M.entrySelections(r, 'entryConditions').length > 0 || Boolean(v.logicNotes);
-    if (byId('htf-analysis-card')) byId('htf-analysis-card').hidden = (onlyLtf || onlyOther) && !hasHtfData;
-    if (byId('ltf-analysis-card')) byId('ltf-analysis-card').hidden = onlyOther && !hasLtfData;
-    if (byId('tf-bias-wrap')) byId('tf-bias-wrap').hidden = onlySingle && !hasBias;
-    if (byId('htf-card-title')) byId('htf-card-title').textContent = onlySingle ? '单一周期 · 趋势与关键位置' : '大周期 · 方向与区域';
-    if (byId('ltf-card-title')) byId('ltf-card-title').textContent = onlySingle ? '单一周期 · 盘面反应与触发' : '小周期 · 到位反应';
+    const v = r.values, models = M.entrySelections(r, 'reviewModels');
+    const onlySingle = models.includes('Single TF') && !models.includes('HTF POI');
+    const onlyLtf = models.includes('直接小周期做') && !models.includes('HTF POI');
+    const unset = !models.length && !v.biasTF?.length && !v.executionTF?.length;
+    byId('tf-bias-wrap').hidden = unset || onlySingle || onlyLtf;
+    byId('tf-exec-select').parentElement.hidden = unset;
+    byId('exec-label').textContent = onlySingle ? '分析周期' : onlyLtf ? '执行周期' : '小周期';
+    const picker = byId('screenshot-role');
+    const roles = onlySingle ? ['Single'] : onlyLtf ? ['LTF'] : ['HTF','LTF'];
+    for (const option of picker.options) option.hidden = ![...roles,'Exit','Management','Other'].includes(option.value);
+    if (picker.selectedOptions[0]?.hidden || picker.dataset.trade !== r.tradeId) picker.value = roles[0];
+    picker.dataset.trade = r.tradeId;
+    const d = r.extensions?.daily || {};
+    const count = supplementKeys.filter(key=>d[key]).length;
+    byId('supplement-count').hidden = !count;
+    byId('supplement-count').textContent = '已补录 ' + count + ' 项';
+    byId('intervention').hidden = !d.actionsTaken?.some(x=>x!=='全程未干预');
+    byId('pullback-field').hidden = !limitEntry(r);
+    const prior = previousAction(r, catalog)?.values, hint = byId('previous-action');
+    hint.hidden = !prior;
+    hint.textContent = prior ? '上次同类 · ' + (prior.customSymbol || prior.symbol) + ' ' + prior.exitTime.slice(5,10) + '　' + prior.nextAction : '';
+    const result = byId('quality-result');
+    result.textContent = d.qualityChoice === 'Pending' ? '待复核' : d.qualityChoice
+      ? (QUALITY_DISPLAY[v.quality] || '待复核') + ' · ' + dailyResult(r).basis : QUALITY_DISPLAY[v.quality] || '';
+    result.dataset.choice = d.qualityChoice || '';
   }
 
   document.querySelectorAll('#htf-zone-pills .zone-pill').forEach(btn => {
@@ -1314,6 +1382,7 @@
               const cleaned = current.filter(x => x !== 'None' && x !== '无明显问题');
               next = cleaned.includes(val) ? cleaned.filter(x => x !== val) : [...cleaned, val];
             }
+            if (next.length > 3 && next.length > current.length) return notice('最多选择三个主要问题。', 'info');
             mistakeInput.value = next.join(' + ');
             mistakeInput.dispatchEvent(new Event('input', { bubbles: true }));
           };
@@ -1325,214 +1394,69 @@
   }
   renderTagPickers();
 
-  function renameCustomTag(kind, oldVal, rawNew) {
-    const nextVal = String(rawNew || '').trim();
-    if (!nextVal || nextVal === oldVal) return false;
-    const custom = loadCustomTags();
-    custom[kind] = [...new Set(custom[kind].map(x => x === oldVal ? nextVal : x))];
-    saveCustomTags(custom);
-    if (kind === 'locations' || kind === 'signals') {
-      const boxId = kind === 'locations' ? 'entry-location-fields' : 'entry-condition-fields';
-      const fieldName = kind === 'locations' ? 'entryLocation' : 'entryConditions';
-      const inputs = [...(byId(boxId)?.querySelectorAll(`input[name="${fieldName}"]`) || [])];
-      const oldInput = inputs.find(c => c.value === oldVal);
-      const existing = inputs.find(c => c !== oldInput && c.value === nextVal);
-      let trigger = existing || oldInput;
-      const wasChecked = Boolean(oldInput?.checked);
-      if (oldInput) {
-        if (existing) {
-          if (wasChecked) existing.checked = true;
-          oldInput.closest('label')?.remove();
-        } else {
-          oldInput.value = nextVal;
-          const span = oldInput.closest('label')?.querySelector('span');
-          if (span) span.textContent = nextVal;
-        }
-      }
-      if (wasChecked && trigger) trigger.dispatchEvent(new Event('input', { bubbles: true }));
-    } else if (kind === 'good') {
-      const didWellInput = form.querySelector('[name="didWell"]');
-      if (didWellInput) {
-        const items = splitTokens(didWellInput.value, /[；;、+\n]+/);
-        if (items.includes(oldVal)) {
-          didWellInput.value = [...new Set(items.map(x => x === oldVal ? nextVal : x))].join('；');
-          didWellInput.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      }
-      renderTagPickers();
-      syncTagPickers(read().values);
-    } else if (kind === 'mistakes') {
-      const mistakeInput = form.querySelector('[name="mistake"]');
-      if (mistakeInput) {
-        const cur = splitTokens(mistakeInput.value, /\s*\+\s*|[；;、]+/);
-        if (cur.includes(oldVal)) {
-          mistakeInput.value = [...new Set(cur.map(x => x === oldVal ? nextVal : x))].join(' + ');
-          mistakeInput.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-      }
-      renderTagPickers();
-      syncTagPickers(read().values);
+  // One editor for all tag lists. Only change the current review if it used the tag.
+  function editCustomTag(kind, old, value) {
+    const tags = loadCustomTags(), name = { locations:'entryLocation', signals:'entryConditions', good:'didWell', mistakes:'mistake' }[kind];
+    const choices = kind === 'locations' || kind === 'signals';
+    const field = form.elements.namedItem(name);
+    const selected = choices ? [...form.querySelectorAll('input[name="'+name+'"]:checked')].map(c=>c.value)
+      : splitTokens(field.value, kind === 'good' ? /[；;、+\n]+/ : /\s*\+\s*|[；;、]+/);
+    if (value === old) return;
+    if (value && !choices && /[；;、+]/.test(value)) return notice('标签不能含分隔符');
+    const apply = !old || selected.includes(old);
+    const next = new Set(selected.filter(x => x !== old));
+    if (value && apply) next.add(value);
+    if (kind === 'mistakes' && value && apply) {
+      next.delete('None'); next.delete('无明显问题');
+      if (next.size > 3) return notice('最多 3 项');
     }
-    syncCustomTagManagerButtons();
-    return true;
+    tags[kind] = tags[kind].filter(x => x !== old);
+    if (value && !tags[kind].includes(value)) tags[kind].push(value);
+    saveCustomTags(tags);
+    if (choices) {
+      const inputs = () => [...form.querySelectorAll('input[name="'+name+'"]')];
+      const prior = inputs().find(c=>c.value===old);
+      if (prior) prior.checked = false;
+      hydrateCustomCheckboxes();
+      const added = inputs().find(c=>c.value===value);
+      if (apply && added) added.checked = true;
+      // Dispatch before removing the old input so read() knows it was explicitly cleared.
+      if (apply) (added || prior).dispatchEvent(new Event('input',{bubbles:true}));
+      prior?.closest('[data-custom-tag]')?.remove();
+    } else if (apply) {
+      field.value = [...next].join(kind === 'good' ? '；' : ' + ');
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    renderTagPickers();
+    syncTagPickers(record.values);
+    renderTagEditors();
   }
 
-  function deleteCustomTag(kind, val) {
-    const custom = loadCustomTags();
-    custom[kind] = custom[kind].filter(x => x !== val);
-    saveCustomTags(custom);
-    if (kind === 'locations' || kind === 'signals') {
-      const boxId = kind === 'locations' ? 'entry-location-fields' : 'entry-condition-fields';
-      const fieldName = kind === 'locations' ? 'entryLocation' : 'entryConditions';
-      const box = byId(boxId);
-      const target = [...(box?.querySelectorAll(`input[name="${fieldName}"]`) || [])].find(c => c.value === val);
-      const wasChecked = Boolean(target?.checked);
-      if (target) {
-        target.checked = false;
-        target.closest('label')?.remove();
-      }
-      const fallback = box?.querySelector(`input[name="${fieldName}"]`);
-      if (wasChecked) {
-        if (fallback) fallback.dispatchEvent(new Event('input', { bubbles: true }));
-        else { record = read(); update(); save(); }
-      }
-    } else if (kind === 'good') {
-      const didWellInput = form.querySelector('[name="didWell"]');
-      if (didWellInput) {
-        const next = splitTokens(didWellInput.value, /[；;、+\n]+/).filter(x => x !== val);
-        didWellInput.value = next.join('；');
-        didWellInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      renderTagPickers();
-      syncTagPickers(read().values);
-    } else if (kind === 'mistakes') {
-      const mistakeInput = form.querySelector('[name="mistake"]');
-      if (mistakeInput) {
-        const next = splitTokens(mistakeInput.value, /\s*\+\s*|[；;、]+/).filter(x => x !== val);
-        mistakeInput.value = next.join(' + ');
-        mistakeInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      renderTagPickers();
-      syncTagPickers(read().values);
-    }
-    syncCustomTagManagerButtons();
-  }
-
-  function renderCustomTagManagerPanel(row, kind) {
-    const custom = loadCustomTags(), items = custom[kind] || [];
-    let panel = row.querySelector('.custom-tag-manager');
-    if (!items.length) {
-      panel?.remove();
-      row.querySelector('.manage-custom-tags')?.setAttribute('aria-expanded', 'false');
-      return;
-    }
-    if (!panel) {
-      panel = el('div', 'custom-tag-manager');
-      row.append(panel);
-    }
-    panel.replaceChildren();
-    for (const val of items) {
-      const line = el('div', 'custom-tag-manager-row');
-      const input = el('input');
-      input.type = 'text'; input.maxLength = 24; input.value = val; input.setAttribute('aria-label', '编辑自定义标签 ' + val);
-      const saveBtn = el('button', '', '改名'); saveBtn.type = 'button';
-      const delBtn = el('button', 'custom-tag-del', '删除'); delBtn.type = 'button';
-      const applyRename = () => {
-        if (renameCustomTag(kind, val, input.value)) notice('已将自定义标签改名为「' + input.value.trim() + '」', 'success');
-        else { input.value = val; notice('标签名未变化。', 'info'); }
-      };
-      saveBtn.onclick = applyRename;
-      input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); applyRename(); } };
-      delBtn.onclick = () => { deleteCustomTag(kind, val); notice('已删除自定义标签「' + val + '」', 'info'); };
-      line.append(input, saveBtn, delBtn);
-      panel.append(line);
-    }
-  }
-
-  function syncCustomTagManagerButtons() {
-    const custom = loadCustomTags();
-    document.querySelectorAll('.custom-tag-row').forEach(row => {
-      const addBtn = row.querySelector('.add-custom-tag');
-      if (!addBtn) return;
-      const kind = addBtn.dataset.customKind, count = (custom[kind] || []).length;
-      let mgrBtn = row.querySelector('.manage-custom-tags');
-      if (!mgrBtn) {
-        mgrBtn = el('button', 'manage-custom-tags', '');
-        mgrBtn.type = 'button';
-        mgrBtn.setAttribute('aria-expanded', 'false');
-        mgrBtn.onclick = () => {
-          const existing = row.querySelector('.custom-tag-manager');
-          if (existing) {
-            existing.remove();
-            mgrBtn.setAttribute('aria-expanded', 'false');
-          } else {
-            mgrBtn.setAttribute('aria-expanded', 'true');
-            renderCustomTagManagerPanel(row, kind);
-          }
-        };
-        addBtn.after(mgrBtn);
-      }
-      mgrBtn.textContent = '管理自定义 (' + count + ')';
-      mgrBtn.hidden = count === 0;
-      if (count === 0) {
-        row.querySelector('.custom-tag-manager')?.remove();
-        mgrBtn.setAttribute('aria-expanded', 'false');
-      } else if (row.querySelector('.custom-tag-manager')) {
-        renderCustomTagManagerPanel(row, kind);
-      }
-    });
-  }
-  syncCustomTagManagerButtons();
-
-  // Inline custom tag addition (locations, signals, good, mistakes).
-  document.querySelectorAll('.add-custom-tag').forEach(btn => {
-    btn.onclick = () => {
-      const row = btn.closest('.custom-tag-row'), kind = btn.dataset.customKind;
-      if (!row || row.querySelector('.custom-tag-inline')) return;
-      btn.hidden = true;
-      const mgrBtn = row.querySelector('.manage-custom-tags');
-      if (mgrBtn) mgrBtn.hidden = true;
-      row.querySelector('.custom-tag-manager')?.remove();
-      mgrBtn?.setAttribute('aria-expanded', 'false');
-      const box = el('div', 'custom-tag-inline');
-      const input = el('input'); input.type = 'text'; input.maxLength = 24; input.placeholder = '输入新标签名';
-      const ok = el('button', 'primary', '添加'); ok.type = 'button';
-      const cancel = el('button', '', '取消'); cancel.type = 'button';
-      const close = () => { box.remove(); btn.hidden = false; syncCustomTagManagerButtons(); };
-      const submit = () => {
-        const val = input.value.trim();
-        if (!val) { close(); return; }
-        const custom = loadCustomTags();
-        if (!custom[kind].includes(val)) { custom[kind].push(val); saveCustomTags(custom); }
-        if (kind === 'locations') {
-          appendCustomCheckbox('entry-location-fields', 'entryLocation', val);
-          const cb = [...flatControls()].find(c => c.name === 'entryLocation' && c.value === val);
-          if (cb) { cb.checked = true; cb.dispatchEvent(new Event('input', { bubbles: true })); }
-        } else if (kind === 'signals') {
-          appendCustomCheckbox('entry-condition-fields', 'entryConditions', val);
-          const cb = [...flatControls()].find(c => c.name === 'entryConditions' && c.value === val);
-          if (cb) { cb.checked = true; cb.dispatchEvent(new Event('input', { bubbles: true })); }
-        } else if (kind === 'good') {
-          renderTagPickers();
-          const didWellInput = form.querySelector('[name="didWell"]');
-          const items = splitTokens(didWellInput.value, /[；;、+\n]+/);
-          if (!items.includes(val)) didWellInput.value = [...items, val].join('；');
-          didWellInput.dispatchEvent(new Event('input', { bubbles: true }));
-        } else if (kind === 'mistakes') {
-          renderTagPickers();
-          const mistakeInput = form.querySelector('[name="mistake"]');
-          const cur = splitTokens(mistakeInput.value, /\s*\+\s*|[；;、]+/).filter(x => x !== 'None' && x !== '无明显问题');
-          if (!cur.includes(val)) mistakeInput.value = [...cur, val].join(' + ');
-          mistakeInput.dispatchEvent(new Event('input', { bubbles: true }));
+  function renderTagEditors() {
+    const tags = loadCustomTags();
+    for (const panel of form.querySelectorAll('[data-custom-kind]')) {
+      const kind = panel.dataset.customKind;
+      panel.replaceChildren(panel.querySelector('summary'));
+      for (const old of ['', ...tags[kind]]) {
+        const row = el('div','custom-tag-manager-row'), input = el('input');
+        input.maxLength = 24; input.value = old; input.placeholder = '新标签';
+        input.setAttribute('aria-label',old || '新标签');
+        const save = el('button','',old ? '改名' : '添加');
+        save.type = 'button';
+        save.onclick = () => { if (input.value.trim()) editCustomTag(kind,old,input.value.trim()); };
+        input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } };
+        row.append(input,save);
+        if (old) {
+          const remove = el('button','custom-tag-del','删除');
+          remove.type = 'button';
+          remove.onclick = () => editCustomTag(kind,old,'');
+          row.append(remove);
         }
-        close();
-        notice('已添加自定义标签「' + val + '」', 'success');
-      };
-      ok.onclick = submit; cancel.onclick = close;
-      input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } if (e.key === 'Escape') close(); };
-      box.append(input, ok, cancel); row.append(box); input.focus();
-    };
-  });
+        panel.append(row);
+      }
+    }
+  }
+  renderTagEditors();
 
   function syncTagPickers(v) {
     const goodItems = splitTokens(v.didWell, /[；;、+\n]+/);
@@ -1540,6 +1464,7 @@
       const active = goodItems.includes(btn.dataset.tagValue);
       btn.setAttribute('aria-pressed', String(active));
     });
+    byId('issue-count').textContent = (goodItems.length ? ' · 优点 ' + goodItems.length : '') + (v.mistake ? ' · ' + plainMistakeText(v.mistake) : '');
     const rawMistakes = splitTokens(v.mistake, /\s*\+\s*|[；;、]+/);
     const normalizedMistakes = rawMistakes.map(x => x === 'None' ? 'None' : (LEGACY_MISTAKE_MAP[x] || x));
     const isNone = normalizedMistakes.includes('None') || normalizedMistakes.includes('无明显问题');
@@ -1565,15 +1490,15 @@
   }
   flatControls().filter(c => OBJECTIVE.includes(c.name)).forEach(readonlyField);
 
-  function updateObjectiveOutputs(r) {
-    const research = M.summary(r).research, a = research.automatic || {}, account = research.account || {};
+  function updateObjectiveOutputs(r, summary) {
+    const research = summary.research, a = research.automatic || {}, account = research.account || {};
     document.querySelectorAll('[data-auto-name]').forEach(output => {
       const key = output.dataset.autoName, e = output.dataset.autoRow ? [...r.events, ...r.riskLegs, ...r.targets].find(e => e.id === output.dataset.autoRow) : null;
       let value = e ? e[key] : r.values[key];
-      if (!e && key === 'actualR') value = account.netR ?? account.afterFeesR ?? M.cost(r).net ?? M.cost(r).beforeFunding;
+      if (!e && key === 'actualR') value = account.netR ?? account.afterFeesR ?? summary.cost.net ?? summary.cost.beforeFunding;
       if (!e && key === 'resultStatus') { const result = account.netR; value = M.noFill(r.values) ? '不适用' : r.values.status !== 'closed' ? '未结束' : result === null || result === undefined ? '成本未知' : Math.abs(result) < 1e-8 ? '保本' : result > 0 ? '盈利' : '亏损'; }
       if (!e && key === 'atr') value = a.atr; if (!e && key === 'atrPeriod') value = 14;
-      if (!e && key === 'riskAmount') value = M.risk(r).initialRisk;
+      if (!e && key === 'riskAmount') value = summary.risk.initialRisk;
       if (key === 'direction') value = r.values.direction === 'Long' ? '做多 Long' : r.values.direction === 'Short' ? '做空 Short' : null;
       output.textContent = NUMERIC_OUTPUTS.has(key) && M.n(value) !== null ? (key === 'actualR' ? M.rText(value) : ['quantity', 'recordedRemaining'].includes(key) ? qty(value) : price(value)) : displayValue(key, value);
       output.classList.toggle('unknown', !valPresent(value));
@@ -1619,32 +1544,28 @@
     researchMode = nextScope === 'research';
     mode = 'edit';
     form.querySelectorAll('.event-advanced').forEach(d => d.open = researchMode);
-    const current = read(), stats = M.eventStats(current), mid = current.events.some((e, i) => e.kind === 'add' || e.kind === 'adjust' || e.kind === 'exit' && stats[i]?.remaining > 1e-9);
-    byId('section-4').open = researchMode ? current.events.length > 0 : mid;
+    const current = read();
+    byId('section-4').open = researchMode && current.events.length > 0;
     byId('section-4').classList.toggle('has-events', current.events.length > 0);
     updateBasicLocks(current);
     applyViewState();
-    if (nextScope === 'research') mountResearchCharts();
+    if (researchMode) { renderResearch(current); mountResearchCharts(); }
     if (nextScope === 'summary') renderSummaryDashboard();
   }
-  function setResearchMode(full) { setViewScope(full ? 'research' : 'simple'); }
 
   function renderSummary(r, s) {
     const v = r.values, a = s.research.actual || {}, account = s.research.account || {}, net = account.netR ?? s.cost.net, after = account.afterFeesR ?? s.cost.beforeFunding, recorded = M.n(v.actualR), actual = net ?? after ?? recorded;
-    const label = net !== null && net !== undefined ? '实际净 R' : after !== null && after !== undefined ? 'R · 扣费未含资金费' : '已记录 R';
-    const summary = byId('summary-line'); summary.replaceChildren();
-    const empty = M.noFill(v), heading = el('div', 'trade-heading'), identity = el('div', 'trade-identity');
-    identity.append(el('h2', '', [v.symbol === 'other' ? v.customSymbol : v.symbol, v.direction === 'Long' ? '做多' : v.direction === 'Short' ? '做空' : ''].filter(Boolean).join(' · ') || '新的一笔'), el('span', 'trade-state', displayValue('status', v.status)));
-    const result = el('div', 'trade-performance');
-    const rEl = el('strong', '', empty ? '未成交' : actual === null || actual === undefined ? 'R 未知' : (actual > 0 ? '+' : '') + M.rText(actual));
-    if (!empty && actual !== null && actual !== undefined && Math.abs(actual) > 1e-8) rEl.classList.add(actual > 0 ? 'is-win' : 'is-loss');
-    result.append(rEl, el('span', '', label)); heading.append(identity, result);
-    const dates = el('p', 'trade-dates', empty ? '未成交' : time(v.entryTime) + ' → ' + (v.exitTime ? time(v.exitTime) : v.status === 'open' ? '持仓中' : '清仓时间未知'));
-    const facts = el('div', 'trade-facts');
-    [['入场', price(v.entry)], ['出场', price(v.exit)], ['数量', qty(v.quantity)], ['最高浮盈/浮亏', metric(a.mfe) + ' / ' + metric(a.mae)]].forEach(([name, value]) => {
-      const item = el('span'); item.append(el('small', '', name + ' '), el('b', '', empty ? '—' : value)); facts.append(item);
-    });
-    summary.append(heading, dates, facts);
+    const summary = byId('summary-line'), empty = M.noFill(v);
+    const label = net != null ? '净' : after != null ? '未含资金费 ' : '';
+    const result = empty ? '未成交' : v.status !== 'closed' ? displayValue('status', v.status)
+      : actual == null ? 'R 未知' : label + (actual > 0 ? '+' : '') + M.rText(actual);
+    summary.replaceChildren(el('span','', price(v.entry) + ' → ' + price(v.exit)),
+      el('span','', 'MFE / MAE  ' + metric(a.mfe) + ' / ' + metric(a.mae)),
+      el('strong',actual > 0 ? 'is-win' : actual < 0 ? 'is-loss' : '', result));
+    const mins = Math.floor((E.tradeTime(r,'exitTime') - E.tradeTime(r,'entryTime')) / 60000);
+    const held = v.entryTime && v.exitTime && mins >= 0 ? Math.floor(mins / 60) + '时' + mins % 60 + '分' : '';
+    byId('cost-info').textContent = [displayValue('status',v.status),time(v.entryTime),time(v.exitTime),held,
+      '数量 ' + qty(v.quantity),'手续费 ' + qty(v.fees) + ' USDT','资金费 ' + qty(v.funding) + ' USDT',supplementText(r)].filter(Boolean).join(' · ');
   }
 
   function renderIssues(warnings) {
@@ -1663,8 +1584,7 @@
   }
 
   function updateTradeNav() {
-    const sorted = M.sortRecords(catalog);
-    const pendingCount = sorted.filter(r => !isTradeReviewed(r)).length;
+    const pendingCount = catalog.filter(r => !isTradeReviewed(r)).length;
     const badge = byId('pending-review-badge');
     if (badge) {
       badge.textContent = catalog.length ? (pendingCount ? '待复盘 ' + pendingCount + ' 笔' : '全部已复盘') : '';
@@ -1678,8 +1598,8 @@
       const dt = v.entryTime ? v.entryTime.slice(5, 16).replace('T', ' ') : '';
       labelEl.textContent = sym ? [sym, dir, dt].filter(Boolean).join(' · ') : (catalog.length ? '选择一笔交易（共 ' + catalog.length + ' 笔）' : catalogLabel);
     }
-    if (byId('prev-trade')) byId('prev-trade').disabled = !sorted.length;
-    if (byId('next-unreviewed')) byId('next-unreviewed').disabled = !sorted.length;
+    if (byId('prev-trade')) byId('prev-trade').disabled = !catalog.length;
+    if (byId('next-unreviewed')) byId('next-unreviewed').disabled = !catalog.length;
   }
 
   function filteredCatalog() {
@@ -1746,16 +1666,7 @@
     if (drawerOpen) renderTradeDrawer();
   }
 
-  function renderCatalog() {
-    const selected = byId('history-select').value, sel = byId('history-select'); sel.replaceChildren(new Option('选择一笔交易', ''));
-    const symbol = byId('filter-symbol')?.value || '', direction = byId('filter-direction')?.value || '', review = byId('filter-review')?.value || '', date = byId('filter-date')?.value || '';
-    for (const r of M.sortRecords(catalog)) {
-      if (symbol && r.values.symbol !== symbol || direction && r.values.direction !== direction || date && !r.values.entryTime?.startsWith(date)) continue;
-      if (review && ![reviewStatus(r), r.values.status].includes(review)) continue;
-      const status = r.values.status === 'open' ? '持仓中' : isTradeReviewed(r) ? '已复盘' : reviewStatus(r) === 'needs_info' ? '待补充' : '未复盘';
-      sel.append(new Option((r.values.entryTime || '时间未知').replace('T', ' ') + ' · ' + (r.values.symbol || r.values.instrument) + ' ' + (r.values.direction || '') + ' · ' + status, String(catalogIndex.get(r.tradeId))));
-    }
-    if ([...sel.options].some(o => o.value === selected)) sel.value = selected;
+  function renderReach() {
     const statistics = byId('library-research'); statistics.replaceChildren();
     for (const [title, key] of [['实际持仓窗口', 'actual'], ['原始 SL / TP 模拟窗口', 'simulation']]) {
       const section = el('section', 'research-window'); section.append(el('h3', '', title)); const table = el('table', 'reach-table');
@@ -1766,6 +1677,12 @@
       });
       section.append(table); statistics.append(section);
     }
+  }
+  byId('library-research').parentElement.ontoggle = event => {
+    if (event.currentTarget.open) renderReach();
+  };
+  function renderCatalog() {
+    if (byId('library-research').parentElement.open) renderReach();
     if (byId('filter-symbol')) {
       const value = byId('filter-symbol').value; byId('filter-symbol').replaceChildren(new Option('全部品种', ''));
       [...new Set(catalog.map(r => r.values.symbol).filter(Boolean))].sort().forEach(s => byId('filter-symbol').append(new Option(s, s)));
@@ -1840,23 +1757,35 @@
     }
   }
   const msValue = M.epoch;
+  const supplementKeys = ['reportedR','reportedFee','reportedFunding','reportedFacts'];
+  const dailyKeys = [...supplementKeys,'pullback','actionsTaken','actionTiming','actionReason','actionNote','qualityChoice'];
   function flatControls() { return [...form.elements].filter(c => c.name && !c.dataset.rowField); }
   function read() {
-    const controls = flatControls(), v = { ...record.values };
-    for (const name of new Set(controls.map(c => c.name))) {
-      const group = controls.filter(c => c.name === name);
+    const groups = new Map(), v = { ...record.values };
+    for (const c of flatControls()) {
+      if (!groups.has(c.name)) groups.set(c.name, []);
+      groups.get(c.name).push(c);
+    }
+    for (const [name,group] of groups) {
       if (group[0].type === 'checkbox') {
         const known = new Set(group.map(c => c.value)), previous = Array.isArray(v[name]) ? v[name] : v[name] ? [v[name]] : [];
         const selected = [...group.filter(c => c.checked).map(c => c.value), ...previous.filter(x => !known.has(x))];
         if (!['entryMethods', 'reviewModels', 'entryConditions'].includes(name) || E.stable(selected) !== E.stable(M.entrySelections(record, name))) v[name] = selected;
       } else v[name] = group[0].type === 'radio' ? (group.find(c => c.checked)?.value || '') : group[0].value;
     }
-    const next = { ...record, values: v, tradeId: v.tradeId || record.tradeId };
+    const daily = { ...record.extensions?.daily };
+    for (const key of dailyKeys) {
+      if (Array.isArray(v[key]) ? v[key].length : v[key]) daily[key] = v[key];
+      else delete daily[key];
+      delete v[key];
+    }
+    const next = { ...record, extensions: {...record.extensions}, values: v, tradeId: v.tradeId || record.tradeId };
+    if (Object.keys(daily).length || record.extensions?.daily) next.extensions.daily = daily;
     for (const name of ['targets', 'riskLegs', 'events']) next[name] = [...byId(name).children].filter(c => c.dataset.rowId).map(row => {
       const prev = record[name].find(r => r.id === row.dataset.rowId) || {}; const out = { ...prev, id: row.dataset.rowId };
       row.querySelectorAll('[data-row-field]').forEach(c => out[c.dataset.rowField] = c.value); return out;
     });
-    return next;
+    return applyDailyQuality(next);
   }
   function setControl(control, value) {
     const val = asValue(value);
@@ -1871,57 +1800,46 @@
   }
   function restore(next) {
     const prevTradeId = record?.tradeId;
-    record = M.normalize(next); record.values.tradeId = record.tradeId;
+    record = applyDailyQuality(M.normalize(next)); record.values.tradeId = record.tradeId;
     if (prevTradeId && prevTradeId !== record.tradeId) {
-      const pasteInput = byId('ai-paste-input'), pastePanel = byId('ai-paste-panel');
-      if (pasteInput) { pasteInput.value = ''; delete pasteInput.dataset.targetTradeId; }
-      if (pastePanel) pastePanel.hidden = true;
-      byId('toggle-ai-paste')?.setAttribute('aria-expanded', 'false');
-      byId('price-options').open = false;
-      const archivePanel = byId('archive-panel');
-      if (archivePanel) archivePanel.hidden = true;
-      byId('toggle-archive-panel')?.setAttribute('aria-expanded', 'false');
+      form.querySelectorAll('details').forEach(d => d.open = false);
+      const pasteInput = byId('ai-paste-input');
+      pasteInput.value = '';
+      delete pasteInput.dataset.targetTradeId;
     }
     if (!record.values.poiAttention && record.values.poiTouches === '当时未关注') record.values.poiAttention = '未关注';
     for (const name of ['targets', 'riskLegs', 'events']) record[name] = record[name].map(r => ({ ...r, id: r.id || M.id() }));
     if (loadingMarketId !== record.tradeId || activeMarket && activeMarket.instrument !== record.values.instrument) {
       activeMarket = null; loadingMarketId = ''; if (byId('poi-chart')) delete byId('poi-chart').dataset.mountedFor;
     }
-    for (const name of ['tradeCategory', 'entryModel', 'adherence', 'quality']) {
+    form.querySelectorAll('[data-imported-choice]').forEach(label => label.remove());
+    for (const name of ['tradeCategory', 'entryModel', 'adherence', 'quality', 'htfBias']) {
       const value = asValue(record.values[name]), controls = flatControls().filter(c => c.name === name);
       if (value && controls.some(c => c.type === 'radio') && !controls.some(c => c.value === value)) {
         const l = el('label'), c = el('input'); c.type = 'radio'; c.name = name; c.value = value;
-        l.append(c, el('span', '', value + '（导入原值）'));
+        l.dataset.importedChoice = 'true';
+        l.append(c, el('span', '', (ADHERENCE_DISPLAY[value] || value) + '（导入原值）'));
         controls[0].closest('fieldset').querySelector('.choices').append(l);
       }
     }
-    const viewValues = { ...record.values, ...Object.fromEntries(['entryMethods', 'reviewModels', 'entryConditions'].map(key => [key, M.entrySelections(record, key)])) };
+    const dailyValues = Object.fromEntries(dailyKeys.map(k => [k, record.extensions.daily?.[k]]));
+    const viewValues = { ...record.values, ...dailyValues, ...Object.fromEntries(['entryMethods', 'reviewModels', 'entryConditions'].map(key => [key, M.entrySelections(record, key)])) };
     for (const [name, values] of Object.entries(viewValues)) if (Array.isArray(values)) {
       const controls = flatControls().filter(c => c.name === name && c.type === 'checkbox'); if (!controls.length) continue;
       for (const value of values) if (!controls.some(c => c.value === value)) {
         const l = el('label'), c = el('input'); c.type = 'checkbox'; c.name = name; c.value = value;
         l.append(c, el('span', '', (PLAIN_MODEL_DISPLAY[value] || PLAIN_LOCATION_DISPLAY[value] || PLAIN_SIGNAL_DISPLAY[value] || M.entryChoiceText(name, value)) + '（原值）'));
+        l.dataset.importedChoice = 'true';
         const targetList = name === 'reviewModels' ? byId('reference-model-fields').querySelector('.choices') : controls[0].closest('fieldset').querySelector('.choices');
         (targetList || controls[0].closest('fieldset').querySelector('.choices')).append(l);
       }
     }
     flatControls().forEach(c => setControl(c, viewValues[c.name]));
-    renderRows(); update();
+    renderRows(); update(); renderArchiveSection(record);
     if (expandedTradeId !== record.tradeId) {
       expandedTradeId = record.tradeId;
       setViewScope(viewScope);
-      const counts = optionalDrawerCounts(record.values || {});
-      for (const [drawerId, cnt] of [
-        ['htf-detail-drawer', counts.htf],
-        ['ltf-note-drawer', counts.ltfNote],
-        ['risk-stop-detail', counts.riskStop],
-        ['self-extra-drawer', counts.selfExtra]
-      ]) {
-        const d = byId(drawerId);
-        if (d) d.open = cnt > 0;
-      }
     }
-    byId('history-select').value = catalogIndex.has(record.tradeId) ? String(catalogIndex.get(record.tradeId)) : '';
     updateTradeNav();
     if (drawerOpen) renderTradeDrawer();
     queueRecalc();
@@ -2070,19 +1988,13 @@
       reviews[record.tradeId] = extractReviewPatch(record);
       localStorage.setItem(REVIEWS, JSON.stringify(reviews));
       const idx = catalogIndex.get(record.tradeId);
-      if (idx !== undefined) catalog[idx] = E.mergeRecord(reviews[record.tradeId], catalog[idx]);
+      if (idx !== undefined) catalog[idx] = mergeReview(reviews[record.tradeId], catalog[idx]);
       updateTradeNav();
-      const savedAt = shortTime();
-      byId('draft-status').textContent = '已自动保存 · ' + savedAt + ' · 当前浏览器';
-      const footerSave = byId('footer-save-status');
-      const stage = reviewStage(record);
-      const stageLabel = isTradeReviewed(record) ? '已复盘' : stage === 'ai_reviewed' ? 'AI 已评' : stage === 'pending_verification' ? '待核实' : stage === 'draft_saved' ? '草稿已保存' : '';
-      if (footerSave) footerSave.textContent = stageLabel ? '已保存 · ' + savedAt + ' · ' + stageLabel : '已自动保存 · ' + savedAt;
+      byId('footer-save-status').textContent = isTradeReviewed(record) ? '已完成' :
+        reviewStage(record) === 'pending_verification' ? '待复核' : '草稿已保存';
       return true;
     } catch (e) {
-      byId('draft-status').textContent = '草稿保存失败，请导出 JSON';
-      const footerSave = byId('footer-save-status');
-      if (footerSave) footerSave.textContent = '保存失败，请导出 JSON';
+      byId('footer-save-status').textContent = '保存失败';
       notice('浏览器存储不可用或已满。请先导出 JSON；当前内容仍留在页面。', 'error');
       return false;
     }
@@ -2096,12 +2008,21 @@
       localStorage.setItem(HISTORY, JSON.stringify(next)); return true;
     } catch (e) { notice('当前草稿无法归档，已保留页面内容。请先导出 JSON 或历史，再重试。'); return false; }
   }
-  function meaningful(r) { return Object.entries(r.values).some(([k, v]) => k !== 'tradeId' && v !== '' && v !== null && v !== undefined && (!Array.isArray(v) || v.length)) || r.events.length || r.targets.length || r.riskLegs.length || Object.keys(r.research).length || Boolean(r.extensions?.aiReview || r.extensions?.finalReview || r.extensions?.gdocArchive || (r.extensions?.screenshots || []).length); }
+  function meaningful(r) { return Object.entries(r.values).some(([k, v]) => k !== 'tradeId' && v !== '' && v !== null && v !== undefined && (!Array.isArray(v) || v.length)) || r.events.length || r.targets.length || r.riskLegs.length || Object.keys(r.research).length || Boolean(r.extensions?.daily || r.extensions?.aiReview || r.extensions?.finalReview || r.extensions?.gdocArchive || (r.extensions?.screenshots || []).length); }
   function stage(next, message, { confirm = true, merge = true } = {}) {
-    if (merge && next.tradeId === read().tradeId) next = E.mergeRecord(read(), next);
-    else if (merge) { try { const prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[next.tradeId]; if (prior) next = E.mergeRecord(prior, next); } catch (error) { /* Current draft archives independently. */ } }
-    const replace = () => { if (!archiveCurrent()) return; if (meaningful(read()) && !save()) return; clearTimeout(timer); restore(next); save(); setMode('edit'); refreshHistory(); byId('reset-confirm').hidden = true; pendingAction = null; notice(message + ' · 原草稿已归档', 'success'); };
-    if (!confirm || !meaningful(read())) { replace(); return; }
+    if (merge && next.tradeId === read().tradeId) next = mergeReview(read(), next);
+    else if (merge) { try { const prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[next.tradeId]; if (prior) next = mergeReview(prior, next); } catch (error) { /* Current draft archives independently. */ } }
+    const replace = () => {
+      if (!archiveCurrent() || (meaningful(read()) && !save())) return;
+      restore(next);
+      save();
+      setMode('edit');
+      refreshHistory();
+      byId('reset-confirm').hidden = true;
+      pendingAction = null;
+      if (message) notice(message, 'success');
+    };
+    if (!confirm || !meaningful(read())) return replace();
     pendingAction = replace; byId('reset-message').textContent = message + '。当前草稿先归档，不覆盖旧记录。'; byId('reset-confirm').hidden = false; byId('cancel-reset').focus(); byId('reset-confirm').scrollIntoView({ block: 'center' });
   }
 
@@ -2112,29 +2033,6 @@
     if (r.values.entryModel) return PLAIN_MODEL_DISPLAY[r.values.entryModel] || M.entryChoiceText('entryModel', r.values.entryModel);
     return '';
   }
-  function entryFormulaText(r) {
-    const v = r.values || {};
-    const models = M.entrySelections(r, 'reviewModels');
-    const isSingleTf = models.includes('Single TF') && !models.includes('HTF POI');
-    const fw = entryModelSummaryText(r);
-    const bias = (v.biasTF || []).join('/'), exec = (v.executionTF || []).join('/');
-    const tf = bias && exec ? bias + ' → ' + exec : (exec || bias);
-    const fwPart = fw ? (tf ? fw + '（' + tf + '）' : fw) : (tf ? '周期 ' + tf : '');
-    const htfBits = [
-      BIAS_DISPLAY[v.htfBias] || '',
-      ...(Array.isArray(v.poi) ? v.poi.filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x].split(' ')[0]) : []),
-      ...(Array.isArray(v.entryLocation) ? v.entryLocation.map(x => PLAIN_LOCATION_DISPLAY[x] || x) : [])
-    ].filter(Boolean);
-    const sigs = M.entrySelections(r, 'entryConditions').map(x => PLAIN_SIGNAL_DISPLAY[x] || M.entryChoiceText('entryConditions', x)).join(' + ');
-    const methods = M.entrySelections(r, 'entryMethods').map(x => PLAIN_EXECUTION_DISPLAY[x] || M.entryChoiceText('entryMethods', x)).join(' + ');
-    return [
-      fwPart,
-      htfBits.length ? (isSingleTf ? '趋势/位置：' : '大周期：') + htfBits.join(' + ') : '',
-      sigs ? (isSingleTf ? '反应：' : '小周期：') + sigs : '',
-      methods ? '下单：' + methods : ''
-    ].filter(Boolean).join(' ｜ ');
-  }
-
   function displayValue(name, value) {
     if ((name === 'time' || /(?:Time|FormedTime|RetestTime)$/.test(name)) && value) return time(value);
     if (name === 'tradeCategory' && CATEGORY_DISPLAY[value]) return CATEGORY_DISPLAY[value];
@@ -2165,8 +2063,9 @@
     filtered.forEach(([label, value]) => { const row = el('div', 'fact-line'); row.append(el('dt', '', label), el('dd', '', M.str(value))); row.lastChild.title = M.str(value); dl.append(row); }); section.append(dl); parent.append(section);
   }
 
-  function renderResearch(r) {
-    const s = M.summary(r), research = s.research, actual = research.actual || {}, simulation = research.simulation || {}, account = research.account || {};
+  function renderResearch(r, s = M.summary(r)) {
+    updateObjectiveOutputs(r, s);
+    const research = s.research, actual = research.actual || {}, simulation = research.simulation || {}, account = research.account || {};
     const brief = byId('research-summary'); brief.replaceChildren();
     const actualR = account.netR ?? account.afterFeesR ?? s.cost.net ?? s.cost.beforeFunding;
     const tiles = [[(account.netR ?? s.cost.net) !== null && (account.netR ?? s.cost.net) !== undefined ? '已核实全部成本净 R' : '扣成交费未含资金费 R', actualR === null ? '未知' : fmt(actualR) + 'R'], ['持仓窗口 MFE / MAE', metric(actual.mfe) + ' / ' + metric(actual.mae)], ['实际仓位收益峰值', metric(account.peak)], ['同口径浮盈回吐', metric(account.giveback)]];
@@ -2197,15 +2096,16 @@
     const raw = el('details', 'extras'); raw.append(el('summary', '', '查看导入的完整回算结构与来源')); const pre = el('pre', 'json-preview', JSON.stringify(research, null, 2)); raw.append(pre); detail.append(raw);
   }
 
-  function jumpToTrade(tradeId, customMessage) {
+  const visited = [];
+  function jumpToTrade(tradeId, customMessage, back = false) {
     const idx = catalogIndex.get(tradeId);
     if (idx === undefined) return;
-    const incoming = catalog[idx];
-    let prior = null;
-    try { prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[incoming.tradeId]; } catch (error) {}
+    byId('more-tools').open = false;
     viewScope = 'simple';
     researchMode = false;
-    stage(E.mergeRecord(prior, incoming), customMessage || ('已载入 ' + (incoming.values.symbol || '交易')), { confirm: false });
+    const previous = record.tradeId;
+    stage(catalog[idx], customMessage, { confirm: false });
+    if (!back && record.tradeId !== previous && catalogIndex.has(previous)) visited.push(previous);
     setViewScope('simple');
   }
 
@@ -2241,7 +2141,7 @@
       ['好交易占比（四象限）', goodPct, `好交易 ${stats.goodCount} · 坏交易 ${stats.badCount} · 保本 BE ${stats.beCount}（不计入四象限分母）`, stats.goodRate !== null ? 'is-accent' : ''],
       ['复盘进度', stats.reviewedCount + ' / ' + stats.total, `待复盘 ${stats.pendingCount} · 其中待补充 ${stats.needsInfoCount}`],
       ['按计划执行', adhPct, stats.adherenceCount ? ('完全按计划 ' + stats.followedCount + ' / ' + stats.adherenceCount + ' 笔') : '写复盘时点选“是否按计划”即可统计', ''],
-      ['已知净 R 合计', totalRText, '基于 ' + stats.knownRCount + ' 笔已知成本交易' + (stats.avgR !== null ? '（均 ' + (stats.avgR > 0 ? '+' : '') + fmt(stats.avgR) + 'R）' : ''), stats.totalR > 0 ? 'is-win' : stats.totalR < 0 ? 'is-loss' : '']
+      ['已知实际 R 合计', totalRText, stats.knownRCount + ' 笔有实际 R' + (stats.avgR !== null ? '（均 ' + (stats.avgR > 0 ? '+' : '') + fmt(stats.avgR) + 'R）' : ''), stats.totalR > 0 ? 'is-win' : stats.totalR < 0 ? 'is-loss' : '']
     ]) {
       const card = el('div', 'summary-kpi-card');
       card.append(el('span', 'kpi-label', title), el('strong', 'kpi-value ' + cls, val), el('small', 'kpi-sub', sub));
@@ -2286,64 +2186,37 @@
       box.append(qPanel);
     }
 
-    // Two-column board: What Went Well vs Mistake Notebook
-    const board = el('div', 'summary-board');
-
-    const goodCol = el('section', 'summary-panel');
-    goodCol.append(el('h3', '', '做得好的 TOP 榜（继续保持）'));
-    if (!stats.topStrengths.length) {
-      goodCol.append(el('p', 'empty-state', '还没有勾选或填写“做得好的地方”。在「写复盘」里点选几个优点标签，这里就会自动总结出你的强项。'));
-    } else {
-      const maxGood = Math.max(...stats.topStrengths.map(x => x.count));
-      for (const item of stats.topStrengths.slice(0, 8)) {
-        const row = el('div', 'insight-row');
-        const head = el('div', 'insight-head');
-        head.append(el('strong', '', item.label), el('span', 'insight-count', item.count + ' 次'));
-        const bar = el('div', 'insight-bar'), fill = el('div', 'insight-fill good-fill');
-        fill.style.width = Math.max(8, Math.round(item.count / maxGood * 100)) + '%';
-        bar.append(fill);
-        const jumps = el('div', 'trade-jumps');
-        item.trades.slice(0, 5).forEach(t => {
-          const b = el('button', 'trade-jump', t.symbol.replace('/USDT', '') + (t.entryTime ? ' ' + t.entryTime.slice(5, 10) : ''));
-          b.type = 'button'; b.onclick = () => jumpToTrade(t.tradeId); jumps.append(b);
-        });
-        row.append(head, bar, jumps);
-        goodCol.append(row);
+    function tradeLinks(trades) {
+      const links = el('div','trade-jumps');
+      for (const t of trades.slice(0,5)) {
+        const b = el('button','trade-jump',t.symbol.replace('/USDT','') + ' ' + t.entryTime.slice(5,10) + (t.actualR == null ? '' : ' (' + fmt(t.actualR) + 'R)'));
+        b.type = 'button';
+        b.onclick = () => jumpToTrade(t.tradeId);
+        links.append(b);
       }
+      return links;
     }
-
-    const badCol = el('section', 'summary-panel');
-    badCol.append(el('h3', '', '错题本 · 已确认问题（不去重总亏损防误判）'));
-    if (stats.dedupedMistakeSummary.tradeCount > 0) {
-      const dSum = stats.dedupedMistakeSummary;
-      const rTxt = dSum.totalR === null ? '净 R 未知' : ((dSum.totalR > 0 ? '+' : '') + fmt(dSum.totalR) + 'R（已知 ' + dSum.knownRCount + ' 笔）');
-      badCol.append(el('p', 'compare-footnote', `按交易去重共 ${dSum.tradeCount} 笔涉及问题，去重合计净 R：${rTxt}（下方按单标签分别统计，不把多标签重复亏损累加）。`));
-    }
-    if (!stats.topMistakes.length) {
-      badCol.append(el('p', 'empty-state', '暂未记录已确认的踩坑标签或心态干扰。待验证研究假设不自动计入违规。'));
-    } else {
-      const maxBad = Math.max(...stats.topMistakes.map(x => x.count));
-      for (const item of stats.topMistakes.slice(0, 8)) {
-        const row = el('div', 'insight-row');
-        const head = el('div', 'insight-head');
-        const rPart = item.knownRCount ? ' · 关联净 R ' + (item.totalR > 0 ? '+' : '') + fmt(item.totalR) + 'R' : '';
-        head.append(el('strong', '', item.label + (item.kind === 'psychology' ? '（心态）' : '')), el('span', 'insight-count bad-count', item.count + ' 次' + rPart));
-        const bar = el('div', 'insight-bar'), fill = el('div', 'insight-fill bad-fill');
-        fill.style.width = Math.max(8, Math.round(item.count / maxBad * 100)) + '%';
+    const board = el('div','summary-board');
+    for (const [title, items, good] of [['做对的事',stats.topStrengths,true],['主要问题',stats.topMistakes,false]]) {
+      const col = el('section','summary-panel');
+      col.append(el('h3','',title));
+      const d = stats.dedupedMistakeSummary;
+      if (!good && d.tradeCount) col.append(el('p','compare-footnote', '涉及 ' + d.tradeCount + ' 笔交易' +
+        (d.knownRCount ? '，其中 ' + d.knownRCount + ' 笔实际 R 合计 ' + fmt(d.totalR) + 'R' : '')));
+      if (!items.length) col.append(el('p','empty-state','暂无记录'));
+      for (const item of items.slice(0,8)) {
+        const row = el('div','insight-row'), head = el('div','insight-head');
+        head.append(el('strong','',item.label),el('span',good ? 'insight-count' : 'insight-count bad-count',item.count + ' 次'));
+        const bar = el('div','insight-bar'), fill = el('div',good ? 'insight-fill good-fill' : 'insight-fill bad-fill');
+        fill.style.width = Math.max(8,Math.round(item.count / items[0].count * 100)) + '%';
         bar.append(fill);
-        const jumps = el('div', 'trade-jumps');
-        item.trades.slice(0, 5).forEach(t => {
-          const b = el('button', 'trade-jump', t.symbol.replace('/USDT', '') + (t.entryTime ? ' ' + t.entryTime.slice(5, 10) : '') + (t.actualR !== null ? ' (' + (t.actualR > 0 ? '+' : '') + fmt(t.actualR) + 'R)' : ''));
-          b.type = 'button'; b.onclick = () => jumpToTrade(t.tradeId); jumps.append(b);
-        });
-        row.append(head, bar, jumps);
-        badCol.append(row);
+        row.append(head,bar,tradeLinks(item.trades));
+        col.append(row);
       }
+      board.append(col);
     }
-    board.append(goodCol, badCol);
     box.append(board);
 
-    // Five-tier issue distinction & optional research studies
     const buildCompareCard = (title, rows, emptyHint) => {
       const sec = el('section', 'summary-panel');
       sec.append(el('h3', '', title));
@@ -2355,7 +2228,6 @@
         return sec;
       }
       const list = el('div', 'compare-list');
-      let anyLowSample = false;
       for (const row of activeRows) {
         const line = el('div', 'compare-row');
         line.append(el('strong', 'compare-name', row.label));
@@ -2364,33 +2236,41 @@
         if (row.goodRate !== null) metrics.append(el('span', 'metric-pill is-accent', '好交易 ' + fmt(row.goodRate * 100) + '% (' + row.goodCount + '/' + row.ratedCount + ')'));
         if (row.knownRCount > 0) {
           const rCls = row.totalR > 0 ? 'is-win' : row.totalR < 0 ? 'is-loss' : '';
-          metrics.append(el('span', 'metric-pill ' + rCls, '净 ' + (row.totalR > 0 ? '+' : '') + fmt(row.totalR) + 'R'));
+          metrics.append(el('span', 'metric-pill ' + rCls, '平均 ' + fmt(row.avgR) + 'R · ' + row.knownRCount + ' 笔'));
         }
         if (row.knownRCount < 10) {
-          anyLowSample = true;
           metrics.append(el('span', 'metric-pill', '样本<10不排名'));
         }
         line.append(metrics);
+        if (row.trades) line.append(tradeLinks(row.trades));
         list.append(line);
       }
       sec.append(list);
-      if (anyLowSample) sec.append(el('p', 'compare-footnote', '注：部分分组可计 R 样本不足 10 笔，不进行策略优劣排名。'));
       if (untagged && untagged.count > 0) sec.append(el('p', 'compare-footnote', '另有 ' + untagged.count + ' 笔暂未标注此项（未计入对比）。'));
       return sec;
     };
 
-    box.append(buildCompareCard('分析框架表现对比（大小周期联动 vs 单一周期 vs 直接小周期）', stats.entryModelStats, '还没有标注入场框架的交易。在「写复盘 → ① 技术分析」点选框架后，这里会自动对比表现。'));
-    const alignSec = buildCompareCard('顺势与折价 / 溢价区执行对比', stats.alignmentStats, '还没有记录“趋势背景”或“折价/溢价区”。勾选后可对比顺势折价区 vs 逆势追单的结果。');
+    if (stats.patternStats.length) {
+      const patterns = buildCompareCard('入场组合 · 已平仓，均值只计已知净 R', stats.patternStats);
+      if (stats.pullbackStats.length) {
+        const detail = el('details','mt-sm');
+        detail.append(el('summary','','按回调位置细分'), buildCompareCard('已标注回调',stats.pullbackStats));
+        patterns.append(detail);
+      }
+      board.before(patterns);
+    }
+    box.append(buildCompareCard('分析方式', stats.entryModelStats, '暂无记录'));
+    const alignSec = buildCompareCard('趋势与价格区间', stats.alignmentStats, '暂无记录');
     if (stats.alignmentUntaggedCount > 0 && !alignSec.querySelector('.compare-footnote')) {
       alignSec.append(el('p', 'compare-footnote', '另有 ' + stats.alignmentUntaggedCount + ' 笔暂未标注趋势背景或价格区间（未计入对比）。'));
     }
     box.append(alignSec);
     const compareGrid = el('div', 'summary-compare-grid');
     compareGrid.append(
-      buildCompareCard('信号齐不齐对比（扫流动性 + 好信号 K + 后续 K 强）', stats.signalStats, '还没有勾选盘面反应信号。勾选后可对比“等齐信号”和“少信号硬进”的差距。'),
-      buildCompareCard('下单方式对比（回调挂限价 vs 直接市价）', stats.executionStats, '还没有标注下单方式。选“回调挂限价单”或“直接市价进”后这里会自动对比。')
+      buildCompareCard('入场依据对比 · 仅含已标注依据的新版平仓记录', stats.basisStats, '暂时没有标注入场依据的新版平仓记录。'),
+      buildCompareCard('入场方式对比', stats.executionStats, '选择入场方式后可对比各组的平均 R。')
     );
-    box.append(compareGrid);
+    box.append(compareGrid, el('p','compare-footnote','未选仅表示没有勾选该依据。各组平均 R 只计已知实际 R，资金费缺失时可能使用扣手续费后的 R。'));
 
     // Optional V3 research studies (collapsible)
     const researchWrap = el('details', 'summary-panel');
@@ -2483,30 +2363,22 @@
     box.replaceChildren();
     const v = r.values || {}, candidates = Array.isArray(r.provenance?.candidatePlanOrders) ? r.provenance.candidatePlanOrders : [];
     const stateLabel = { effective: '已触发', canceled: '已撤', live: '生效中' };
-    const slItems = [], tpItems = [], seenSl = new Set(), seenTp = new Set();
-
-    const pushItem = (list, seen, rawPx, meta) => {
-      const px = String(rawPx || '').trim();
-      if (!px || seen.has(px)) return;
-      seen.add(px);
-      list.push({ price: px, ...meta });
-    };
-
+    const sl = new Map(), tp = new Map();
     for (const c of candidates) {
-      const fullTime = c.cTime || '';
-      const shortTime = fullTime ? fullTime.slice(5, 16) : '';
-      const stText = stateLabel[c.state] || c.state || '';
-      const firstTag = c.modifiedBeforeFirstSeen ? '首见前已改' : c.isAtEntry ? '开仓' : '后挂';
-      pushItem(slItems, seenSl, c.initialSl, { tag: firstTag, time: shortTime, fullTime, state: stText, rawState: c.state, modified: Boolean(c.modifiedBeforeFirstSeen), initial: !c.modifiedBeforeFirstSeen && c.isAtEntry });
-      pushItem(tpItems, seenTp, c.initialTp, { tag: firstTag, time: shortTime, fullTime, state: stText, rawState: c.state, sz: c.sz, modified: Boolean(c.modifiedBeforeFirstSeen), initial: !c.modifiedBeforeFirstSeen && c.isAtEntry });
+      const add = (slPrice, tpPrice, tag, fullTime = c.cTime || '', sz = c.sz) => {
+        for (const [list, raw] of [[sl,slPrice],[tp,tpPrice]]) {
+          const price = String(raw ?? '').trim();
+          if (M.n(price) > 0 && !list.has(price)) list.set(price, {
+            price, tag, fullTime, time: fullTime.slice(5, 16), sz: list === tp ? sz : null,
+            rawState: c.state, state: stateLabel[c.state] || c.state
+          });
+        }
+      };
+      add(c.initialSl,c.initialTp,c.modifiedBeforeFirstSeen ? '首见前已改' : c.isAtEntry ? '开仓' : '后挂');
       for (const rev of (c.revisions || []).slice(1)) {
-        const revFullTime = rev.uTimeMs ? M.bjTime(rev.uTimeMs).replace('T', ' ') : fullTime;
-        const revTime = revFullTime ? revFullTime.slice(5, 16) : shortTime;
-        pushItem(slItems, seenSl, rev.slTriggerPx, { tag: '改后', time: revTime, fullTime: revFullTime, state: stText, rawState: c.state, modified: true, initial: false });
-        pushItem(tpItems, seenTp, rev.tpTriggerPx, { tag: '改后', time: revTime, fullTime: revFullTime, state: stText, rawState: c.state, sz: rev.sz || c.sz, modified: true, initial: false });
+        add(rev.slTriggerPx,rev.tpTriggerPx,'改后',rev.uTimeMs ? M.bjTime(rev.uTimeMs).replace('T',' ') : undefined,rev.sz);
       }
-      pushItem(slItems, seenSl, c.latestSl, { tag: '最终', time: shortTime, fullTime, state: stText, rawState: c.state, modified: true, initial: false });
-      pushItem(tpItems, seenTp, c.latestTp, { tag: '最终', time: shortTime, fullTime, state: stText, rawState: c.state, sz: c.sz, modified: true, initial: false });
+      add(c.latestSl,c.latestTp,'最终');
     }
 
     const applyField = (fieldName, val) => {
@@ -2541,33 +2413,18 @@
       return btn;
     };
 
-    if (slItems.length) {
-      appendRow('SL 委托', chips => {
-        for (const item of slItems) {
-          const badge = item.tag;
-          const metaText = [item.time, badge, item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
-          const tooltip = ['OKX 止损委托', badge, item.fullTime || item.time, item.state].filter(Boolean).join(' · ');
-          const cls = 'candidate-pill' + (item.initial ? ' is-initial' : '') + (item.modified ? ' is-modified' : '') + (M.n(v.initialSL) === M.n(item.price) ? ' is-active' : '');
-          chips.append(makeCandidateBtn(cls, item.price, metaText, tooltip, () => {
-            applyField('initialSL', item.price);
-            notice('已从 OKX 委托填入原始 SL：' + item.price, 'success');
-          }));
+    for (const [list, field, label] of [[sl,'initialSL','SL 委托'],[tp,'initialTP','TP 委托']]) {
+      if (!list.size) continue;
+      appendRow(label, chips => {
+        for (const item of list.values()) {
+          const meta = [item.time,item.tag,item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
+          const tip = [label,item.tag,item.sz && '数量 ' + item.sz,item.fullTime,item.state].filter(Boolean).join(' · ');
+          const state = item.tag === '开仓' ? ' is-initial' : item.tag === '后挂' ? '' : ' is-modified';
+          const active = M.n(v[field]) === M.n(item.price) ? ' is-active' : '';
+          chips.append(makeCandidateBtn('candidate-pill' + state + active,item.price,meta,tip,()=>applyField(field,item.price)));
         }
-      });
-    }
-
-    if (tpItems.length) {
-      appendRow('TP 委托', chips => {
-        for (const item of tpItems) {
-          const badge = item.tag;
-          const metaText = [item.time, badge, item.rawState === 'canceled' ? '已撤' : ''].filter(Boolean).join(' · ');
-          const tooltip = ['OKX 止盈委托', badge, item.sz ? '数量 ' + item.sz : '', item.fullTime || item.time, item.state].filter(Boolean).join(' · ');
-          const cls = 'candidate-pill' + (item.initial ? ' is-initial' : '') + (item.modified ? ' is-modified' : '') + (M.n(v.initialTP) === M.n(item.price) ? ' is-active' : '');
-          chips.append(makeCandidateBtn(cls, item.price, metaText, tooltip, () => {
-            applyField('initialTP', item.price);
-            notice('已从 OKX 委托填入原始 TP：' + item.price, 'success');
-          }));
-        }
+        if (list !== tp) return;
+        const tpItems = [...tp.values()];
         const nonCanceled = tpItems.filter(x => x.rawState !== 'canceled');
         const batchTiers = nonCanceled.length >= 2 ? nonCanceled : tpItems;
         if (batchTiers.length >= 2) {
@@ -2600,7 +2457,8 @@
           chips.append(importAll);
         }
       });
-    } else {
+    }
+    if (!tp.size) {
       const exits = [];
       const seenEx = new Set();
       for (const ev of r.events || []) {
@@ -2645,39 +2503,30 @@
     byId('price-options').hidden = box.children.length === 0;
   }
 
-  function update() {
-    const r = read(), v = r.values, s = M.summary(r), risk = s.risk;
+  function update(r = read(), dailyOnly = false) {
+    const v = r.values;
     syncTagPickers(v);
     syncZonePills(v);
     syncTimeframeControls(v);
-    syncOptionalDrawers(v);
     syncFrameworkVisibility(r);
+    renderAiReviewSection(r);
+    const s = M.summary(r), risk = s.risk;
+    renderIssues(s.warnings);
+    if (dailyOnly) return;
     renderPlanCandidates(r);
-    const formula = entryFormulaText(r), formulaEl = byId('entry-formula-preview');
-    if (formulaEl) { formulaEl.textContent = formula ? '本笔逻辑：' + formula : ''; formulaEl.hidden = !formula; }
     byId('custom-symbol-field').hidden = v.symbol !== 'other';
     byId('risk-legs-panel').hidden = v.entryComposition !== 'multiple';
     byId('add-leg').hidden = true;
     const auto = s.research.automatic || {}, target = risk.targets[0];
     if (byId('plan-actual-entry')) byId('plan-actual-entry').textContent = M.noFill(v) || !(M.n(v.entry) > 0) ? '待确认' : price(v.entry);
     byId('planned-r').textContent = target?.planned === null || !target ? '待确认' : fmt(target.planned) + 'R';
-    byId('target-r').textContent = target?.actual === null || !target ? '待确认' : fmt(target.actual) + 'R';
-    byId('computed-risk').textContent = risk.initialRisk === null ? '待确认' : price(risk.initialRisk) + ' USDT';
+    byId('target-r').textContent = target?.actual === null || !target ? '—' : fmt(target.actual) + 'R';
+    byId('computed-risk').textContent = risk.initialRisk === null ? '—' : price(risk.initialRisk) + ' USDT';
     byId('target-r-note').textContent = '计划 RR 只用计划 Entry；实际目标 RR 只用实际 Entry。计算需确认原始 SL / TP；多档目标分别保存。';
     byId('stop-metrics').textContent = '止损距离 ' + price(risk.distance) + '；占实际 Entry ' + fmt(risk.percent) + '%；ATR 倍数 ' + fmt(auto.slAtrMultiple) + '。' + (risk.legs.length ? '逐腿风险：' + risk.legs.map(fmt).join(' / ') + ' USDT（不反推初始 1R）' : '');
-    renderIssues(s.warnings); updateBasicLocks(r); renderSummary(r, s); renderAiReviewSection(r); renderArchiveSection(r);
+    updateBasicLocks(r); renderSummary(r, s);
     const hasOpening = !M.noFill(v) && Boolean(v.entryTime);
-    const addCount = r.events.filter(e => e.kind === 'add').length;
-    const exitCount = r.events.filter(e => e.kind === 'exit').length;
-    const otherCount = r.events.length - addCount - exitCount;
-    const summaryParts = ['开仓', addCount ? addCount + ' 次加仓' : '', exitCount ? exitCount + ' 次平仓' : '', otherCount ? otherCount + ' 条备注' : ''].filter(Boolean).join(' + ');
-    byId('management-toggle').textContent = hasOpening && r.events.length
-      ? '③ 持仓管理 · 共 ' + (r.events.length + 1) + ' 笔操作（' + summaryParts + '）'
-      : hasOpening
-        ? '③ 持仓管理 · 1 笔开仓（无中途加减仓）'
-        : r.events.length
-          ? '③ 持仓管理 · ' + r.events.length + ' 条记录'
-          : '③ 持仓管理（无中途操作可跳过）';
+    byId('management-toggle').textContent = '成交明细 · ' + (r.events.length + Number(hasOpening));
     byId('section-4').classList.toggle('has-events', r.events.length > 0 || hasOpening);
     const openingEl = byId('opening-event');
     if (openingEl) {
@@ -2751,9 +2600,7 @@
       const strength = M.strength(e);
       row.querySelector('[data-strength-output]').textContent = '同向 ' + fmt(strength.forwardPercent) + '% · 反向 ' + fmt(strength.reversePercent) + '% · 反向 / 同向 ' + fmt(strength.ratio) + '；' + (strength.state === 'interval-estimate' ? '百分比原始估算，分母 ' + (e.estimateDenominator || '未知') : strength.state === 'calculated' ? '由 OHLC / 波段端点与明确分母计算' : '等待参考 K 线或原始估算') + '。反向实体占比 ' + fmt(strength.reverse.bodyPercent) + '%；收盘位置 ' + fmt(strength.reverse.closePosition) + '%（Low=0%，High=100%）。';
     }
-    renderResearch(r); updateObjectiveOutputs(r);
-    const missing = []; if (!M.noFill(v) && !v.initialSL) missing.push('原始 SL'); if (!M.noFill(v) && !v.initialTP && !r.targets.some(t => t.price)) missing.push('原始 TP');
-    byId('missing-plan').textContent = missing.length ? '待补 ' + missing.join('、') : '';
+    if (researchMode) renderResearch(r,s);
     const effects = s.research.management || [];
     r.events.forEach((e, i) => {
       const output = byId('events').children[i]?.querySelector('[data-strength-output]'), effect = effects.find(x => x.id === e.id);
@@ -2774,7 +2621,7 @@
     const meta = el('div', 'card-meta'); meta.append(el('span', '', 'SL 来源：' + displayValue('slEvidence', v.slEvidence)), el('span', '', '首单数量：' + M.str(M.noFill(v) ? null : v.quantity)), el('span', '', '原始 1R 风险：' + (s.risk.initialRisk === null ? '未确认' : price(s.risk.initialRisk) + ' USDT'))); card.append(meta);
     if (!fullCard) { renderCompactCard(r, card, s); return; }
     const grid = el('div', 'card-plan-grid');
-    appendFacts(grid, '入场计划与依据', [['交易类型', displayValue('tradeCategory', v.tradeCategory)], ['怎么进场的', entryModelSummaryText(r)], ['进场方式组合', M.entryChoiceText('entryMethods', M.entrySelections(r, 'entryMethods'))], ['入场条件', M.entryChoiceText('entryConditions', M.entrySelections(r, 'entryConditions'))], ['参考位置', displayValue('entryLocation', v.entryLocation)], ['具体规则与顺序', v.entryRuleNotes], ['方向 / POI / 执行周期', [v.biasTF?.join('+'), v.poiTF?.join('+'), v.executionTF?.join('+')].filter(Boolean).join(' / ')], ['实际下单', M.noFill(v) ? '未成交' : displayValue('orderType', v.orderType)], ['入场理由', v.thesis]]);
+    appendFacts(grid, '入场计划与依据', [['交易类型', displayValue('tradeCategory', v.tradeCategory)], ['怎么进场的', entryModelSummaryText(r)], ['进场方式组合', displayValue('entryMethods', M.entrySelections(r, 'entryMethods'))], ['入场条件', displayValue('entryConditions', M.entrySelections(r, 'entryConditions'))], ['参考位置', displayValue('entryLocation', v.entryLocation)], ['具体规则与顺序', v.entryRuleNotes], ['方向 / POI / 执行周期', [v.biasTF?.join('+'), v.poiTF?.join('+'), v.executionTF?.join('+')].filter(Boolean).join(' / ')], ['实际下单', M.noFill(v) ? '未成交' : displayValue('orderType', v.orderType)], ['入场理由', v.thesis]]);
     const optionalNames = ['plannedEntry', 'tpEvidence', 'slType', 'movedSL', 'stopFillPrice', 'atr', 'atrTF', 'atrPeriod', 'riskEvidenceNote', 'poiFormedTime', 'poiTouches', 'poiLow', 'poiHigh', 'poiRetestTime', 'sameDisplacement', 'oppositeDisplacement', 'displacementTF', 'breakLevel', 'closeConfirmation', 'logicNotes', 'positionRemainder'];
     appendFacts(grid, '补充与结构字段', optionalNames.filter(k => v[k] !== '' && v[k] !== null && v[k] !== undefined).map(k => [M.labelMap[k] || k, displayValue(k, v[k])]));
     card.append(grid);
@@ -2795,7 +2642,8 @@
     const results = [[M.n(v.actualR) !== null ? '已记录实际 R' : '自动实际 R', M.noFill(v) ? '不适用' : M.n(v.actualR) !== null ? fmt(v.actualR) + 'R' : automaticR === null ? '未确认' : fmt(automaticR) + 'R'], ['成本口径', s.cost.basis === '成本未核实' ? s.cost.basis : displayValue('rBasis', s.cost.basis)], ['最高浮盈 / 浮亏', metric(actual.mfe) + ' / ' + metric(actual.mae)], ['这笔单算什么', displayValue('quality', v.quality)]];
     for (const [label, value] of results) { const item = el('div', 'result-item'); item.append(el('span', '', label), el('b', '', value)); result.append(item); } card.append(result);
     if (account.peak?.state && account.peak.state !== 'unknown') appendFacts(card, '仓位收益研究', [['峰值 / 同口径回吐', metric(account.peak) + ' / ' + metric(account.giveback) + ' · ' + M.str(account.costBasis)]]);
-    appendFacts(card, '已记录补充', [['是否按计划', displayValue('adherence', v.adherence)], ['该不该做', v.shouldTake], ['管理补充', v.managementNotes]]);
+    appendFacts(card, '已记录补充', [['手动补录', supplementText(r)], ['持仓管理', r.extensions?.daily?.actionsTaken?.join('、')], ['是否按计划', displayValue('adherence', v.adherence)], ['该不该做', v.shouldTake], ['管理补充', v.managementNotes]]);
+    renderResearch(r,s);
     const study = byId('research-detail').cloneNode(true); study.removeAttribute('id'); study.querySelectorAll('pre').forEach(p => p.closest('details').remove()); card.append(study);
     const review = el('div', 'review-lines');
     const ev = M.effectiveEvaluation(r);
@@ -2828,21 +2676,23 @@
     const sigs = M.entrySelections(r, 'entryConditions').map(x => PLAIN_SIGNAL_DISPLAY[x] || M.entryChoiceText('entryConditions', x)).join(' + ');
     const methods = M.entrySelections(r, 'entryMethods').map(x => PLAIN_EXECUTION_DISPLAY[x] || M.entryChoiceText('entryMethods', x)).join(' + ');
     const bias = (v.biasTF || []).join('/'), exec = (v.executionTF || []).join('/');
-    const tfText = bias && exec ? bias + ' → ' + exec : (exec || bias);
     const models = M.entrySelections(r, 'reviewModels');
-    const isSingleTf = models.includes('Single TF') && !models.includes('HTF POI');
+    const isSingleTf = (models.includes('Single TF') || models.includes('直接小周期做')) && !models.includes('HTF POI');
+    const tfText = isSingleTf ? exec : bias && exec ? bias + ' → ' + exec : (exec || bias);
     const fwText = entryModelSummaryText(r);
     const htfSummary = [BIAS_DISPLAY[v.htfBias] || '', zones, locs].filter(Boolean).join(' · ');
-    appendFacts(card, isSingleTf ? '① 技术分析（单一周期）' : '① 技术分析（大周期 → 小周期）', [
+    appendFacts(card, '① 技术分析', [
       ['分析方式', fwText ? (tfText ? fwText + '（' + tfText + '）' : fwText) : tfText],
       [isSingleTf ? '趋势与关键位' : '大周期判断', htfSummary],
       ['原始目标 DOL', v.originalDOL],
       [isSingleTf ? '盘面情况' : '大周期描述', v.originalPlan],
-      [isSingleTf ? '盘面反应' : '小周期反应', sigs],
+      [r.extensions?.daily?.basisRecorded ? '入场依据' : isSingleTf ? '盘面反应' : '小周期反应', sigs],
       [isSingleTf ? '补充说明' : '小周期描述', v.logicNotes]
     ]);
     appendFacts(card, '② 入场与执行', [
-      ['下单方式', methods],
+      ['入场方式', methods],
+      ['挂单回调参考', limitEntry(r) ? r.extensions?.daily?.pullback : ''],
+      ['持仓管理', r.extensions?.daily?.actionsTaken?.join('、')],
       ['SL / TP 依据', [v.invalidation ? 'SL:' + v.invalidation : '', v.tpBasis ? 'TP:' + v.tpBasis : ''].filter(Boolean).join(' ｜ ')],
       ['入场补充', v.thesis]
     ]);
@@ -2884,6 +2734,7 @@
   }
 
   function setMode(next) {
+    byId('more-tools').open = false;
     if (next === 'card') { record = read(); generatedAt = stamp(); renderCard(record); save(); }
     mode = next;
     applyViewState();
@@ -2898,17 +2749,17 @@
       history.map((item, i) => ({ item, i })).reverse().forEach(({ item, i }) => select.append(new Option(M.str(item.record?.values?.symbol) + ' · ' + (M.localTime(item.archivedAt).replace('T', ' ') || '时间未知'), String(i))));
     } catch (e) { notice('历史草稿读取失败；不会覆盖原存储，请导出备份。'); }
   }
-  function addCatalog(records, prefix) {
+  function addCatalog(records) {
     if (!Array.isArray(records)) throw Error('导入库 records 必须是数组。');
     const normalized = M.sortRecords(records.map(raw => M.normalize(raw)));
     let firstIndex = null;
     normalized.forEach(r => {
       let idx = catalogIndex.get(r.tradeId);
       if (idx === undefined) { idx = catalog.length; catalogIndex.set(r.tradeId, idx); catalog.push(r); }
-      else catalog[idx] = E.mergeRecord(catalog[idx], r);
+      else catalog[idx] = mergeReview(catalog[idx], r);
       if (firstIndex === null) firstIndex = idx;
     });
-    renderCatalog(); return firstIndex;
+    return firstIndex;
   }
   function catalogStatus(label, message = '', retry = false) {
     catalogLabel = label;
@@ -2947,10 +2798,11 @@
   }
 
   function applyLibrary(lib) {
-    addCatalog(lib.records, '最新交易');
-    try { const saved = JSON.parse(localStorage.getItem(REVIEWS) || '{}'); for (const [tid, patch] of Object.entries(saved)) { const idx = catalogIndex.get(tid); if (idx !== undefined) catalog[idx] = E.mergeRecord(patch, catalog[idx]); } } catch (error) { notice('历史复盘索引未载入，当前草稿仍保留。'); }
+    addCatalog(lib.records);
+    try { const saved = JSON.parse(localStorage.getItem(REVIEWS) || '{}'); for (const [tid, patch] of Object.entries(saved)) { const idx = catalogIndex.get(tid); if (idx !== undefined) catalog[idx] = mergeReview(patch, catalog[idx]); } } catch (error) { notice('历史复盘索引未载入，当前草稿仍保留。'); }
     renderCatalog(); byId('import-status').textContent = catalog.length + ' 笔交易 · 最新在前 · 成交档案截至 ' + M.bjTime(lib.archiveLastFillUtc).replace('T', ' ') + ' · 行情截点 ' + M.bjTime(lib.asofUtc).replace('T', ' ');
-    const idx = catalogIndex.get(record.tradeId); if (idx !== undefined) { restore(E.mergeRecord(read(), catalog[idx])); byId('history-select').value = String(idx); }
+    const idx = catalogIndex.get(record.tradeId);
+    if (idx !== undefined) restore(mergeReview(read(), catalog[idx]));
   }
 
   async function syncCatalog() {
@@ -3006,6 +2858,12 @@
   form.addEventListener('input', event => {
     const field = event.target;
     if (!field.name && !field.dataset.rowField) return;
+    if (field.checked && ['entryMethods','actionsTaken','entryConditions'].includes(field.name)) {
+      const exclusive = field.name === 'actionsTaken' ? '全程未干预' : 'LocationOnly';
+      for (const c of flatControls()) if (c.name === field.name && c !== field &&
+        (field.name === 'entryMethods' || field.value === exclusive || c.value === exclusive)) c.checked = false;
+    }
+    if (field.name === 'entryMethods') byId('pullback-field').querySelector('input[value=""]').checked = true;
     if (field.name === 'psychology' && field.checked) {
       const checked = flatControls().filter(c => c.name === 'psychology' && c.checked).map(c => c.value);
       if (checked.includes('无明显心理干扰') && checked.length > 1) {
@@ -3023,6 +2881,13 @@
       });
     }
     const next = read(); next.provenance.userEditedKeys = next.provenance.userEditedKeys || [];
+    if (field.name === 'reviewModels' && field.checked && !record.values.reviewModels?.length && !record.values.reviewModel) {
+      for (const key of ['biasTF','executionTF']) {
+        if (next.values[key]?.length && !next.provenance.userEditedKeys.includes(key)) next.provenance.userEditedKeys.push(key);
+      }
+    }
+    if (field.name === 'entryConditions') next.extensions.daily = { ...next.extensions.daily, basisRecorded: true };
+    if (field.name === 'qualityChoice' && !next.provenance.userEditedKeys.includes('quality')) next.provenance.userEditedKeys.push('quality');
     if (field.name && E.SUBJECTIVE.includes(field.name) && !next.provenance.userEditedKeys.includes(field.name)) next.provenance.userEditedKeys.push(field.name);
     if (['initialSL', 'initialTP'].includes(field.name)) {
       const evidence = field.name === 'initialSL' ? 'slEvidence' : 'tpEvidence'; next.values[evidence] = 'user'; setControl(flatControls().find(c => c.name === evidence), 'user');
@@ -3032,11 +2897,25 @@
       const row = field.closest('[data-row-id]'), collection = ['events', 'targets', 'riskLegs'].find(name => byId(name).contains(row)), e = next[collection]?.find(e => e.id === row?.dataset.rowId);
       if (e) { e.userEditedKeys = e.userEditedKeys || []; if (!e.userEditedKeys.includes(field.dataset.rowField)) e.userEditedKeys.push(field.dataset.rowField); if (['sl', 'price'].includes(field.dataset.rowField) && collection !== 'events') { e.evidence = 'user'; row.querySelectorAll('[data-row-field="evidence"]').forEach(c => setControl(c, 'user')); } }
     }
-    record = { ...record, values: next.values, provenance: next.provenance, events: next.events, targets: next.targets, riskLegs: next.riskLegs };
-    update(); clearTimeout(timer); timer = setTimeout(save, 200); queueRecalc();
+    record = next;
+    const dailyOnly = Boolean(field.closest('.daily') || ['biasTF','executionTF','poi'].includes(field.name));
+    update(next, dailyOnly);
+    clearTimeout(timer);
+    timer = setTimeout(save, 200);
+    if (!dailyOnly) queueRecalc();
   });
 
+  byId('continue-plan').onclick = () => {
+    const input = form.querySelector('[name="nextAction"]');
+    if (input.value && input.value !== '无需调整，继续执行' && !confirm('替换已填写的改进建议？')) return;
+    input.value = '无需调整，继续执行';
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+
   // Trade drawer & queue navigation handlers
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#more-tools')) byId('more-tools').open = false;
+  });
   byId('toggle-trade-drawer').onclick = () => setDrawerOpen(!drawerOpen);
   document.querySelectorAll('#drawer-status-pills [data-drawer-status]').forEach(btn => {
     btn.onclick = () => {
@@ -3048,26 +2927,26 @@
   byId('trade-search').oninput = e => { drawerSearch = e.target.value || ''; drawerLimit = 20; renderTradeDrawer(); };
   byId('load-more-trades').onclick = () => { drawerLimit += 20; renderTradeDrawer(); };
   byId('prev-trade').onclick = () => {
+    if (visited.length) return jumpToTrade(visited.pop(), '', true);
     const sorted = M.sortRecords(catalog); if (!sorted.length) return;
     const idx = sorted.findIndex(r => r.tradeId === record.tradeId);
     const next = sorted[idx >= 0 ? (idx + 1) % sorted.length : 0];
     if (!next || (sorted.length <= 1 && next.tradeId === record.tradeId)) { notice('当前仅有一笔交易。', 'info'); return; }
     jumpToTrade(next.tradeId);
   };
-  const goToNextUnreviewed = ({ fromSave = false, button = null } = {}) => {
+  const goToNextUnreviewed = () => {
     const sorted = M.sortRecords(catalog);
     const idx = sorted.findIndex(r => r.tradeId === record.tradeId);
     const ordered = idx >= 0 ? [...sorted.slice(idx + 1), ...sorted.slice(0, idx)] : sorted;
-    const candidate = ordered.find(r => !isTradeReviewed(r));
+    const candidate = ordered.find(r => r.values.status === 'closed' && !isTradeReviewed(r)) || ordered.find(r => !isTradeReviewed(r));
     if (!candidate) {
-      flashButton(button, '✓ 全部已复盘', 'done', 2400);
-      notice(fromSave ? '已保存！太棒了，当前全部交易都已复盘完毕！' : '太棒了，当前全部交易都已复盘完毕！', 'success');
+      notice(sorted.some(r=>!isTradeReviewed(r)) ? '没有其他待复盘交易' : '全部已复盘', 'info');
       return false;
     }
-    jumpToTrade(candidate.tradeId, (fromSave ? '已保存，切到下一笔待复盘：' : '已切到下一笔待复盘：') + (candidate.values.symbol || '交易'));
+    jumpToTrade(candidate.tradeId);
     return true;
   };
-  byId('next-unreviewed').onclick = () => goToNextUnreviewed({ button: byId('next-unreviewed') });
+  byId('next-unreviewed').onclick = goToNextUnreviewed;
 
   // AI Coach loop handlers
   const copyTextWithFallback = async (text, okMessage, { button = null, doneLabel = '✓ 已复制' } = {}) => {
@@ -3092,7 +2971,7 @@
       flashButton(button, '请手动复制', 'error', 2600);
       const area = el('textarea'); area.value = text; area.rows = 10; area.readOnly = true;
       notice('自动复制受限，请直接复制下方文字。', 'error');
-      byId('notice').append(area);
+      byId('notice').replaceChildren(area); byId('notice').hidden = false;
       byId('notice').scrollIntoView({ behavior: 'smooth', block: 'center' });
       area.focus(); area.select();
     }
@@ -3102,24 +2981,9 @@
     '已复制本笔交易提示词，可附上原始截图。',
     { button: byId('copy-ai-prompt'), doneLabel: '✓ 已复制复盘' }
   );
-  byId('toggle-ai-paste').onclick = () => {
-    const panel = byId('ai-paste-panel'); panel.hidden = !panel.hidden;
-    byId('toggle-ai-paste').setAttribute('aria-expanded', String(!panel.hidden));
-    if (!panel.hidden) {
-      const pasteInput = byId('ai-paste-input');
-      if (pasteInput) {
-        pasteInput.dataset.targetTradeId = read().tradeId;
-        pasteInput.focus();
-      }
-    }
-  };
   byId('ai-paste-input')?.addEventListener('input', event => {
-    event.target.dataset.targetTradeId = read().tradeId;
+    event.target.dataset.targetTradeId = record.tradeId;
   });
-  byId('close-ai-paste').onclick = () => {
-    byId('ai-paste-panel').hidden = true;
-    byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
-  };
   function renderAiReviewSection(r) {
     const v = r.values || {}, ai = r.extensions?.aiReview;
     const badge = byId('ai-review-diff-badge'), box = byId('ai-review-display');
@@ -3132,7 +2996,7 @@
     }
     box.hidden = false;
     const qualityDiff = Boolean(v.quality && ai.quality && v.quality !== ai.quality);
-    const adherenceDiff = Boolean(v.adherence && ai.adherence && v.adherence !== ai.adherence);
+    const adherenceDiff = adherenceDiffers(v.adherence, ai.adherence);
     const bothCompared = Boolean((v.quality && ai.quality) || (v.adherence && ai.adherence));
     if (badge) {
       if (!bothCompared) {
@@ -3273,9 +3137,7 @@
     const list = byId('screenshot-list');
     if (list) {
       list.replaceChildren();
-      if (!screenshots.length) {
-        list.append(el('p', 'hint', '尚未登记原始截图。选择原图文件后仅在记录中保留元信息清单（可选暂存到当前浏览器 IndexedDB，绝不写入 LocalStorage）。'));
-      } else {
+      if (screenshots.length) {
         screenshots.forEach(item => {
           const row = el('div', 'screenshot-item');
           const sizeKB = item.size ? Math.max(1, Math.round(item.size / 1024)) + ' KB' : '大小未知';
@@ -3313,12 +3175,6 @@
     }
   }
 
-  byId('toggle-archive-panel')?.addEventListener('click', () => {
-    const panel = byId('archive-panel');
-    if (!panel) return;
-    panel.hidden = !panel.hidden;
-    byId('toggle-archive-panel').setAttribute('aria-expanded', String(!panel.hidden));
-  });
   byId('save-archive-state')?.addEventListener('click', () => {
     const panel = byId('archive-panel'), next = read();
     if (!panel) return;
@@ -3394,11 +3250,7 @@
       restore(next); save(); renderCatalog();
       pasteInput.value = '';
       delete pasteInput.dataset.targetTradeId;
-      byId('ai-paste-panel').hidden = true;
-      byId('toggle-ai-paste').setAttribute('aria-expanded', 'false');
-      flashButton(byId('toggle-ai-paste'), '✓ 已保存评测', 'done', 2200);
-      pulseElement(byId('ai-review-display'));
-      notice('已保存到「B. AI 独立评测」，你的「A. 原始自评」未被覆盖！', 'success');
+      flashButton(byId('apply-ai-paste'), '已保存', 'done');
       maybeAutoSyncGitHub('ai-review');
     } catch (e) {
       flashButton(byId('apply-ai-paste'), '✕ 格式或对象有误', 'error', 2200);
@@ -3427,7 +3279,7 @@
   byId('full-research').onclick = () => setViewScope('research');
   byId('summary-review').onclick = () => setViewScope('summary');
   byId('print-card').onclick = () => window.print();
-  byId('new-trade').onclick = () => { setDrawerOpen(false); stage(M.normalize({ version: 2, values: {} }), '开始新的一笔'); };
+  byId('new-trade').onclick = () => { byId('more-tools').open = false; setDrawerOpen(false); stage(M.normalize({ version: 2, values: {} }), '开始新的一笔'); };
   byId('confirm-reset').onclick = () => pendingAction?.();
   byId('cancel-reset').onclick = () => { pendingAction = null; byId('reset-confirm').hidden = true; };
   byId('export-json').onclick = () => {
@@ -3439,7 +3291,7 @@
   byId('export-history').onclick = () => {
     try {
       const raw = localStorage.getItem(HISTORY) || '[]';
-      download('trade-review-history.json', { schema: 'trade-review-archive', version: 2, records: [...compactHistory([...JSON.parse(localStorage.getItem(HISTORY + '-before-limit') || '[]'), ...JSON.parse(raw)], Number.MAX_SAFE_INTEGER), ...Object.values(JSON.parse(localStorage.getItem(REVIEWS) || '{}')).map(patch => ({ record: catalogIndex.has(patch.tradeId) ? E.mergeRecord(patch, catalog[catalogIndex.get(patch.tradeId)]) : patch }))], current: read(), legacyV1: localStorage.getItem(OLD_KEY) });
+      download('trade-review-history.json', { schema: 'trade-review-archive', version: 2, records: [...compactHistory([...JSON.parse(localStorage.getItem(HISTORY + '-before-limit') || '[]'), ...JSON.parse(raw)], Number.MAX_SAFE_INTEGER), ...Object.values(JSON.parse(localStorage.getItem(REVIEWS) || '{}')).map(patch => ({ record: catalogIndex.has(patch.tradeId) ? mergeReview(patch, catalog[catalogIndex.get(patch.tradeId)]) : patch }))], current: read(), legacyV1: localStorage.getItem(OLD_KEY) });
       flashButton(byId('export-history'), '✓ 已导出历史', 'done', 2000);
       notice('已导出全部草稿历史 JSON。', 'success');
     } catch (e) {
@@ -3464,19 +3316,9 @@
     }
   };
   byId('import-history').onclick = () => {
-    const index = byId('history-select').value;
-    if (index === '') {
-      flashButton(byId('import-history'), '暂无可重载', 'error', 1800);
-      notice('当前为手动新建交易，暂无可重新载入的列表记录。', 'info');
-      return;
-    }
-    const incoming = catalog[Number(index)];
-    let prior = null;
-    try { prior = JSON.parse(localStorage.getItem(REVIEWS) || '{}')[incoming.tradeId]; } catch (error) {}
-    stage(E.mergeRecord(prior, incoming), '已载入 ' + (incoming.values.symbol || '交易'), { confirm: false });
-    flashButton(byId('import-history'), '✓ 已重新载入', 'done', 1800);
+    if (!catalogIndex.has(record.tradeId)) return notice('当前是手动记录');
+    jumpToTrade(record.tradeId, '已重新载入');
   };
-  byId('history-select').onchange = () => { if (byId('history-select').value !== '') byId('import-history').onclick(); };
   byId('import-json').onchange = async event => {
     const file = event.target.files?.[0]; if (!file) return;
     try {
@@ -3491,9 +3333,13 @@
         notice('已合并导入整库复盘，共 ' + Object.keys(merged.reviews).length + ' 笔。', 'success');
       }
       else {
-        const records = M.importRecords(data).map(r => catalogIndex.has(r.tradeId) ? E.mergeRecord(r, catalog[catalogIndex.get(r.tradeId)]) : r);
+        const records = M.importRecords(data).map(r => catalogIndex.has(r.tradeId) ? mergeReview(r, catalog[catalogIndex.get(r.tradeId)]) : r);
         if (records.length === 1) stage(records[0], '已导入 ' + (records[0].values.symbol || '交易'), { confirm: false });
-        else { const first = addCatalog(records, '本次 JSON · 最新在前'); byId('history-select').value = String(first); byId('import-history').onclick(); notice('已读取 ' + records.length + ' 笔交易，已自动载入最新一笔。', 'success'); }
+        else {
+          const first = addCatalog(records);
+          renderCatalog();
+          if (first !== null) jumpToTrade(catalog[first].tradeId, '已导入 ' + records.length + ' 笔');
+        }
       }
     } catch (e) { notice('导入失败：' + e.message + ' 原草稿未改变。', 'error'); } finally { event.target.value = ''; }
   };
@@ -3532,32 +3378,18 @@
       notice(res.message || '行情读取失败。', 'error');
     }
   };
-  byId('save-review').onclick = () => {
+  byId('save-review').onclick = byId('save-and-next').onclick = event => {
+    const button = event.currentTarget;
     record = read();
-    const st = reviewStatus(record), finalized = canCompleteReview(record);
-    record.values.reviewState = st === 'needs_info' ? 'needs_info' : finalized ? 'reviewed' : 'draft';
+    const done = canCompleteReview(record);
+    record.values.reviewState = done ? 'reviewed' : reviewStatus(record) === 'needs_info' ? 'needs_info' : 'draft';
     if (!save()) return;
     renderCatalog();
-    if (st === 'needs_info') {
-      flashButton(byId('save-review'), '✓ 已保存待补充', 'done', 2200);
-      notice('已保存为待补充；不用重复填写交易所已有数据。', 'info');
-    } else if (finalized) {
-      flashButton(byId('save-review'), '✓ 已完成复盘', 'done', 2200);
-      notice('已完成复盘。', 'success');
-    } else {
-      flashButton(byId('save-review'), '✓ 已保存草稿', 'done', 2200);
-      notice('已保存草稿。交易结束后选择自评评级即可完成复盘。', 'info');
+    maybeAutoSyncGitHub(button.id);
+    if (button.id === 'save-and-next') {
+      if (goToNextUnreviewed() && !done) notice('上一笔已存草稿');
     }
-    maybeAutoSyncGitHub('save-review');
-  };
-  byId('save-and-next').onclick = () => {
-    record = read();
-    const st = reviewStatus(record), finalized = canCompleteReview(record);
-    record.values.reviewState = st === 'needs_info' ? 'needs_info' : finalized ? 'reviewed' : 'draft';
-    if (!save()) return;
-    renderCatalog();
-    maybeAutoSyncGitHub('save-and-next');
-    goToNextUnreviewed({ fromSave: true, button: byId('save-and-next') });
+    else flashButton(button, done ? '已完成' : '已存草稿', 'done');
   };
 
   function loadGhConfig() {
@@ -3618,17 +3450,17 @@
     saveCustomTags(clean.customTags);
     hydrateCustomCheckboxes();
     renderTagPickers();
-    syncCustomTagManagerButtons();
+    renderTagEditors();
     for (const [tid, patch] of Object.entries(clean.reviews)) {
       const idx = catalogIndex.get(tid);
-      if (idx !== undefined) catalog[idx] = E.mergeRecord(patch, catalog[idx]);
+      if (idx !== undefined) catalog[idx] = mergeReview(patch, catalog[idx]);
     }
     renderCatalog();
     const curId = record?.tradeId;
     const prevCur = prevLocal?.reviews?.[curId];
     if (curId && clean.reviews[curId] && (!prevCur || E.stable(clean.reviews[curId]) !== E.stable(prevCur))) {
       const base = catalogIndex.has(curId) ? catalog[catalogIndex.get(curId)] : read();
-      restore(E.mergeRecord(clean.reviews[curId], base));
+      restore(mergeReview(clean.reviews[curId], base));
     } else {
       syncTagPickers(read().values);
     }
@@ -3852,8 +3684,12 @@
     notice('草稿未自动恢复：' + e.message + '；原存储保持不变，保存新草稿前会先原样备份。');
   }
   restore(record); refreshHistory();
-  if (restored) byId('draft-status').textContent = '已恢复草稿 · 旧版本原样保留';
   root.addEventListener('beforeunload', () => { if (meaningful(read())) save(); });
   document.documentElement.setAttribute('data-review-started', '');
-  loadCatalog();
+  const initialId = record.tradeId;
+  loadCatalog().then(() => {
+    if (restored || protectedDraftRaw || initialId !== record.tradeId || meaningful(read()) || viewScope !== 'simple' || mode !== 'edit') return;
+    const pending = M.sortRecords(catalog).find(r=>r.values.status === 'closed' && !isTradeReviewed(r));
+    if (pending) restore(pending);
+  });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

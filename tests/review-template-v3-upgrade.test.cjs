@@ -315,7 +315,7 @@ test('15 & 16. Insights deduplicate multi-tag losses, enforce >=10 sample rankin
   assert.ok('evaluationDiffStats' in ins && 'managementBiasStats' in ins && 'reverseSignalStats' in ins && 'defenseBalanceStats' in ins && 'fixedVsActualStats' in ins && 'postDolRiskStats' in ins);
 
   // Cache version & workflow entry links
-  for (const asset of ['review-template.css?v=3.3', 'review-template-model.js?v=3.0', 'review-template-engine.js?v=3.0', 'review-template-chart.js?v=3.0', 'review-template.js?v=3.3']) {
+  for (const asset of ['review-template.css?v=3.6', 'review-template-model.js?v=3.0', 'review-template-engine.js?v=3.0', 'review-template-chart.js?v=3.0', 'review-template.js?v=3.6']) {
     assert.ok(html.includes(asset), 'missing versioned asset ' + asset);
   }
   for (const doc of ['1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4', '16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU', 'ktzwei.github.io/trade-dashboard', '1N93uZxN2l1C-Y2wO8vdgqx0MLOJ1i0w7DxSHNyjEo1A']) {
@@ -353,7 +353,8 @@ test('17. Cross-review fixes: effectiveEvaluation in validate(), final confirmat
   assert.equal(M.validate(confirmedWithFinalBasis).some(w => w.includes('人工评级缺少依据')), false);
 
   assert.doesNotMatch(js, /confirm-self-as-final|confirmFinalBtn|toggle-final-editor/);
-  assert.match(js, /const archivePanel = byId\('archive-panel'\);[\s\S]*archivePanel\.hidden = true/);
+  assert.match(html, /<details [^>]*id="archive-card">/);
+  assert.match(js, /prevTradeId !== record.tradeId[\s\S]*?form.querySelectorAll\('details'\).*?open = false/);
   assert.match(js, /const warningReverseNames = \['signalTime', 'signalTF', 'confirmation', 'signalType'\];/);
   assert.match(js, /if \(isWarningEvent && warningReverseNames\.includes\(def\.name\)\) continue;/);
   assert.match(js, /Math\.max\(M\.n\(next\.extensions\?\.gdocArchive\?\.expectedImages\) \?\? 0, next\.extensions\.screenshots\.length\)/);

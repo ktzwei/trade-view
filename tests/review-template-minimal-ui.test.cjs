@@ -53,7 +53,8 @@ test('all existing static form fields and model definitions remain present or ge
   const staticNames=new Set([...source.html.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([^"]+)"/g)].map(x=>x[1]));
   const mounts=(source.js.match(/^\s*mount\([^\n]+$/gm)||[]).join('\n');
   assert.ok(mounts);const generated=[];
-  vm.runInNewContext(mounts,{M,mount:(id,defs)=>{assert.ok(source.html.includes('id="'+id+'"'),id);generated.push(...defs.map(f=>f.name));}});
+  const labels=source.js.slice(source.js.indexOf('  const PLAIN_ENTRY_MODELS'),source.js.indexOf('  const CORE_SIGNALS'));
+  vm.runInNewContext(labels+mounts,{M,mount:(id,defs)=>{assert.ok(source.html.includes('id="'+id+'"'),id);generated.push(...defs.map(f=>f.name));}});
   const available=new Set([...staticNames,...generated]);
   const originalStatic='symbol customSymbol exchange instrumentType status direction entryTime exitTime plannedEntry entry initialSL initialTP slEvidence quantity entryComposition quantityUnit riskAmount planTiming minRR planNotes poi htfBias thesis marketCondition orderType invalidation sweep displacement trigger structure required reviewModel confirmationMode htfTF ltfTF management strategyExitTime managementNotes exit actualR rBasis fees funding mfe mae equityPeakR adherence shouldTake quality mistake cause didWell nextAction'.split(' ');
   for(const name of [...originalStatic,...Object.values(M.FIELDS).flat().map(f=>f.name)])assert.ok(available.has(name),'missing field '+name);

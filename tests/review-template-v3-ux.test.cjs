@@ -171,7 +171,7 @@ test('single trade prompt excludes custom strategies and history while preservin
   assert.match(prompt, /大周期分析.*看空.*溢价区 Premium/);
   assert.match(prompt, /1D 溢价区看空到达前高 OB/);
   assert.match(prompt, /4H 扫高点收长上影看跌吞没/);
-  assert.match(prompt, /扫了流动性 \+ 出现好信号 K/);
+  assert.match(prompt, /流动性清扫 \+ 好信号 K 线/);
   assert.match(prompt, /```json/);
 
   const singlePrompt = UI.buildAiPrompt(makeTrade('AI-SINGLE', {
@@ -229,11 +229,11 @@ test('parseAiEvaluation extracts fenced or inline JSON and normalizes Chinese/le
   assert.throws(() => UI.parseAiEvaluation(''), /粘贴/);
 });
 
-test('review-template.html puts ① 技术分析 before ② 入场与计划 and keeps valid unique IDs/names', () => {
-  for (const id of ['toggle-trade-drawer', 'trade-drawer', 'trade-search', 'prev-trade', 'next-unreviewed', 'htf-analysis-card', 'ltf-analysis-card', 'htf-card-title', 'ltf-card-title', 'htf-zone-pills', 'htf-notes-field', 'ltf-notes-field', 'tf-bias-select', 'tf-exec-select', 'tf-quick-picks', 'copy-ai-prompt', 'toggle-ai-paste', 'apply-ai-paste', 'save-and-next', 'summary-dashboard', 'advanced-legacy-drawer']) {
+test('review-template.html puts ② 技术分析 before ③ 风控与持仓管理 and keeps valid unique IDs/names', () => {
+  for (const id of ['toggle-trade-drawer', 'trade-drawer', 'trade-search', 'prev-trade', 'next-unreviewed', 'strategy-fields', 'entry-location-fields', 'entry-condition-fields', 'logic-basic-fields', 'htf-zone-pills', 'htf-notes-field', 'ltf-notes-field', 'tf-bias-select', 'tf-exec-select', 'tf-quick-picks', 'copy-ai-prompt', 'ai-paste-input', 'apply-ai-paste', 'save-and-next', 'summary-dashboard', 'advanced-legacy-drawer']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing id ' + id);
   }
-  assert.ok(html.indexOf('id="section-3"') < html.indexOf('id="section-2"'), '#section-3 (① 技术分析) must come before #section-2 (② 入场与计划)');
+  assert.ok(html.indexOf('id="section-3"') < html.indexOf('id="section-2"'), '#section-3 (② 技术分析) must come before #section-2 (③ 风控与持仓管理)');
   const sec2Start = html.indexOf('id="section-2"'), sec2End = html.indexOf('</section>', sec2Start);
   assert.ok(!html.slice(sec2Start, sec2End).includes('id="plan-category"'), '#plan-category must not be in #section-2');
   assert.ok(html.slice(html.indexOf('id="advanced-legacy-drawer"')).includes('id="plan-category"'));
@@ -261,12 +261,12 @@ test('model and engine exports stay intact on ReviewTemplate', () => {
   assert.equal(typeof E.recalculate, 'function');
 });
 
-test('primary framework cards (#strategy-fields) enforce single-select exclusivity and radio styling', () => {
+test('analysis mode is exclusive and selected choices have a visible state', () => {
   const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'assets/review-template.css'), 'utf8');
   assert.match(js, /mount\('strategy-fields',[\s\S]*label:'分析方式'/);
   assert.match(js, /field\.name === 'reviewModels' && field\.checked && byId\('strategy-fields'\)\?\.contains\(field\)/);
-  assert.match(css, /\.entry-cards \.choices input\s*\{[^}]*border-radius:\s*50%/);
+  assert.match(css, /\.daily \.choices :checked\+span[^{]*\{[^}]*background:/);
 });
 
 test('timeframe selects bind input+change with stopPropagation and unnamed controls do not trigger form reset', () => {
@@ -330,9 +330,8 @@ test('AI prompt sits after the review and custom tags & add events are cleanly h
   assert.ok(html.indexOf('name="nextAction"') < html.indexOf('id="copy-ai-prompt"'), '#copy-ai-prompt should appear after name="nextAction" in #section-6');
   assert.ok(html.indexOf('id="archive-card"') < html.indexOf('id="copy-ai-prompt"'));
   assert.doesNotMatch(html, /copy-ai-context|toggle-ai-rules|copy-archive-prompt|final-review-card/);
-  assert.match(js, /renameCustomTag/);
-  assert.match(js, /deleteCustomTag/);
-  assert.match(js, /manage-custom-tags/);
+  for (const kind of ['locations','signals','good','mistakes']) assert.ok(html.includes('data-custom-kind="' + kind + '"'));
+  assert.match(js, /function editCustomTag/);
   assert.match(js, /ADD_EVENT_NOTES/);
   assert.match(js, /event-add/);
   assert.match(js, /本次加仓 \+/);
@@ -416,29 +415,103 @@ test('OKX references never infer original prices from later orders or overwrite 
   assert.equal(UI.entryReference([{ ...opening, initialSl: '' }], 'initialSl'), null);
 });
 
-test('streamlined layout keeps SL/TP metrics in section-1, folds unused fields with badges, and compacts AI/archive cards', () => {
-  const sec1 = html.slice(html.indexOf('id="section-1"'), html.indexOf('id="section-3"'));
-  assert.match(sec1, /class="derived-grid"[\s\S]*id="target-r"[\s\S]*id="computed-risk"/);
+test('daily path keeps two text prompts, prices, risk choices and a single completion action per destination', () => {
+  const main = html.slice(html.indexOf('id="section-1"'),html.indexOf('id="section-4"'));
+  assert.match(main, /class="derived-grid"[\s\S]*id="target-r"[\s\S]*id="computed-risk"/);
+  assert.deepEqual([...main.matchAll(/<textarea[^>]*name="(\w+)"/g)].map(m=>m[1]), ['thesis','nextAction']);
+  for (const id of ['sl-basis-field','tp-basis-field','management-actions','issues-drawer']) assert.ok(main.includes('id="'+id+'"'));
+  for (const id of ['history-select','entry-formula-preview','toggle-ai-paste','toggle-archive-panel']) assert.ok(!html.includes('id="'+id+'"'));
+  const footer = html.match(/<footer class="editor-footer">([\s\S]*?)<\/footer>/)[1];
+  assert.deepEqual([...footer.matchAll(/<button[^>]*id="([^"]+)"/g)].map(m=>m[1]), ['copy-ai-prompt','save-review','save-and-next']);
+});
 
-  const htfDrawer = html.slice(html.indexOf('id="htf-detail-drawer"'), html.indexOf('id="ltf-analysis-card"'));
-  for (const token of ['id="htf-detail-badge"', 'name="marketCondition"', 'id="htf-dol-fields"', 'id="htf-notes-field"']) {
-    assert.ok(htfDrawer.includes(token), 'expected in #htf-detail-drawer: ' + token);
+test('optional fields remain accessible under closed details', () => {
+  const extras = html.slice(html.indexOf('id="extras"'),html.indexOf('id="ai-review-card"'));
+  for (const token of ['name="marketCondition"','htf-dol-fields','htf-notes-field','ltf-notes-field','risk-stop-fields','psychology-fields','management-issue-fields','name="cause"']) {
+    assert.ok(extras.includes(token),token);
   }
-
-  const ltfDrawer = html.slice(html.indexOf('id="ltf-note-drawer"'), html.indexOf('id="section-2"'));
-  assert.ok(ltfDrawer.includes('id="ltf-note-badge"') && ltfDrawer.includes('id="ltf-notes-field"'));
-
-  const stopDrawer = html.slice(html.indexOf('id="risk-stop-detail"'), html.indexOf('id="entry-formula-preview"'));
-  for (const token of ['id="risk-stop-badge"', 'name="invalidation"', 'id="tp-basis-field"']) {
-    assert.ok(stopDrawer.includes(token), 'expected in #risk-stop-detail: ' + token);
+  for (const id of ['extras','archive-card','ai-review-card','manual-supplement','issues-drawer']) {
+    const tag = html.match(new RegExp('<details [^>]*id="'+id+'"[^>]*>'))[0];
+    assert.doesNotMatch(tag,/\bopen\b/);
   }
+});
 
-  const selfDrawer = html.slice(html.indexOf('id="self-extra-drawer"'), html.indexOf('id="ai-review-card"'));
-  for (const token of ['id="self-extra-badge"', 'id="psychology-fields"', 'id="management-issue-fields"', 'name="cause"']) {
-    assert.ok(selfDrawer.includes(token), 'expected in #self-extra-drawer: ' + token);
+test('daily quality uses realized results and preserves legacy judgments', () => {
+  for (const qualityChoice of ['Good', 'Bad']) {
+    for (const [grossPnl, outcome] of [['2','Win'],['1','BE'],['0','Loss']]) {
+      const r = makeTrade('daily', { grossPnl, fees: '-1', funding: '-10' }, { extensions: { daily: { qualityChoice } } });
+      const rated = UI.applyDailyQuality(r);
+      assert.equal(rated.values.quality, qualityChoice + ' ' + outcome);
+      assert.equal(UI.canCompleteReview(rated), true);
+    }
   }
+  const old = makeTrade('legacy', { quality: 'Bad Loss', actualR: '2' });
+  assert.equal(UI.applyDailyQuality(old).values.quality, 'Bad Loss');
+  for (const [values, qualityChoice] of [[{actualR:'1'},'Pending'], [{},'Good'], [{grossPnl:'2'},'Good'], [{status:'open',actualR:'2'},'Bad']]) {
+    const r = UI.applyDailyQuality(makeTrade('unknown', { ...values, reviewState:'reviewed', quality:'Good Win' }, { extensions:{daily:{qualityChoice}} }));
+    assert.equal(r.values.quality, '');
+    assert.equal(UI.canCompleteReview(r), false);
+    assert.equal(UI.isTradeReviewed(r), false);
+  }
+});
 
-  const conclusionTail = html.slice(html.indexOf('id="ai-review-card"'), html.indexOf('id="section-5"'));
-  assert.doesNotMatch(conclusionTail, /class="ai-coach-bar/);
-  assert.ok(conclusionTail.includes('compact-bar-card'));
+test('daily user patches preserve management and rating choice across sync and re-import', () => {
+  const older = makeTrade('sync', { actualR:'1' }, { updatedAt:'2026-12-01T00:00:00Z', extensions:{daily:{qualityChoice:'Good',actionsTaken:['推保本']}} });
+  const newer = makeTrade('sync', { actualR:'1' }, { updatedAt:'2026-12-02T00:00:00Z', extensions:{daily:{qualityChoice:'Bad',actionsTaken:['全程未干预']}} });
+  const payload = r => ({reviews:{sync:UI.extractReviewPatch(UI.applyDailyQuality(r))}});
+  const patch = UI.mergeUserSyncPayloads(payload(older), payload(newer)).merged.reviews.sync;
+  assert.deepEqual(patch.extensions.daily,newer.extensions.daily);
+  assert.equal(patch.values.quality,'Bad Win');
+  const refreshed = UI.mergeReview(patch, makeTrade('sync',{grossPnl:'-1',fees:'0'}));
+  assert.equal(refreshed.values.quality,'Bad Loss');
+  assert.deepEqual(refreshed.extensions.daily.actionsTaken,['全程未干预']);
+});
+
+test('basis comparison excludes unmarked and legacy observations and keeps distinct executions', () => {
+  const marked = { extensions:{daily:{basisRecorded:true}} };
+  const stats = UI.computeReviewInsights([
+    makeTrade('1',{entryConditions:['Sweep'],actualR:'2',entryMethods:['Breakout Entry']},marked),
+    makeTrade('2',{entryConditions:['LocationOnly'],actualR:'0',entryMethods:['Spontaneous']},marked),
+    makeTrade('3',{entryConditions:[],actualR:'10'},marked),
+    makeTrade('4',{entryConditions:['Reaction'],actualR:'10'}),
+    makeTrade('5',{entryConditions:['Sweep'],status:'open',actualR:'10'},marked)
+  ]);
+  assert.equal(stats.basisStats.find(row=>row.key==='Sweep-used').avgR,2);
+  assert.equal(stats.basisStats.find(row=>row.key==='Sweep-unselected').avgR,0);
+  assert.equal(stats.basisStats.find(row=>row.key==='Reaction-unselected').count,2);
+  for (const key of ['Spontaneous','Breakout Entry']) assert.equal(stats.executionStats.find(row=>row.key===key).count,1);
+});
+
+const setup = { reviewModels:['HTF POI'], biasTF:['4H'], executionTF:['1H'], entryMethods:['Reaction + Pullback'] };
+
+test('entry groups split explicit pullbacks and use only closed trades with net R for the mean', () => {
+  const trade = (id,pullback,netR,values={}) => makeTrade(id,{...setup,...values},{
+    extensions:{daily:{pullback}}, research:{account:{netR,afterFeesR:7},simulation:{grossR:9}}
+  });
+  const stats = UI.computeReviewInsights([
+    trade('1','主波段 50%',2),trade('2','信号 K 50%',0),trade('3','局部波段 50%',-1),
+    trade('4','',null,{actualR:'6',entryLocation:['OTE']}),trade('5','OTE',4,{status:'open'}),
+    trade('6','OTE',3,{biasTF:[]}),trade('7','OTE',3,{entryMethods:['Breakout Entry','Direct POI Entry']})
+  ]);
+  assert.deepEqual(stats.patternStats.map(r=>[r.label,r.count,r.knownRCount,r.avgR]),[['4H → 1H · 多 · 确认后回调挂单',4,3,1/3]]);
+  assert.deepEqual(stats.pullbackStats.map(r=>r.avgR).sort(),[-1,0,2]);
+});
+
+test('reminder uses the latest earlier close with matching setup and personal action only', () => {
+  const trade = (id,exitTime,values={},pullback='OTE') => makeTrade(id,{...setup,exitTime,nextAction:id,...values},{
+    provenance:{userEditedKeys:['nextAction']}, extensions:{daily:{pullback}}
+  });
+  const current = trade('current','2026-12-01T12:00:00');
+  const before = '2026-12-01T09:59:00';
+  const archived = trade('import',before);
+  archived.provenance.userEditedKeys = [];
+  const excluded = [current,archived,trade('overlap','2026-12-01T10:01:00'),trade('unknown',''),
+    trade('short',before,{direction:'Short'}),trade('tf',before,{biasTF:['1D']}),trade('other',before,{},'信号 K 50%'),
+    trade('plan',before,{status:'pending'}),trade('different',before,{entryMethods:['Direct POI Entry']})];
+  assert.equal(UI.previousAction(current,excluded),undefined);
+  const last = trade('last','2026-12-01T01:30:00Z');
+  assert.equal(UI.previousAction(current,[last,...excluded,trade('older','2026-12-01T09:00:00')]),last);
+  assert.equal(UI.extractReviewPatch(last).extensions.daily.pullback,'OTE');
+  assert.match(UI.buildAiTradePrompt(last),/挂单回调参考：OTE/);
+  assert.doesNotMatch(UI.buildAiTradePrompt(trade('break',before,{entryMethods:['Breakout Entry']})),/挂单回调参考/);
 });
