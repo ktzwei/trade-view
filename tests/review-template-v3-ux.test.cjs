@@ -345,7 +345,8 @@ test('conclusion has only self and AI reviews', () => {
   assert.ok(html.indexOf('id="self-review-card"') < html.indexOf('id="ai-review-card"'));
   assert.ok(html.indexOf('id="ai-review-card"') < html.indexOf('id="archive-card"'));
   assert.match(js, /extensions\.aiReview/);
-  assert.match(js, /'aiReview', 'finalReview', 'gdocArchive'/);
+  const aiSyncJs = fs.readFileSync(path.join(root, 'assets/review-template-ai-sync.js'), 'utf8');
+  assert.match(aiSyncJs, /'aiReview', 'finalReview', 'gdocArchive'/);
   assert.doesNotMatch(js, /confirm-ai-as-final/);
   assert.doesNotMatch(js, /edit-ai-in-final/);
   assert.doesNotMatch(js, /adopt-ai-review/);

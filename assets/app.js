@@ -202,17 +202,21 @@
     })
     .catch((e) => { $('#view').innerHTML = `<div class="empty">数据加载失败：${esc(e.message)}<br>请确认 data/trades.json 存在（先跑 python3 parser/build.py）。</div>`; });
 
-  /* 需求 §43 要求 Dark Mode：默认暗色，可切亮色 */
+  /* 共享深浅主题控制器（默认暖白手账浅色，与复盘录入页同步） */
   function initTheme() {
     const btn = $('#theme-toggle');
     if (!btn) return;
-    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    btn.textContent = cur === 'dark' ? '☾ Dark' : '☀ Light';
+    if (typeof window !== 'undefined' && window.TradeReviewTheme) {
+      window.TradeReviewTheme.bindToggleButton(btn);
+      return;
+    }
+    const cur = document.documentElement.getAttribute('data-theme') || 'light';
+    btn.textContent = cur === 'dark' ? '☀ 暖白' : '☾ 暗色';
     btn.addEventListener('click', () => {
-      const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+      const next = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       try { localStorage.setItem('tr-theme', next); } catch (e) {}
-      btn.textContent = next === 'dark' ? '☾ Dark' : '☀ Light';
+      btn.textContent = next === 'dark' ? '☀ 暖白' : '☾ 暗色';
     });
   }
   function renderMeta() {

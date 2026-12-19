@@ -1,22 +1,43 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>交易复盘 · V3</title>
-<link rel="stylesheet" href="assets/review-template.css?v=3.8">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>交易复盘 · V4</title>
+<link rel="stylesheet" href="assets/design-tokens.css?v=4.0">
+<link rel="stylesheet" href="assets/review-template.css?v=4.0">
+<script src="assets/theme.js?v=4.0"></script>
 <script src="assets/review-template-model.js?v=3.0" defer></script>
-<script src="assets/review-template-engine.js?v=3.0" defer></script>
-<script src="assets/review-template-chart.js?v=3.0" defer></script>
-<script src="assets/review-template.js?v=3.7" defer></script>
+<script src="assets/review-template-engine.js?v=4.0" defer></script>
+<script src="assets/review-template-chart.js?v=4.0" defer></script>
+<script src="assets/review-template-insights.js?v=4.0" defer></script>
+<script src="assets/review-template-ai-sync.js?v=4.0" defer></script>
+<script src="assets/review-template-card.js?v=4.0" defer></script>
+<script src="assets/review-template.js?v=4.0" defer></script>
 </head>
 <body data-review-scope="simple">
-<main class="review-app">
-  <header class="page-head" id="page-head">
-    <nav class="header-links" aria-label="页面导航"><a href="index.html" class="back" aria-label="返回交易列表"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><h1>交易复盘</h1></nav>
+<header class="page-head app-topbar" id="page-head">
+  <div class="topbar-inner">
+    <nav class="header-links" aria-label="页面导航">
+      <a href="index.html" class="back" aria-label="返回交易列表"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+      <a href="index.html#/" class="brand" aria-label="Trading Review 首页">
+        <span class="brand-mark">TR</span>
+        <span class="brand-text"><h1>交易复盘</h1></span>
+      </a>
+      <div class="cross-nav" aria-label="看板导航">
+        <a href="index.html#/">总览</a>
+        <a href="index.html#/trades">历史列表</a>
+        <a href="index.html#/analytics">统计</a>
+      </div>
+    </nav>
     <div class="mode-tabs" id="review-view-switch" role="group" aria-label="视图切换"><button type="button" id="simple-review" aria-pressed="true">写复盘</button><button type="button" id="full-research" aria-pressed="false">看数据</button><button type="button" id="summary-review" aria-pressed="false">小结</button></div>
     <div class="mode-tabs" id="card-view-switch" role="group" aria-label="卡片模式" hidden><button type="button" id="edit-mode" aria-pressed="false">返回填写</button><button type="button" id="card-mode" aria-pressed="false">简洁卡</button><button type="button" id="research-card-mode" aria-pressed="false">完整研究卡</button></div>
-    <button type="button" id="print-card" hidden>打印 / 存 PDF</button>
-  </header>
+    <div class="topbar-utils">
+      <button type="button" id="print-card" hidden>打印 / 存 PDF</button>
+      <button type="button" id="theme-toggle" class="theme-toggle-btn" title="切换浅色 / 暗色主题" aria-pressed="false">☾ 暗色</button>
+    </div>
+  </div>
+</header>
+<main class="review-app">
   <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
   <div class="notice" id="reset-confirm" role="alert" hidden><p id="reset-message"></p><div class="actions"><button type="button" id="confirm-reset">归档并继续</button><button type="button" id="cancel-reset">继续填写</button></div></div>
   <section class="data-tools" id="data-tools" aria-label="选择交易">
@@ -26,40 +47,71 @@
         <small id="pending-review-badge" class="pending-badge"></small>
       </button>
       <div class="trade-nav-actions">
-        <button type="button" id="prev-trade" title="上一笔" aria-label="上一笔"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <button type="button" id="next-unreviewed" class="next-queue-btn" aria-label="下一笔待复盘" title="下一笔待复盘"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" id="prev-trade" title="上一笔（快捷键 [）" aria-label="上一笔"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" id="next-unreviewed" class="next-queue-btn" aria-label="下一笔待复盘" title="下一笔待复盘（快捷键 ]）"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         <details class="more-tools" id="more-tools"><summary aria-label="更多操作" title="更多操作"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.3M12 12h.3M19 12h.3"/></svg></summary>
           <div class="more-panel">
-            <div class="actions"><button type="button" id="new-trade">新建</button><button type="button" id="github-sync-btn" title="同步复盘数据到 GitHub">同步 GitHub</button><button type="button" id="copy-record">复制文字</button><button type="button" id="generate-bottom" class="primary">复盘卡</button></div>
-            <nav class="workflow-links" id="workflow-links" aria-label="复盘工作流文档入口">
-              <a href="https://docs.google.com/document/d/1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4/edit" target="_blank" rel="noopener noreferrer">分析手册</a>
-              <a href="https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU/edit" target="_blank" rel="noopener noreferrer">交易复盘档案</a>
-              <a href="https://ktzwei.github.io/trade-dashboard" target="_blank" rel="noopener noreferrer">交易面板</a>
-              <a href="https://docs.google.com/spreadsheets/d/1N93uZxN2l1C-Y2wO8vdgqx0MLOJ1i0w7DxSHNyjEo1A/edit" target="_blank" rel="noopener noreferrer">交易总审计表</a>
-    </nav>
-            <div class="actions mt"><button type="button" id="refresh-trades">同步交易列表</button><button type="button" id="import-history">重新载入当前交易</button><label class="file-button">导入 JSON<input id="import-json" type="file" accept=".json,application/json"></label><button type="button" id="export-json">导出当前 JSON</button><button type="button" id="export-history">导出全部草稿历史</button></div>
-            <div class="import-row mt"><label>历史草稿 · 北京时间<select id="draft-history"><option value="">暂无历史草稿</option></select></label><button type="button" id="restore-history">恢复草稿</button></div>
-            <details id="github-sync-box" class="extras"><summary>GitHub 云同步 · data/user-reviews.json<span class="drawer-count-badge" id="gh-sync-badge">只读</span></summary>
-              <div class="gh-sync-body mt-sm">
-                <div class="fields three">
-                  <label>仓库<input type="text" id="gh-repo" value="ktzwei/trade-view" placeholder="owner/repo"></label>
-                  <label>分支<input type="text" id="gh-branch" value="main" placeholder="main"></label>
-                  <label>文件路径<input type="text" id="gh-path" value="data/user-reviews.json"></label>
-                </div>
-                <label class="mt-sm">GitHub Token（仅存当前浏览器，不写进公开仓库）<input type="password" id="gh-token" autocomplete="off" placeholder="github_pat_...（仅开本仓库 Contents 读写）"></label>
-                <label class="checkbox-inline mt-xs"><input type="checkbox" id="gh-auto-sync" checked><span>完成复盘 / 保存 AI 评价时自动同步到 GitHub</span></label>
-                <p class="hint">任何设备打开网页可直接读取已同步的复盘；仅需在写复盘的浏览器填一次最小权限 Token（Fine-grained PAT，仅开本仓库 Contents 读写）。</p>
-                <div class="actions mt-sm">
-                  <button type="button" id="save-gh-config" class="primary">保存配置</button>
-                  <button type="button" id="run-gh-sync">立即同步</button>
-                  <button type="button" id="clear-gh-token">清除 Token</button>
-                  <button type="button" id="export-user-sync">导出整库复盘</button>
-                </div>
-                <p id="gh-sync-status" class="hint" role="status"></p>
+            <div class="more-group">
+              <div class="more-group-title">常用操作</div>
+              <div class="more-grid">
+                <button type="button" id="generate-bottom" class="primary">复盘卡</button>
+                <button type="button" id="github-sync-btn" title="同步复盘数据到 GitHub">同步 GitHub</button>
+                <button type="button" id="copy-record">复制文字</button>
+                <button type="button" id="new-trade">新建交易</button>
               </div>
-            </details>
-            <p id="import-status" class="hint" role="status"></p>
-            <p class="hint"><a href="review-template-v1.html" class="legacy-link">打开旧版模板</a></p>
+            </div>
+            <div class="more-group">
+              <div class="more-group-title">交易同步</div>
+              <div class="more-grid">
+                <button type="button" id="refresh-trades">同步交易列表</button>
+                <button type="button" id="import-history">重新载入当前交易</button>
+              </div>
+              <div class="more-group-title mt-sm">参考文档</div>
+              <nav class="workflow-links" id="workflow-links" aria-label="复盘工作流文档入口">
+                <a href="https://docs.google.com/document/d/1UoOt9tHTsJ3NboL-jsAalbwu5hzbmlcY8FXE_XtY8R4/edit" target="_blank" rel="noopener noreferrer">分析手册</a>
+                <a href="https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU/edit" target="_blank" rel="noopener noreferrer">交易复盘档案</a>
+                <a href="https://ktzwei.github.io/trade-dashboard" target="_blank" rel="noopener noreferrer">交易面板</a>
+                <a href="https://docs.google.com/spreadsheets/d/1N93uZxN2l1C-Y2wO8vdgqx0MLOJ1i0w7DxSHNyjEo1A/edit" target="_blank" rel="noopener noreferrer">交易总审计表</a>
+              </nav>
+            </div>
+            <div class="more-accordions">
+              <details id="more-backup-box" class="more-sub">
+                <summary>导入 / 导出与历史草稿</summary>
+                <div class="more-sub-body">
+                  <div class="actions">
+                    <label class="file-button">导入 JSON<input id="import-json" type="file" accept=".json,application/json"></label>
+                    <button type="button" id="export-json">导出当前 JSON</button>
+                    <button type="button" id="export-history">导出全部草稿历史</button>
+                  </div>
+                  <div class="import-row mt-sm"><label>历史草稿 · 北京时间<select id="draft-history"><option value="">暂无历史草稿</option></select></label><button type="button" id="restore-history">恢复草稿</button></div>
+                  <p class="hint mt-xs"><a href="review-template-v1.html" class="legacy-link">打开旧版模板 ↗</a></p>
+                </div>
+              </details>
+              <details id="github-sync-box" class="more-sub">
+                <summary>GitHub 云同步设置<span class="drawer-count-badge" id="gh-sync-badge">只读</span></summary>
+                <div class="gh-sync-body more-sub-body">
+                  <div class="fields two">
+                    <label>仓库<input type="text" id="gh-repo" value="ktzwei/trade-view" placeholder="owner/repo"></label>
+                    <label>分支<input type="text" id="gh-branch" value="main" placeholder="main"></label>
+                  </div>
+                  <label class="mt-xs">文件路径<input type="text" id="gh-path" value="data/user-reviews.json"></label>
+                  <label class="mt-xs">GitHub Token（仅存当前浏览器）<input type="password" id="gh-token" autocomplete="off" placeholder="github_pat_...（仅开本仓库 Contents 读写）"></label>
+                  <label class="checkbox-inline mt-xs"><input type="checkbox" id="gh-auto-sync" checked><span>完成复盘 / 保存 AI 评价时自动同步</span></label>
+                  <p class="hint">任何设备打开网页可直接读取已同步的复盘；仅需在写复盘的浏览器填一次最小权限 Token（Fine-grained PAT，仅开本仓库 Contents 读写）。</p>
+                  <div class="actions mt-sm">
+                    <button type="button" id="save-gh-config" class="primary">保存配置</button>
+                    <button type="button" id="run-gh-sync">立即同步</button>
+                    <button type="button" id="clear-gh-token">清除 Token</button>
+                    <button type="button" id="export-user-sync">导出整库复盘</button>
+                  </div>
+                  <p id="gh-sync-status" class="hint" role="status"></p>
+                </div>
+              </details>
+            </div>
+            <div class="more-foot">
+              <p id="import-status" class="hint" role="status"></p>
+              <p class="hint kbd-hint"><kbd>⌘/Ctrl+S</kbd> 保存 · <kbd>[</kbd> / <kbd>]</kbd> 切换 · <kbd>Esc</kbd> 关闭</p>
+            </div>
           </div>
         </details>
       </div>
@@ -111,31 +163,35 @@
 <label>实际出场均价<input type="number" name="exit" min="0" step="any" placeholder="未记录"></label>
 <label>初始数量（首单）<input type="number" name="quantity" min="0" step="any" placeholder="未记录"></label></div><div class="research-only fields three mt"><label>交易品种类型<select name="instrumentType"><option value="">未记录</option><option>USDT 永续</option><option>现货</option><option>期货 / CFD</option><option>其他</option></select></label>
 <label>入场构成<select name="entryComposition"><option value="">未记录</option><option value="single">单次入场（同一订单可分笔成交）</option><option value="multiple">多次建仓 / 加仓</option></select></label></div></details>
-      <div class="fields two plan-prices mt">
-        <div class="plan-side plan-sl">
-          <label><span>原始止损</span><input type="number" name="initialSL" min="0" step="any" placeholder="原价未知"></label>
-          <div class="order-reference" id="sl-reference" hidden></div>
+      <div class="plan-bar">
+        <div class="fields two plan-prices">
+          <div class="plan-side plan-sl">
+            <label><span>原始止损</span><input type="number" name="initialSL" min="0" step="any" placeholder="原价未知"></label>
+            <div class="order-reference" id="sl-reference" hidden></div>
+          </div>
+          <div class="plan-side plan-tp">
+            <label><span>原始止盈</span><input type="number" name="initialTP" min="0" step="any" placeholder="原价未知"></label>
+            <div class="order-reference" id="tp-reference" hidden></div>
+          </div>
         </div>
-        <div class="plan-side plan-tp">
-          <label><span>原始止盈</span><input type="number" name="initialTP" min="0" step="any" placeholder="原价未知"></label>
-          <div class="order-reference" id="tp-reference" hidden></div>
+        <div class="plan-extras">
+          <details id="manual-supplement" class="sub-drawer">
+            <summary>成交与补录<span class="drawer-count-badge" id="supplement-count" hidden></span></summary>
+            <p id="cost-info" class="hint"></p>
+            <p class="hint">补录单独保存。盈亏未知时用补录 R 评级。</p>
+            <div class="fields three mt-sm">
+              <label>实际盈亏 R<input name="reportedR" type="number" step="any"></label>
+              <label>手续费 USDT<input name="reportedFee" type="number" step="any"></label>
+              <label>资金费 USDT<input name="reportedFunding" type="number" step="any"></label>
+              <label class="span-all">其他缺失数据与依据<input name="reportedFacts" maxlength="400"></label>
+            </div>
+          </details>
+          <details id="price-options" class="price-options" hidden>
+            <summary>委托参考</summary>
+            <div id="plan-order-candidates" class="plan-candidates mt-sm"></div>
+          </details>
         </div>
       </div>
-      <details id="manual-supplement" class="sub-drawer mt-sm">
-        <summary>成交与补录<span class="drawer-count-badge" id="supplement-count" hidden></span></summary>
-        <p id="cost-info" class="hint"></p>
-        <p class="hint">补录单独保存。盈亏未知时用补录 R 评级。</p>
-        <div class="fields three mt-sm">
-          <label>实际盈亏 R<input name="reportedR" type="number" step="any"></label>
-          <label>手续费 USDT<input name="reportedFee" type="number" step="any"></label>
-          <label>资金费 USDT<input name="reportedFunding" type="number" step="any"></label>
-          <label class="span-all">其他缺失数据与依据<input name="reportedFacts" maxlength="400"></label>
-        </div>
-      </details>
-      <details id="price-options" class="price-options" hidden>
-        <summary>委托参考</summary>
-        <div id="plan-order-candidates" class="plan-candidates mt-sm"></div>
-      </details>
     </section>
     <section class="daily simple-step" id="section-3" aria-label="技术分析">
       <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 13l4-5 3 3 5-6m-4 0h4v4"/></svg>技术分析<button id="tf-toggle" type="button" aria-controls="tf-options" aria-expanded="false">自选周期</button></h2>
@@ -157,6 +213,7 @@
       <div class="actions shots">
         <label class="file-button">＋ 截图<input type="file" id="screenshot-picker" accept="image/*" multiple></label>
         <select id="screenshot-role" aria-label="截图用途"><option value="Single">单周期</option><option value="HTF">大周期</option><option value="LTF">小周期</option><option value="Management">持仓</option><option value="Exit">出场</option><option value="Other">其他</option></select>
+        <input type="text" id="screenshot-other-role" class="other-shot-input" maxlength="60" placeholder="填写截图用途" aria-label="其他截图用途" hidden>
         <label class="checkbox-inline" title="默认只记文件名，勾选后原图保存在当前浏览器"><input type="checkbox" id="save-screenshot-idb"><span>本机存原图</span></label>
       </div>
       <div id="screenshot-list" class="screenshot-list"></div>
@@ -262,7 +319,7 @@
     </div>
     <section class="form-section research-only" id="section-5"><header class="section-head"><h2>自动研究与成交核对</h2></header><div class="recalc-bar"><span id="recalc-status" role="status">选择交易后自动回算。</span><button type="button" id="recalculate">重新读取行情</button></div><div id="research-summary" class="research-summary"></div><div id="research-detail" class="research-detail table-scroll mt"></div><details class="extras"><summary>历史图表 · 查看或选定关注区</summary><p class="hint">点选开仓前已收盘 K 线，自动识别区域与回踩。</p><div id="poi-chart"></div></details></section>
     <section class="form-section research-only" id="section-advanced">
-            <details class="extras"><summary>全库 R 触达研究</summary><p class="hint">只用已确认样本计算；未知、观察中、不适用分别列出。</p><div id="library-research" class="table-scroll mt"></div></details>
+      <details class="extras"><summary>全库 R 触达研究</summary><p class="hint">只用已确认样本计算；未知、观察中、不适用分别列出。</p><div id="library-research" class="table-scroll mt"></div></details>
 
       <details id="advanced-legacy-drawer" class="advanced-drawer"><summary>高级与历史细项（一般不用填，用于核对原始字段、多档止盈或补录旧分类）</summary>
         <div class="drawer-body">
@@ -335,7 +392,7 @@
     <details id="info-notes" class="info-notes" hidden><summary id="info-count">来源与填写提示</summary><ul id="info-list"></ul></details>
     <div class="field-warning" id="price-warning" role="alert" hidden><strong>请核对以下异常</strong><ul id="warning-list"></ul></div>
     <footer class="editor-footer">
-      <span id="footer-save-status" role="status">本地草稿</span>
+      <span id="footer-save-status" role="status" data-state="saved">本地草稿</span>
       <div class="actions">
         <button type="button" id="copy-ai-prompt">复制提示词</button>
         <button type="button" id="save-review">完成</button>

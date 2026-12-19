@@ -2,6 +2,9 @@
   'use strict';
   const M = typeof module === 'object' && module.exports ? require('./review-template-model.js') : root.ReviewModel;
   const E = typeof module === 'object' && module.exports ? require('./review-template-engine.js') : root.ReviewEngine;
+  const INS = typeof module === 'object' && module.exports ? require('./review-template-insights.js') : root.ReviewInsights;
+  const AIS = typeof module === 'object' && module.exports ? require('./review-template-ai-sync.js') : root.ReviewAiSync;
+  const CARD = typeof module === 'object' && module.exports ? require('./review-template-card.js') : root.ReviewCard;
 
   const PLAIN_ENTRY_MODELS = [
     { value: 'HTF POI', label: '大小周期联动', short: '多周期', summary: '大周期定趋势和关键位 → 切小周期看反应再进' },
@@ -77,947 +80,20 @@
   ];
   const CORE_EVENT_REASON_KEYS = new Set(CORE_EVENT_REASONS.map(([k]) => k));
   const ADD_EVENT_NOTES = ['顺势加仓', '回踩补仓', '扛单摊成本', '临时起意加仓'];
-  const GOOD_TAGS = ['等到了关键位置', '等齐了信号才进', '止损放得合理', '严格按计划执行', '及时保护了利润', '心态稳没乱动', '成交前重验了逻辑', '按结构变化退出'];
-  const MISTAKE_GROUPS = [
-    { group: '方向', items: ['趋势判断错误', '逆势交易'] },
-    { group: '位置', items: ['位置不好', '回调不充分', '混淆主次波段', '追涨杀跌'] },
-    { group: '清扫', items: ['清扫不明显', '清扫对象选择错误'] },
-    { group: '信号', items: ['信号弱', '确认不足', '把内部突破当反转', '信号出现太晚'] },
-    { group: '入场', items: ['提前入场', '入场太晚', '错过最佳位置', '反向位移后未重验'] },
-    { group: '风控', items: ['止损太近', '止损依据不足', '目标不合理'] },
-    { group: '管理', items: ['过早推保本', '过早止盈', '随意移动止损', '计划外加仓', '退出未清仓'] },
-    { group: '心态', items: ['FOMO', '主观猜测', '赌行情延续'] },
-    { group: '执行', items: ['手机看图不完整', '未按计划执行'] },
-    { group: '无问题', items: [{ value: 'None', label: '无明显问题' }] }
-  ];
-  const LEGACY_MISTAKE_MAP = {
-    'Front Run': '没到位置提前进',
-    'Early Entry': '没等好信号 K 就进',
-    'Weak MSB': '没等好信号 K 就进',
-    'Internal MSB Only': '没等好信号 K 就进',
-    '没等确认急着进': '没等好信号 K 就进',
-    'SL Too Tight': '止损太窄被扫',
-    'SL Too Wide': '乱改止损 / 扛单',
-    'Poor RR': '盈亏比不好还硬做',
-    'Early Exit': '拿不住，提前跑了',
-    'Poor Risk Management': '乱改止损 / 扛单',
-
-    'Revenge Trade': '急于回本',
-    'None': '无明显问题',
-    '确认无主要问题': '无明显问题'
-  };
-  const CATEGORY_DISPLAY = {
-    '未分类': '未分类',
-    'ICT/SMC主策略': '主策略',
-    'PA尝试': '试单 (PA)',
-    '消息驱动': '消息驱动',
-    '其他': '其他'
-  };
-  const ZONE_DISPLAY = {
-    Discount: '折价区 Discount',
-    Premium: '溢价区 Premium',
-    Equilibrium: '均衡附近'
-  };
-  const BIAS_DISPLAY = {
-    Bullish: '看多',
-    Bearish: '看空',
-    Neutral: '震荡', Unclear: '不明确'
-  };
-  const ADHERENCE_DISPLAY = {
-    'Followed Plan': '完全按计划',
-    'Deviation': '有偏离', Partial: '部分偏离', Severe: '严重偏离', Unknown: '无法确认',
-    'Unplanned': '临时起意（没计划）'
-  };
-  function adherenceDiffers(self, ai) {
-    if (!self || !ai || self === 'Unknown') return false;
-    return (['Partial', 'Severe'].includes(self) ? 'Deviation' : self) !== ai;
-  }
-  const QUALITY_DISPLAY = {
-    'Good Win': '好交易 · 赚了',
-    'Good Loss': '好交易 · 亏了',
-    'Bad Win': '坏交易 · 赚了',
-    'Bad Loss': '坏交易 · 亏了',
-    'Good BE': '好交易 · 保本',
-    'Bad BE': '坏交易 · 保本',
-    'N/A': '不适用'
-  };
-  // Pure UI helpers keep the V2 archive envelope and data precision unchanged.
-  function compactHistory(history, limit = 40) {
-    if (!Array.isArray(history)) throw Error('历史草稿必须为数组。');
-    const ordered = history.map((item, index) => {
-      const r = item?.record;
-      if (!r || typeof r !== 'object' || Array.isArray(r) || !Object.keys(r).length) throw Error('历史草稿结构无效。');
-      M.normalize(r);
-      return { item, index, time: Date.parse(item.archivedAt || r.updatedAt || '') };
-    }).sort((a, b) => Number.isFinite(a.time) && Number.isFinite(b.time) ? a.time - b.time || a.index - b.index : a.index - b.index);
-    const seen = new Set(), out = [];
-    for (const { item } of ordered.reverse()) {
-      const { updatedAt, research, ...snapshot } = item.record, key = E.stable(snapshot);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push(item);
-      if (out.length >= limit) break;
-    }
-    return out.reverse();
-  }
-  function issueLevel(message) {
-    return /SL 来源为用户|人工评级缺少依据|尚未结束.*评级|图示估算|多次建仓逐腿|幅度为原始百分比估算|当前 Entry.*旧回算|回算.*待|心理标签冲突|大小周期联动|止损触发价或实际止损成交价|净盈亏.*归类/.test(message) ? 'info' : 'warning';
-  }
-  function splitTokens(text, pattern) {
-    return String(text || '').split(pattern).map(s => s.trim()).filter(Boolean);
-  }
-  function isProseMistake(raw) {
-    const text = String(raw || '').trim();
-    if (!text) return false;
-    if (['None', '无', '无明显问题', '确认无主要问题'].includes(text)) return false;
-    if (text.includes(' + ')) return false;
-    return /[。，！？\n]/.test(text) || text.length > 26;
-  }
-  function plainMistakeList(raw) {
-    if (!raw) return [];
-    const text = String(raw).trim();
-    if (!text || ['None', '无', '无明显问题', '确认无主要问题'].includes(text)) return [];
-    if (isProseMistake(text)) return [text];
-    return splitTokens(text, /\s*\+\s*|[；;、]+/).filter(x => x && x !== 'None' && x !== '无明显问题' && x !== '确认无主要问题' && x !== 'other').map(x => LEGACY_MISTAKE_MAP[x] || x);
-  }
-  function plainMistakeText(raw) {
-    if (!raw) return '';
-    const text = String(raw).trim();
-    if (!text) return '';
-    if (['None', '无', '无明显问题', '确认无主要问题'].includes(text)) return '无明显问题';
-    if (isProseMistake(text)) return text;
-    const tokens = splitTokens(text, /\s*\+\s*|[；;、]+/);
-    if (tokens.length === 1 && (tokens[0] === 'None' || tokens[0] === '无明显问题' || tokens[0] === '确认无主要问题')) return '无明显问题';
-    return tokens.filter(x => x !== 'other').map(x => LEGACY_MISTAKE_MAP[x] || x).join(' + ');
-  }
-  function bucketEntryModel(record) {
-    const selected = M.entrySelections(record, 'reviewModels');
-    const explicit = selected.filter(key => PLAIN_ENTRY_MODELS.some(x => x.value === key));
-    if (explicit.length) return explicit;
-    const candidates = [...selected, record.values?.reviewModel, record.values?.entryModel, record.values?.entrySetupModel].filter(Boolean);
-    const buckets = new Set();
-    for (const item of candidates) {
-      if (['HTF POI', 'HTF POI Touch', 'Direct POI Entry', 'Reaction Pullback', 'Strict LTF Pullback', 'LTF Confirmation', 'Reaction + Pullback', 'Structure Confirmation', 'Strong Candle + HH'].includes(item)) buckets.add('HTF POI');
-      else if (item === 'Single TF' || item === 'Single TF Confirmation') buckets.add('Single TF');
-      else if (['直接小周期做', '看到信号直接进', 'Breakout Entry', '主动跟价入场'].includes(item)) buckets.add('直接小周期做');
-      else if (item === 'Other') buckets.add('Other');
-    }
-    if (!buckets.size) buckets.add('未标注');
-    return [...buckets];
-  }
-  function bucketSignalCompleteness(record) {
-    const conds = M.entrySelections(record, 'entryConditions');
-    const coreHits = CORE_SIGNALS.filter(k => conds.includes(k)).length;
-    if (coreHits === 3) return 'full';
-    if (coreHits >= 1 || conds.length >= 1) return 'partial';
-    return 'none';
-  }
-  function bucketExecutionMethods(record) {
-    const methods = M.entrySelections(record, 'entryMethods');
-    const buckets = new Set();
-    for (const m of methods) {
-      if (m === 'Reaction + Pullback' || m === 'Structure Confirmation') buckets.add('Reaction + Pullback');
-      else if (PLAIN_EXECUTION_DISPLAY[m]) buckets.add(m);
-    }
-    if (!buckets.size) buckets.add('未标注');
-    return [...buckets];
-  }
-  function limitEntry(r) {
-    const methods = M.entrySelections(r, 'entryMethods');
-    return methods.length === 1 && ['Direct POI Entry','Reaction + Pullback'].includes(methods[0]);
-  }
-  function entryPattern(r) {
-    const { reviewModels, entryMethods, direction, biasTF, executionTF } = r.values;
-    if (reviewModels?.length !== 1 || entryMethods?.length !== 1 || executionTF?.length !== 1) return '';
-    const model = PLAIN_ENTRY_MODELS.slice(0,3).find(m => m.value === reviewModels[0]);
-    const method = PLAIN_EXECUTION_DISPLAY[entryMethods[0]], multi = model?.value === 'HTF POI';
-    if (!model || !method || !['Long','Short'].includes(direction) || (multi && biasTF?.length !== 1)) return '';
-    const period = (multi ? biasTF[0] + ' → ' : model.short + ' ') + executionTF[0];
-    return [period, direction === 'Long' ? '多' : '空', method].join(' · ');
-  }
-  function previousAction(current, records) {
-    const pattern = entryPattern(current), start = M.epoch(current.values.entryTime);
-    if (!pattern || !Number.isFinite(start)) return;
-    let previous, latest = -Infinity;
-    for (const r of records) {
-      const v = r.values;
-      if (r.tradeId === current.tradeId || v.status !== 'closed' || !v.nextAction?.trim() ||
-          r.extensions?.daily?.pullback !== current.extensions?.daily?.pullback ||
-          !r.provenance.userEditedKeys?.includes('nextAction') || entryPattern(r) !== pattern) continue;
-      const exit = M.epoch(v.exitTime);
-      if (exit < start && exit > latest) { previous = r; latest = exit; }
-    }
-    return previous;
-  }
-  function supplementText(r) {
-    const d = r.extensions?.daily || {};
-    return [d.reportedR && d.reportedR + 'R', d.reportedFee && '手续费 ' + d.reportedFee + ' USDT',
-      d.reportedFunding && '资金费 ' + d.reportedFunding + ' USDT', d.reportedFacts].filter(Boolean).join(' · ');
-  }
-  function dailyResult(r) {
-    const v = r.values;
-    if (v.status !== 'closed' || M.noFill(v)) return { outcome: 'unknown', basis: '等待平仓' };
-    const gross = M.n(v.grossPnl), fees = M.n(v.fees);
-    if (gross !== null && fees !== null) {
-      const verified = M.fundingVerified(r);
-      return { outcome: M.classifyNetPnlOutcome(gross + fees + (verified ? M.n(v.funding) : 0)),
-        basis: verified ? '含手续费和资金费' : '扣手续费，未含资金费' };
-    }
-    const recorded = M.n(v.actualR) ?? M.n(r.extensions?.daily?.reportedR);
-    return { outcome: M.classifyNetPnlOutcome(recorded), basis: recorded === null ? '盈亏未知' : M.n(v.actualR) === null ? '按手动补录 R' : '按已记录 R' };
-  }
-  // Recompute only opt-in ratings. Imported six-way ratings retain their original meaning.
-  function applyDailyQuality(r) {
-    const choice = r.extensions?.daily?.qualityChoice;
-    if (!choice) return r;
-    const { outcome } = dailyResult(r);
-    const quality = ['Good','Bad'].includes(choice) && outcome !== 'unknown' ? choice + ' ' + outcome : '';
-    return { ...r, values: { ...r.values, quality, ...(!quality ? { reviewState: 'needs_info' } : {}) } };
-  }
-  function reviewStage(r) {
-    const v = r.values;
-    if (r.extensions?.daily?.qualityChoice && v.status === 'closed') {
-      if (!v.quality || v.qualityPending || v.questions) return 'pending_verification';
-      if (r.extensions.finalReview?.status !== 'confirmed') return 'draft_saved';
-    }
-    if (r.extensions?.finalReview?.status !== 'pending_verification') return M.reviewStage(r);
-    return M.reviewStage({ ...r, extensions: { ...r.extensions, finalReview: undefined } });
-  }
-  function canCompleteReview(r) {
-    const stage = reviewStage(r);
-    return stage === 'non_applicable' || stage === 'final_confirmed' ||
-      (stage !== 'open' && stage !== 'pending_verification' && M.VALID_QUALITIES.includes(r.values.quality));
-  }
-  function tradeReviewState(r) {
-    const v = r.values || {}, stage = reviewStage(r);
-    if (stage === 'final_confirmed') return 'reviewed';
-    if (v.reviewState === 'reviewed' && !v.questions && !v.qualityPending) return 'reviewed';
-    if (stage === 'pending_verification') return 'needs_info';
-    return 'unreviewed';
-  }
-  function isTradeReviewed(r) {
-    const v = r?.values || {};
-    if (r.extensions?.daily?.qualityChoice && !v.quality) return false;
-    if (M.isFinalizedReview(r)) return true;
-    if (v.reviewState === 'reviewed') return true;
-    return false;
-  }
-  function computeReviewInsights(records, { scope = 'all' } = {}) {
-    const sorted = M.sortRecords((records || []).map(r => applyDailyQuality(M.normalize(r))));
-    let filtered = sorted;
-    if (scope === 'rated') filtered = sorted.filter(r => { const q = M.effectiveEvaluation(r).quality; return M.QUADRANT_QUALITIES.includes(q) || M.BE_QUALITIES.includes(q); });
-    else if (scope === 'recent10') filtered = sorted.slice(0, 10);
-    else if (scope === 'recent20') filtered = sorted.slice(0, 20);
-
-    const qualityBreakdown = { 'Good Win': 0, 'Good Loss': 0, 'Bad Win': 0, 'Bad Loss': 0 };
-    const beBreakdown = { 'Good BE': 0, 'Bad BE': 0 };
-    let reviewedCount = 0, pendingCount = 0, needsInfoCount = 0, unreviewedCount = 0;
-    let finalConfirmedCount = 0, aiReviewedCount = 0, legacySelfOnlyCount = 0, draftOnlyCount = 0, pendingVerificationCount = 0, openCount = 0, nonApplicableCount = 0;
-    let ratedCount = 0, beCount = 0, goodCount = 0, badCount = 0, beGoodCount = 0, beBadCount = 0;
-    let adherenceCount = 0, followedCount = 0;
-    let knownRCount = 0, totalR = 0;
-    const strengthMap = new Map(), mistakeMap = new Map(), selfMistakeMap = new Map(), aiMistakeMap = new Map(), finalMistakeMap = new Map(), hypothesisMap = new Map();
-    const basisMap = new Map(), patternMap = new Map(), pullbackMap = new Map();
-    const modelMap = new Map(), signalMap = new Map(), execMap = new Map(), alignMap = new Map(), reverseSignalMap = new Map(), mgmtBiasMap = new Map();
-    for (const m of PLAIN_ENTRY_MODELS) modelMap.set(m.value, { key: m.value, label: m.label, short: m.short, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
-    for (const [k, label] of [['full', '3 个核心信号全齐（扫流动性 + 好信号 K + 后续 K 强）'], ['partial', '满足 1–2 个信号'], ['none', '未标注信号']]) signalMap.set(k, { key: k, label, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
-    for (const ex of PLAIN_EXECUTIONS) execMap.set(ex.value, { key: ex.value, label: ex.label, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
-    execMap.set('未标注', { key: '未标注', label: '未标注下单方式', count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
-    for (const [k, label] of [['trend_aligned', '顺大周期趋势'], ['trend_counter', '逆大周期 / 震荡'], ['zone_aligned', '顺区间（折价做多 / 溢价做空）'], ['zone_counter', '逆区间（溢价做多 / 折价做空）']]) {
-      alignMap.set(k, { key: k, label, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 });
-    }
-    let alignmentUntaggedCount = 0;
-    const nextActions = [], evalDiffs = [], postDolTrades = [];
-    const dedupedMistakeTrades = new Map();
-    const overDefenseTrades = new Map(), underDefenseTrades = new Map();
-    let selfVsAiTotal = 0, selfVsAiDiffCount = 0, selfVsFinalTotal = 0, selfVsFinalDiffCount = 0, aiVsFinalTotal = 0, aiVsFinalDiffCount = 0;
-    let actualKnownCount = 0, fixedResolvedCount = 0, bothCompareCount = 0, actualCompareGrossSum = 0, fixedCompareGrossSum = 0, actualWinCount = 0, fixedWinCount = 0;
-    let postDolTotalEvents = 0, postDolWarningOnlyCount = 0, postDolExitCount = 0, postDolAdjustCount = 0;
-
-    const addTokenCount = (map, label, kind, info, hasR, actualR) => {
-      const entry = map.get(label) || { label, kind, count: 0, knownRCount: 0, totalR: 0, trades: [] };
-      entry.count++;
-      if (hasR) { entry.knownRCount++; entry.totalR += actualR; }
-      entry.trades.push(info);
-      map.set(label, entry);
-    };
-
-    for (const r of filtered) {
-      const v = r.values || {}, s = M.summary(r), account = s.research?.account || {}, sim = s.research?.simulation || {}, actualWin = s.research?.actual || {};
-      const ev = M.effectiveEvaluation(r), stage = reviewStage(r);
-      const ai = r.extensions?.aiReview || null, fr = r.extensions?.finalReview || null;
-      const actualR = account.netR ?? account.afterFeesR ?? s.cost?.net ?? s.cost?.beforeFunding ?? M.n(v.actualR);
-      const hasR = actualR !== null && actualR !== undefined && Number.isFinite(actualR);
-      const symbol = v.symbol === 'other' ? (v.customSymbol || '其他') : (v.symbol || v.instrument || '未命名');
-      const activeQ = ev.quality || '', activeAdh = ev.adherence || '';
-      const info = { tradeId: r.tradeId, symbol, direction: v.direction || '', entryTime: v.entryTime || '', quality: activeQ, evaluationTier: ev.tier, actualR: hasR ? actualR : null };
-
-      if (stage === 'final_confirmed') finalConfirmedCount++;
-      else if (stage === 'ai_reviewed') aiReviewedCount++;
-      else if (stage === 'draft_saved') draftOnlyCount++;
-      else if (stage === 'pending_verification') pendingVerificationCount++;
-      else if (stage === 'open') openCount++;
-      else if (stage === 'non_applicable') nonApplicableCount++;
-      else unreviewedCount++;
-      if (ev.tier === 'legacy_self') legacySelfOnlyCount++;
-
-      if (isTradeReviewed(r)) reviewedCount++;
-      else pendingCount++;
-      const st = tradeReviewState(r);
-      if (st === 'needs_info') needsInfoCount++;
-
-      if (hasR) { knownRCount++; totalR += actualR; }
-      const isQuadrant = Object.hasOwn(qualityBreakdown, activeQ);
-      const isBe = Object.hasOwn(beBreakdown, activeQ);
-      if (isQuadrant) {
-        qualityBreakdown[activeQ]++;
-        ratedCount++;
-        if (activeQ === 'Good Win' || activeQ === 'Good Loss') goodCount++;
-        else badCount++;
-      } else if (isBe) {
-        beBreakdown[activeQ]++;
-        beCount++;
-        if (activeQ === 'Good BE') beGoodCount++;
-        else beBadCount++;
-      }
-      if (['Followed Plan', 'Deviation', 'Partial', 'Severe', 'Unplanned'].includes(activeAdh)) {
-        adherenceCount++;
-        if (activeAdh === 'Followed Plan') followedCount++;
-      }
-
-      const strengths = [...new Set(splitTokens(ev.didWell, /[；;、+\n]+/).filter(x => !['无', '未记录', '无明显', 'none', 'None'].includes(x)))];
-      for (const label of strengths) {
-        const entry = strengthMap.get(label) || { label, count: 0, trades: [] };
-        entry.count++;
-        entry.trades.push(info);
-        strengthMap.set(label, entry);
-      }
-
-      const selfMistakesList = [...new Set(plainMistakeList(v.mistake))];
-      for (const label of selfMistakesList) addTokenCount(selfMistakeMap, label, 'self_mistake', info, hasR, actualR);
-      if (ai?.mistake) {
-        for (const label of [...new Set(plainMistakeList(ai.mistake))]) addTokenCount(aiMistakeMap, label, 'ai_mistake', info, hasR, actualR);
-      }
-      if (fr?.status === 'confirmed' && fr.mistake) {
-        for (const label of [...new Set(plainMistakeList(fr.mistake))]) addTokenCount(finalMistakeMap, label, 'final_mistake', info, hasR, actualR);
-      }
-      const mgmtTags = [...new Set([...(Array.isArray(ev.managementIssues) ? ev.managementIssues : []), ...(Array.isArray(v.managementIssues) ? v.managementIssues : [])].filter(x => x && x !== '无明显管理问题'))];
-      for (const label of mgmtTags) addTokenCount(hypothesisMap, label, 'management_hypothesis', info, hasR, actualR);
-      if (ai && (!fr || fr.status !== 'confirmed')) {
-        for (const p of (Array.isArray(ai.psychology) ? ai.psychology : []).filter(x => x && x !== '无明显心理干扰')) {
-          addTokenCount(hypothesisMap, 'AI 提示心理：' + p, 'ai_hypothesis', info, hasR, actualR);
-        }
-      }
-
-      const mistakes = [...new Set(plainMistakeList(ev.mistake))];
-      const psychs = [...new Set((Array.isArray(ev.psychology) ? ev.psychology : []).filter(x => x && x !== '无明显心理干扰' && x !== '缺乏管理规则'))];
-      const combinedIssues = [
-        ...mistakes.map(label => ({ label, kind: 'mistake' })),
-        ...psychs.filter(label => !mistakes.includes(label)).map(label => ({ label, kind: 'psychology' }))
-      ];
-      if (combinedIssues.length && !dedupedMistakeTrades.has(r.tradeId)) {
-        dedupedMistakeTrades.set(r.tradeId, { hasR, actualR: hasR ? actualR : 0 });
-      }
-      for (const issue of combinedIssues) addTokenCount(mistakeMap, issue.label, issue.kind, info, hasR, actualR);
-
-      for (const key of bucketEntryModel(r)) {
-        const row = modelMap.get(key) || { key, label: '未标注框架', short: '未标注', count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 };
-        row.count++;
-        if (isQuadrant) { row.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') row.goodCount++; }
-        if (hasR) { row.knownRCount++; row.totalR += actualR; }
-        modelMap.set(key, row);
-      }
-
-      const pattern = v.status === 'closed' && entryPattern(r);
-      if (pattern) {
-        const net = account.netR ?? s.cost.net, anchor = r.extensions?.daily?.pullback;
-        const add = (map,label) => addTokenCount(map, label, 'pattern', { ...info, actualR:net }, Number.isFinite(net), net);
-        add(patternMap, pattern);
-        if (anchor && limitEntry(r)) add(pullbackMap, pattern + ' · ' + anchor);
-      }
-      const bases = M.entrySelections(r, 'entryConditions');
-      if (r.extensions?.daily?.basisRecorded && bases.length && v.status === 'closed') {
-        for (const signal of ['Sweep','Reaction']) {
-          const used = bases.includes(signal);
-          const key = signal + (used ? '-used' : '-unselected');
-          const row = basisMap.get(key) || { key, label: PLAIN_SIGNAL_DISPLAY[signal] + (used ? ' · 已选' : ' · 未选'), count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 };
-          row.count++;
-          if (isQuadrant) { row.ratedCount++; if (activeQ.startsWith('Good')) row.goodCount++; }
-          if (hasR) { row.knownRCount++; row.totalR += actualR; }
-          basisMap.set(key, row);
-        }
-      }
-      const sigKey = bucketSignalCompleteness(r), sigRow = signalMap.get(sigKey);
-      sigRow.count++;
-      if (isQuadrant) { sigRow.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') sigRow.goodCount++; }
-      if (hasR) { sigRow.knownRCount++; sigRow.totalR += actualR; }
-
-      for (const exKey of bucketExecutionMethods(r)) {
-        const exRow = execMap.get(exKey);
-        exRow.count++;
-        if (isQuadrant) { exRow.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') exRow.goodCount++; }
-        if (hasR) { exRow.knownRCount++; exRow.totalR += actualR; }
-      }
-
-      const alignKeys = [];
-      if (['Long', 'Short'].includes(v.direction)) {
-        if (['Bullish', 'Bearish', 'Neutral'].includes(v.htfBias)) {
-          const isTrend = (v.direction === 'Long' && v.htfBias === 'Bullish') || (v.direction === 'Short' && v.htfBias === 'Bearish');
-          alignKeys.push(isTrend ? 'trend_aligned' : 'trend_counter');
-        }
-        const pois = Array.isArray(v.poi) ? v.poi : [];
-        if (pois.includes('Discount') || pois.includes('Premium')) {
-          if ((v.direction === 'Long' && pois.includes('Discount')) || (v.direction === 'Short' && pois.includes('Premium'))) alignKeys.push('zone_aligned');
-          else alignKeys.push('zone_counter');
-        }
-      }
-      if (!alignKeys.length) alignmentUntaggedCount++;
-      for (const aKey of alignKeys) {
-        const aRow = alignMap.get(aKey);
-        aRow.count++;
-        if (isQuadrant) { aRow.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') aRow.goodCount++; }
-        if (hasR) { aRow.knownRCount++; aRow.totalR += actualR; }
-      }
-
-      if (v.quality && ai?.quality) { selfVsAiTotal++; if (v.quality !== ai.quality) selfVsAiDiffCount++; }
-      if (v.quality && fr?.status === 'confirmed' && fr.quality) { selfVsFinalTotal++; if (v.quality !== fr.quality) selfVsFinalDiffCount++; }
-      if (ai?.quality && fr?.status === 'confirmed' && fr.quality) { aiVsFinalTotal++; if (ai.quality !== fr.quality) aiVsFinalDiffCount++; }
-      if ((v.quality && ai?.quality && v.quality !== ai.quality) || (v.quality && fr?.status === 'confirmed' && fr.quality && v.quality !== fr.quality) || adherenceDiffers(v.adherence, ai?.adherence)) {
-        evalDiffs.push({ tradeId: r.tradeId, symbol, entryTime: v.entryTime || '', selfQuality: v.quality || '', aiQuality: ai?.quality || '', finalQuality: fr?.status === 'confirmed' ? (fr.quality || '') : '', selfAdherence: v.adherence || '', aiAdherence: ai?.adherence || '', finalAdherence: fr?.status === 'confirmed' ? (fr.adherence || '') : '' });
-      }
-
-      for (const tag of mgmtTags) addTokenCount(mgmtBiasMap, tag, 'management_tag', info, hasR, actualR);
-      const grossDiff = M.n(s.research?.managementComparison?.grossRDifference);
-      if (mgmtTags.some(t => ['过度防御', '过早移至保本', '止损移动过紧'].includes(t))) {
-        overDefenseTrades.set(r.tradeId, { hasR, actualR: hasR ? actualR : 0, grossDiff });
-      }
-      if (mgmtTags.some(t => ['低估反向风险', '反向信号后延迟处理'].includes(t))) {
-        underDefenseTrades.set(r.tradeId, { hasR, actualR: hasR ? actualR : 0, grossDiff });
-      }
-
-      for (const e of r.events || []) {
-        const hasReverseInfo = e.sweepQuality || e.reverseDisplacement || e.signalStage || e.actualAction || e.reverseMomentumStage || e.originalDolChanged;
-        if (hasReverseInfo) {
-          const sq = e.sweepQuality || '未知', act = e.actualAction || (e.kind === 'warning' ? '继续持有（无操作）' : e.kind === 'adjust' ? '移动止损保护' : e.reason || '未记录');
-          const key = sq + ' → ' + act;
-          const row = reverseSignalMap.get(key) || { key, sweepQuality: sq, action: act, count: 0, ratedCount: 0, goodCount: 0, knownRCount: 0, totalR: 0 };
-          row.count++;
-          if (isQuadrant) { row.ratedCount++; if (activeQ === 'Good Win' || activeQ === 'Good Loss') row.goodCount++; }
-          if (hasR) { row.knownRCount++; row.totalR += actualR; }
-          reverseSignalMap.set(key, row);
-        }
-        if (['反向力度防御', '结构破位防御', '反向信号后延迟退出', '心理因素', '移动止损'].includes(e.reason)) {
-          addTokenCount(mgmtBiasMap, '事件：' + e.reason, 'event_reason', info, hasR, actualR);
-        }
-        if (e.reverseMomentumStage === '近期 DOL 兑现后' || e.originalDolChanged === '已兑现') {
-          postDolTotalEvents++;
-          if (e.kind === 'warning') postDolWarningOnlyCount++;
-          else if (e.kind === 'exit') postDolExitCount++;
-          else if (e.kind === 'adjust') postDolAdjustCount++;
-          if (!postDolTrades.some(x => x.tradeId === r.tradeId)) postDolTrades.push(info);
-        }
-      }
-
-      const actGross = M.n(account.grossR), simGross = M.n(sim.grossR);
-      if (actualWin.mfe?.state && actualWin.mfe.state !== 'unknown') actualKnownCount++;
-      if (['sl', 'tp'].includes(sim.outcome)) fixedResolvedCount++;
-      if (actGross !== null && simGross !== null && ['sl', 'tp'].includes(sim.outcome) && v.status === 'closed') {
-        bothCompareCount++;
-        actualCompareGrossSum += actGross;
-        fixedCompareGrossSum += simGross;
-        if (actGross > 0) actualWinCount++;
-        if (simGross > 0) fixedWinCount++;
-      }
-
-      const nextText = String(ev.nextAction || '').trim();
-      if (nextText) nextActions.push({ ...info, text: nextText });
-    }
-
-    const finalizeStats = map => [...map.values()].map(row => ({
-      ...row,
-      goodRate: row.ratedCount ? row.goodCount / row.ratedCount : null,
-      avgR: row.knownRCount ? row.totalR / row.knownRCount : null,
-      rankEligible: row.knownRCount >= 10
-    }));
-    const sortByCount = map => [...map.values()].sort((a, b) => b.count - a.count || a.totalR - b.totalR);
-    const summarizeDefenseMap = map => {
-      const vals = [...map.values()];
-      const knownR = vals.filter(x => x.hasR);
-      const diffs = vals.filter(x => x.grossDiff !== null);
-      return {
-        tradeCount: vals.length,
-        knownRCount: knownR.length,
-        totalR: knownR.length ? knownR.reduce((s, x) => s + x.actualR, 0) : null,
-        avgGrossDiff: diffs.length ? diffs.reduce((s, x) => s + x.grossDiff, 0) / diffs.length : null
-      };
-    };
-    const dedupedKnown = [...dedupedMistakeTrades.values()].filter(x => x.hasR);
-
-    return {
-      scope,
-      total: filtered.length,
-      reviewedCount,
-      pendingCount,
-      needsInfoCount,
-      unreviewedCount,
-      finalConfirmedCount,
-      aiReviewedCount,
-      legacySelfOnlyCount,
-      draftOnlyCount,
-      pendingVerificationCount,
-      openCount,
-      nonApplicableCount,
-      ratedCount,
-      beCount,
-      goodCount,
-      badCount,
-      beGoodCount,
-      beBadCount,
-      goodRate: ratedCount ? goodCount / ratedCount : null,
-      qualityBreakdown,
-      beBreakdown,
-      adherenceCount,
-      followedCount,
-      adherenceRate: adherenceCount ? followedCount / adherenceCount : null,
-      knownRCount,
-      totalR: knownRCount ? totalR : null,
-      avgR: knownRCount ? totalR / knownRCount : null,
-      topStrengths: [...strengthMap.values()].sort((a, b) => b.count - a.count),
-      topMistakes: sortByCount(mistakeMap),
-      selfMistakes: sortByCount(selfMistakeMap),
-      aiMistakes: sortByCount(aiMistakeMap),
-      finalMistakes: sortByCount(finalMistakeMap),
-      researchHypotheses: sortByCount(hypothesisMap),
-      dedupedMistakeSummary: {
-        tradeCount: dedupedMistakeTrades.size,
-        knownRCount: dedupedKnown.length,
-        totalR: dedupedKnown.length ? dedupedKnown.reduce((s, x) => s + x.actualR, 0) : null
-      },
-      entryModelStats: finalizeStats(modelMap),
-      signalStats: finalizeStats(signalMap),
-      patternStats: finalizeStats(patternMap).sort((a,b) => b.count - a.count),
-      pullbackStats: finalizeStats(pullbackMap).sort((a,b) => b.count - a.count),
-      basisStats: finalizeStats(basisMap),
-      executionStats: finalizeStats(execMap),
-      alignmentStats: finalizeStats(alignMap),
-      alignmentUntaggedCount,
-      evaluationDiffStats: { selfVsAiTotal, selfVsAiDiffCount, selfVsFinalTotal, selfVsFinalDiffCount, aiVsFinalTotal, aiVsFinalDiffCount, diffs: evalDiffs },
-      managementBiasStats: sortByCount(mgmtBiasMap),
-      reverseSignalStats: finalizeStats(reverseSignalMap),
-      defenseBalanceStats: { overDefense: summarizeDefenseMap(overDefenseTrades), underDefense: summarizeDefenseMap(underDefenseTrades) },
-      fixedVsActualStats: {
-        actualKnownCount,
-        fixedResolvedCount,
-        bothCompareCount,
-        actualAvgGrossR: bothCompareCount ? actualCompareGrossSum / bothCompareCount : null,
-        fixedAvgGrossR: bothCompareCount ? fixedCompareGrossSum / bothCompareCount : null,
-        avgGrossRDifference: bothCompareCount ? (actualCompareGrossSum - fixedCompareGrossSum) / bothCompareCount : null,
-        actualWinCount,
-        fixedWinCount
-      },
-      postDolRiskStats: { totalEvents: postDolTotalEvents, warningOnlyCount: postDolWarningOnlyCount, exitCount: postDolExitCount, adjustCount: postDolAdjustCount, trades: postDolTrades },
-      nextActions
-    };
-  }
-
-  function formatTradeFactsLines(r) {
-    const v = r.values || {}, s = M.summary(r), a = s.research?.actual || {}, c = s.research?.account || {};
-    const actualR = c.netR ?? c.afterFeesR ?? s.cost?.net ?? s.cost?.beforeFunding ?? M.n(v.actualR);
-    const sym = v.symbol === 'other' ? (v.customSymbol || '其他') : (v.symbol || v.instrument || '未命名');
-    const dir = v.direction === 'Long' ? '做多 Long' : v.direction === 'Short' ? '做空 Short' : '未记录';
-    const biasTf = v.biasTF?.join('/') || '未选', poiTf = v.poiTF?.join('/') || '未选', execTf = v.executionTF?.join('/') || '未选';
-    const selectedModels = M.entrySelections(r, 'reviewModels');
-    const direct = selectedModels.includes('直接小周期做') && !selectedModels.includes('HTF POI');
-    const isSingleTf = selectedModels.includes('Single TF') && !selectedModels.includes('HTF POI');
-    const frameworks = selectedModels.map(x => PLAIN_MODEL_DISPLAY[x] || x).join(' + ') || '未选';
-    const singleTf = execTf !== '未选' || r.provenance.userEditedKeys?.includes('reviewModels') ? execTf : biasTf;
-    const trend = BIAS_DISPLAY[v.htfBias] || '未记录';
-    const mktCond = v.marketCondition || '未记录';
-    const zones = (v.poi || []).filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x]).join(' + ') || '未选';
-    const locations = (v.entryLocation || []).map(x => PLAIN_LOCATION_DISPLAY[x] || x).join(' + ') || '未选';
-    const signalLabel = r.extensions?.daily?.basisRecorded ? '入场依据' : '盘面反应';
-    const signals = M.entrySelections(r, 'entryConditions').map(x => PLAIN_SIGNAL_DISPLAY[x] || x).join(' + ') || '未选';
-    const methods = M.entrySelections(r, 'entryMethods').map(x => PLAIN_EXECUTION_DISPLAY[x] || x).join(' + ') || '未选';
-    const targetRR = s.risk?.targets?.[0]?.actual, plannedRR = s.risk?.targets?.[0]?.planned;
-    const eventStats = M.eventStats(r);
-    const hasOpening = !M.noFill(v) && Boolean(v.entryTime);
-    const opLines = [];
-    if (hasOpening) {
-      opLines.push(`  - 操作1（开仓）: ${M.displayTime(v.entryTime)} @ ${M.str(v.entry)} 数量 ${M.str(v.quantity)}`);
-    }
-    (r.events || []).forEach((e, i) => {
-      const st = eventStats[i];
-      const opNo = i + (hasOpening ? 2 : 1);
-      const kindText = e.kind === 'add' ? '加仓' : e.kind === 'adjust' ? '调整止损' : e.kind === 'warning' ? '风险观察（无操作）' : (st?.valid && st.remaining === 0 ? '最终清仓' : '减仓/退出');
-      const remText = st?.valid ? `（剩余 ${st.remaining}）` : '';
-      const revDetails = M.REVERSE_SIGNAL.filter(f => e[f.name] !== undefined && e[f.name] !== null && e[f.name] !== '').map(f => `${f.label}:${e[f.name]}`).join('，');
-      const sigMeta = [e.signalTime ? `信号时间 ${M.displayTime(e.signalTime)}` : '', e.signalTF ? `信号周期 ${e.signalTF}` : '', revDetails].filter(Boolean).join('；');
-      opLines.push(`  - 操作${opNo}（${kindText}）: ${e.kind === 'warning' ? '无成交执行' : `${M.displayTime(e.executionTime)} @ ${e.price || '未知'} 数量 ${e.quantity || '未知'}`}${remText} ${e.reason || ''} ${e.note || ''}${sigMeta ? ' ｜ 风险信号：' + sigMeta : ''}`.trim());
-    });
-    const requiredText = Array.isArray(v.required) && v.required.length ? v.required.map(x => M.ENTRY_LABELS.required[x] || x).join(' + ') : '未记录';
-    const htfExtra = [poiTf !== '未选' ? `POI周期:${poiTf}` : '', v.dealingRange ? `Dealing Range:${v.dealingRange}` : '', v.htfSweep ? `HTF Sweep:${v.htfSweep}` : '', v.originalDOL ? `原始DOL:${v.originalDOL}` : '', v.intermediateDOL ? `中间DOL:${v.intermediateDOL}` : ''].filter(Boolean).join(' ｜ ');
-    const ltfExtra = [v.entrySetupModel ? `入场模型:${v.entrySetupModel}` : '', `原计划必需确认:${requiredText}`, v.sweep ? `Sweep:${v.sweep}` : '', v.signalCandleQuality ? `信号K:${v.signalCandleQuality}` : '', v.displacement ? `Displacement:${v.displacement}` : '', v.followThrough ? `Follow Through:${v.followThrough}` : '', Array.isArray(v.structure) && v.structure.length ? `结构:${v.structure.join('+')}` : '', v.breakLevel ? `突破级别:${v.breakLevel}` : '', v.ltfEntryPoi ? `LTF POI:${v.ltfEntryPoi}` : '', v.trigger ? `触发:${v.trigger}` : ''].filter(Boolean).join(' ｜ ');
-    const slMeta = [v.invalidation ? `SL失效依据:${v.invalidation}` : '', v.tpBasis ? `TP依据:${v.tpBasis}` : '', v.stopTriggerPrice ? `止损触发价:${v.stopTriggerPrice}` : '', v.movedSL ? `调整后SL:${v.movedSL}` : '', v.stopFillPrice ? `实际止损成交价:${v.stopFillPrice}` : '', M.n(v.minRR) > 0 ? `事前强制最低RR:${v.minRR}R` : ''].filter(Boolean).join(' ｜ ');
-    return [
-      `- 交易标识：${r.tradeId}`,
-      `- 交易：${sym} · ${dir}（${v.status || '未知状态'}）`,
-      `- 时间：${M.displayTime(v.entryTime)} → ${v.exitTime ? M.displayTime(v.exitTime) : '未平仓/未知'}`,
-      `- 分析方式：${frameworks}`,
-      ...(direct ? [
-        `- 【直接小周期交易】执行周期 ${execTf} ｜ 趋势背景：${trend} ｜ 价格区间：${zones} ｜ 关键位置：${locations} ｜ 入场依据：${signals}`,
-        ...[v.originalPlan, v.logicNotes, ltfExtra].filter(Boolean)
-      ] : isSingleTf ? [
-        `- 【单一周期 · 趋势与关键位置】周期 ${singleTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
-        ...(htfExtra ? [`- 【单一周期 · 区间与目标】${htfExtra}`] : []),
-        `- 【单一周期 · 盘面情况描述】${v.originalPlan || '无'}`,
-        `- 【单一周期 · 盘面反应与触发】周期 ${singleTf} ｜ ${signalLabel}：${signals}`,
-        ...(ltfExtra ? [`- 【单一周期 · 结构与 PA 观察】${ltfExtra}`] : []),
-        `- 【单一周期 · 反应补充描述】${v.logicNotes || '无'}`
-      ] : [
-        `- 【大周期分析】周期 ${biasTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
-        ...(htfExtra ? [`- 【大周期区间与流动性目标】${htfExtra}`] : []),
-        `- 【大周期情况描述】${v.originalPlan || '无'}`,
-        `- 【小周期反应】周期 ${execTf} ｜ ${signalLabel}：${signals}`,
-        ...(ltfExtra ? [`- 【小周期结构与 PA 观察】${ltfExtra}`] : []),
-        `- 【小周期情况描述】${v.logicNotes || '无'}`
-      ]),
-      `- 【入场与风控计划】下单方式：${methods} ｜ 实际Entry ${M.str(v.entry)} ｜ 原始 SL ${M.str(v.initialSL)} ｜ 原始 TP ${M.str(v.initialTP)} ｜ 实际出场 ${M.str(v.exit)}`,
-      ...(limitEntry(r) && r.extensions?.daily?.pullback ? ['- 挂单回调参考：' + r.extensions.daily.pullback] : []),
-      ...(slMeta ? [`- 【SL/TP 依据与止损核对】${slMeta}`] : []),
-      `- 风险与结果：计划 RR ${plannedRR ? M.displayNumber(plannedRR) + 'R' : '未确认'} ｜ 目标盈亏比 ${targetRR ? M.displayNumber(targetRR) + 'R' : '未确认'} ｜ 初始风险 ${s.risk?.initialRisk ? M.priceText(s.risk.initialRisk) + ' USDT' : '待确认'} ｜ 实际 R（${(c.netR ?? s.cost.net) != null ? "含全部成本" : (c.afterFeesR ?? s.cost.beforeFunding) != null ? "扣手续费，未含资金费" : "原记录"}） ${actualR !== null && actualR !== undefined ? M.displayNumber(actualR) + 'R' : '未知'} ｜ 最高浮盈/浮亏 ${M.metricDisplayText(a.mfe)} / ${M.metricDisplayText(a.mae)}`,
-      `- 入场理由 / 计划补充：${v.thesis || '无'}`,
-      ...(supplementText(r) ? ['- 手动补录（与成交档案分开）：' + supplementText(r)] : []),
-      ...(r.extensions?.daily?.actionsTaken?.length ? ['- 持仓管理：' + r.extensions.daily.actionsTaken.join('、'),
-        ...(!r.extensions.daily.actionsTaken.includes('全程未干预') ? ['操作时机、原因及备注：' + [r.extensions.daily.actionTiming,r.extensions.daily.actionReason,r.extensions.daily.actionNote].filter(Boolean).join(' · ')] : [])] : []),
-      ...(opLines.length ? ['- 完整操作与持仓管理（含反向风险观察）：\n' + opLines.join('\n')] : [])
-    ];
-  }
-
-  function buildAiTradePrompt(record) {
-    const r = M.normalize(record), v = r.values || {};
-    const screenshots = Array.isArray(r.extensions?.screenshots) ? r.extensions.screenshots : [];
-    const screenshotText = screenshots.length
-      ? `已登记 ${screenshots.length} 张原始截图（${screenshots.map(s => `${s.role || '原图'}:${s.name || '未命名'}`).join('、')}）。请结合完整未裁剪原图的价格轴、时间轴与标注分析。`
-      : '如有附图，请结合原图分析。未附图时只依据文字和数据。';
-    const selfNotes = [
-      v.adherence ? `- 是否按计划：${ADHERENCE_DISPLAY[v.adherence] || v.adherence}` : '',
-      v.quality ? `- 用户初步评级：${QUALITY_DISPLAY[v.quality] || v.quality}` : '',
-      v.didWell ? `- 做得好的地方：${v.didWell}` : '',
-      v.mistake ? `- 踩的坑：${plainMistakeText(v.mistake)}` : '',
-      Array.isArray(v.psychology) && v.psychology.length ? `- 心态标签：${v.psychology.join(' + ')}` : '',
-      Array.isArray(v.managementIssues) && v.managementIssues.length ? `- 管理研究标签：${v.managementIssues.join(' + ')}` : '',
-      v.cause ? `- 具体经过：${v.cause}` : '',
-      v.nextAction ? `- 下次只改一件事：${v.nextAction}` : ''
-    ].filter(Boolean);
-    return [
-      '请只根据以下单笔交易记录和实际附上的截图独立复盘。区分事实和推测，缺少证据时注明未知。',
-      '### 交易标识、真实成交与技术/风控/管理数据',
-      ...formatTradeFactsLines(r),
-      '',
-      '### 原始截图说明',
-      `- ${screenshotText}`,
-      ...(selfNotes.length ? ['', '### 用户原始自评（供独立对照，请独立判断，不得盲从）', ...selfNotes] : []),
-      '',
-      '### 分析与七字段 JSON 输出要求',
-      '- 分开判断计划执行与机会质量。只认当时采用的依据，不用成交后走势补证，不给提前挂单追加确认条件。',
-      '- 区分主波段、内部波段和信号 K，说明做对的动作与主要问题。nextAction 只写一句「再遇到…，我会…」或继续执行。',
-      '- adherence 选 Followed Plan、Deviation 或 Unplanned。quality 选 Good Win、Good Loss、Bad Win、Bad Loss、Good BE、Bad BE 或 N/A。无法判断的字段留空。',
-      '- 在回复最末尾附上严格七字段标准 JSON 块（无确认心理干扰时 psychology 输出 []）：',
-      '```json',
-      '{"adherence":"","quality":"","didWell":"","mistake":"","psychology":[],"cause":"","nextAction":""}',
-      '```'
-    ].join('\n');
-  }
-
-  function extractBalancedJsonObjects(text) {
-    const candidates = [];
-    let depth = 0, start = -1, inStr = false, escape = false;
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (inStr) {
-        if (escape) escape = false;
-        else if (ch === '\\') escape = true;
-        else if (ch === '"') inStr = false;
-        continue;
-      }
-      if (ch === '"') { inStr = true; continue; }
-      if (ch === '{') { if (depth === 0) start = i; depth++; }
-      else if (ch === '}' && depth > 0) {
-        depth--;
-        if (depth === 0 && start >= 0) {
-          candidates.push({ raw: text.slice(start, i + 1), start, end: i + 1 });
-          start = -1;
-        }
-      }
-    }
-    return candidates;
-  }
-
-  function parseAiEvaluation(rawText) {
-    const text = String(rawText || '').trim();
-    if (!text) throw Error('请先粘贴 AI 的评价内容。');
-
-    const evalKeys = ['adherence', 'quality', 'didWell', 'mistake', 'psychology', 'cause', 'nextAction', 'summary', 'comment', 'review', 'qualityBasis'];
-    const isEvalObject = obj => obj && typeof obj === 'object' && !Array.isArray(obj) && evalKeys.some(k => Object.hasOwn(obj, k));
-
-    let parsed = null, matchedRaw = '', matchStart = -1, matchEnd = -1, syntaxError = false, sawObjectWithoutEval = false;
-    const fencedMatches = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)];
-    for (let i = fencedMatches.length - 1; i >= 0; i--) {
-      const block = fencedMatches[i], inner = block[1].trim();
-      if (!inner.includes('{')) continue;
-      try {
-        const obj = JSON.parse(inner);
-        if (isEvalObject(obj)) {
-          parsed = obj; matchedRaw = block[0]; matchStart = block.index; matchEnd = block.index + block[0].length; break;
-        }
-        if (obj && typeof obj === 'object' && !Array.isArray(obj)) sawObjectWithoutEval = true;
-      } catch (e) { syntaxError = true; }
-    }
-
-    if (!parsed) {
-      const balanced = extractBalancedJsonObjects(text);
-      for (let i = balanced.length - 1; i >= 0; i--) {
-        const item = balanced[i];
-        try {
-          const obj = JSON.parse(item.raw);
-          if (isEvalObject(obj)) {
-            parsed = obj; matchedRaw = item.raw; matchStart = item.start; matchEnd = item.end; break;
-          }
-          if (obj && typeof obj === 'object' && !Array.isArray(obj)) sawObjectWithoutEval = true;
-        } catch (e) { syntaxError = true; }
-      }
-    }
-
-    if (!parsed) {
-      if (sawObjectWithoutEval) throw Error('找到的 JSON 为空或不含有效评价字段（adherence / quality / didWell / mistake / psychology / cause / nextAction），已拒绝导入。');
-      if (syntaxError) throw Error('JSON 格式有误，请检查末尾 { ... } 评价块是否完整。');
-      throw Error('未在粘贴内容中找到合法的 JSON 评价块（```json { ... } ```）。');
-    }
-
-    const adherenceMap = {
-      'Followed Plan': 'Followed Plan', '完全按计划': 'Followed Plan', '按计划': 'Followed Plan',
-      'Deviation': 'Deviation', '有偏离': 'Deviation',
-      'Unplanned': 'Unplanned', '临时起意': 'Unplanned', '临时起意（没计划）': 'Unplanned'
-    };
-    const qualityMap = {
-      'Good Win': 'Good Win', '好交易·盈利': 'Good Win', '好交易 · 盈利': 'Good Win', '好交易 · 赚了': 'Good Win', '好交易·赚了': 'Good Win',
-      'Good Loss': 'Good Loss', '好交易·亏损': 'Good Loss', '好交易 · 亏损': 'Good Loss', '好交易 · 亏了': 'Good Loss', '好交易·亏了': 'Good Loss',
-      'Bad Win': 'Bad Win', '坏交易·盈利': 'Bad Win', '坏交易 · 盈利': 'Bad Win', '坏交易 · 赚了': 'Bad Win', '坏交易·赚了': 'Bad Win',
-      'Bad Loss': 'Bad Loss', '坏交易·亏损': 'Bad Loss', '坏交易 · 亏损': 'Bad Loss', '坏交易 · 亏了': 'Bad Loss', '坏交易·亏了': 'Bad Loss',
-      'Good BE': 'Good BE', '好交易·保本': 'Good BE', '好交易 · 保本': 'Good BE',
-      'Bad BE': 'Bad BE', '坏交易·保本': 'Bad BE', '坏交易 · 保本': 'Bad BE',
-      'N/A': 'N/A', '不适用': 'N/A'
-    };
-
-    const out = {}, warnings = [];
-    if (parsed.adherence !== undefined && String(parsed.adherence).trim() !== '') {
-      const rawAdh = String(parsed.adherence).trim();
-      const val = adherenceMap[rawAdh];
-      if (!val) throw Error('不支持的 adherence 值「' + rawAdh + '」，合法值为 Followed Plan / Deviation / Unplanned。');
-      out.adherence = val;
-    } else if (parsed.adherence !== undefined) {
-      out.adherence = '';
-    }
-    if (parsed.quality !== undefined && String(parsed.quality).trim() !== '') {
-      const rawQual = String(parsed.quality).trim();
-      const val = qualityMap[rawQual];
-      if (!val) throw Error('不支持的 quality 评级「' + rawQual + '」，合法值为 Good Win / Good Loss / Bad Win / Bad Loss / Good BE / Bad BE / N/A。');
-      out.quality = val;
-    } else if (parsed.quality !== undefined) {
-      out.quality = '';
-    }
-    if (parsed.didWell !== undefined) {
-      out.didWell = Array.isArray(parsed.didWell) ? parsed.didWell.map(x => String(x).trim()).filter(Boolean).join('；') : String(parsed.didWell || '').trim();
-    }
-    if (parsed.mistake !== undefined) {
-      if (Array.isArray(parsed.mistake)) {
-        const cleaned = parsed.mistake.map(x => String(x).trim()).filter(Boolean);
-        out.mistake = !cleaned.length || (cleaned.length === 1 && ['None', '无', '无明显问题', '确认无主要问题'].includes(cleaned[0]))
-          ? 'None'
-          : cleaned.filter(x => !['None', '无', '无明显问题'].includes(x)).map(x => LEGACY_MISTAKE_MAP[x] || x).join(' + ');
-      } else {
-        const rawMistake = String(parsed.mistake || '').trim();
-        if (!rawMistake || ['None', '无', '无明显问题', '确认无主要问题'].includes(rawMistake)) {
-          out.mistake = rawMistake ? 'None' : '';
-        } else if (isProseMistake(rawMistake)) {
-          out.mistake = rawMistake;
-        } else {
-          const cleaned = splitTokens(rawMistake, /\s*\+\s*|[；;、,]+/).map(x => x.trim()).filter(Boolean);
-          out.mistake = !cleaned.length ? '' : cleaned.filter(x => !['None', '无', '无明显问题'].includes(x)).map(x => LEGACY_MISTAKE_MAP[x] || x).join(' + ');
-        }
-      }
-    }
-    if (parsed.psychology !== undefined) {
-      const arr = Array.isArray(parsed.psychology) ? parsed.psychology : splitTokens(parsed.psychology, /[；;、+,，]+/);
-      out.psychology = arr.map(x => String(x).trim()).filter(Boolean);
-      if (out.psychology.includes('无明显心理干扰') && out.psychology.length > 1) {
-        warnings.push('AI 返回的 psychology 同时包含“无明显心理干扰”与其他标签，已保留供人工核对。');
-      }
-    }
-    if (parsed.cause !== undefined) out.cause = String(parsed.cause || '').trim();
-    if (parsed.nextAction !== undefined) out.nextAction = String(parsed.nextAction || '').trim();
-    if (parsed.qualityBasis !== undefined) out.qualityBasis = String(parsed.qualityBasis || '').trim();
-
-    const extraKeys = Object.keys(parsed).filter(k => !evalKeys.includes(k));
-    if (extraKeys.length) {
-      out.unknownFields = Object.fromEntries(extraKeys.map(k => [k, parsed[k]]));
-      warnings.push('AI JSON 含额外字段（已保留）：' + extraKeys.join(', '));
-    }
-
-    const prose = matchStart >= 0 ? (text.slice(0, matchStart) + text.slice(matchEnd)).trim() : text.replace(matchedRaw, '').trim();
-    if (prose) out.rawText = prose.slice(0, 12000);
-
-    const rawSummary = parsed.summary ?? parsed.comment ?? parsed.review;
-    if (rawSummary !== undefined && String(rawSummary || '').trim()) {
-      out.summary = String(rawSummary).trim().slice(0, 600);
-    } else if (prose) {
-      out.summary = prose.slice(0, 600);
-    }
-    if (warnings.length) out.warnings = warnings;
-    return out;
-  }
-
-  function encodeBase64Utf8(text) {
-    const str = String(text ?? '');
-    if (typeof TextEncoder !== 'undefined' && typeof btoa === 'function') {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      return btoa(bin);
-    }
-    if (typeof Buffer !== 'undefined') return Buffer.from(str, 'utf8').toString('base64');
-    return btoa(unescape(encodeURIComponent(str)));
-  }
-  function decodeBase64Utf8(base64) {
-    const clean = String(base64 ?? '').replace(/\s+/g, '');
-    if (!clean) return '';
-    if (typeof TextDecoder !== 'undefined' && typeof atob === 'function') {
-      const bin = atob(clean);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return new TextDecoder().decode(bytes);
-    }
-    if (typeof Buffer !== 'undefined') return Buffer.from(clean, 'base64').toString('utf8');
-    return decodeURIComponent(escape(atob(clean)));
-  }
-  function extractReviewPatch(rawRecord) {
-    const rec = M.normalize(rawRecord);
-    const savedExt = { removedRows: rec.extensions?.removedRows || [] };
-    for (const extKey of ['aiReview', 'finalReview', 'gdocArchive', 'screenshots', 'ruleMeta', 'daily']) {
-      if (rec.extensions?.[extKey] !== undefined) savedExt[extKey] = rec.extensions[extKey];
-    }
-    return {
-      schema: 'trade-review',
-      version: 2,
-      tradeId: rec.tradeId,
-      values: Object.fromEntries(['tradeId', ...E.SUBJECTIVE].filter(k => rec.values[k] !== undefined).map(k => [k, rec.values[k]])),
-      targets: rec.targets,
-      riskLegs: rec.riskLegs.map(l => ({ id: l.id, sl: l.sl, evidence: l.evidence, note: l.note, userEditedKeys: l.userEditedKeys })),
-      events: rec.events.map(e => ({ id: e.id, kind: e.kind, fillBillIds: e.fillBillIds, userEditedKeys: e.userEditedKeys, ...Object.fromEntries(E.EVENT_NOTES.filter(k => e[k] !== undefined).map(k => [k, e[k]])) })),
-      extensions: savedExt,
-      provenance: {
-        subjectivePatch: true,
-        userEditedKeys: Array.isArray(rec.provenance?.userEditedKeys) ? [...rec.provenance.userEditedKeys] : [],
-        poiSelection: rec.provenance?.poiSelection
-      },
-      updatedAt: rec.updatedAt || ''
-    };
-  }
-  function hasUserReviewContent(patch) {
-    if (!patch || typeof patch !== 'object' || !patch.tradeId) return false;
-    if (Array.isArray(patch.provenance?.userEditedKeys) && patch.provenance.userEditedKeys.length > 0) return true;
-    for (const [k, v] of Object.entries(patch.values || {})) {
-      if (k === 'tradeId') continue;
-      if (Array.isArray(v) ? v.length > 0 : (v !== null && v !== undefined && v !== '')) return true;
-    }
-    const ext = patch.extensions || {};
-    for (const k of ['aiReview', 'finalReview', 'gdocArchive', 'daily']) {
-      if (ext[k] && typeof ext[k] === 'object' && Object.keys(ext[k]).length > 0) return true;
-    }
-    if (Array.isArray(ext.screenshots) && ext.screenshots.length > 0) return true;
-    if (Array.isArray(ext.removedRows) && ext.removedRows.length > 0) return true;
-    if (Array.isArray(patch.targets) && patch.targets.length > 0) return true;
-    if (Array.isArray(patch.riskLegs) && patch.riskLegs.some(l => (l.userEditedKeys?.length > 0) || l.sl || l.evidence || l.note)) return true;
-    if (Array.isArray(patch.events) && patch.events.some(e => (e.userEditedKeys?.length > 0) || e.reason || e.note || e.kind === 'warning' || e.kind === 'adjust' || e.kind === 'note')) return true;
-    return false;
-  }
-  function normalizeUserSyncPayload(raw) {
-    const empty = {
-      schema: 'trade-review-user-sync',
-      version: 1,
-      updatedAt: '',
-      reviews: {},
-      customTags: { locations: [], signals: [], good: [], mistakes: [] }
-    };
-    if (raw === null || raw === undefined) return empty;
-    if (typeof raw !== 'object' || Array.isArray(raw)) throw Error('同步数据必须是 JSON 对象');
-    if (raw.schema !== undefined && raw.schema !== 'trade-review-user-sync') {
-      throw Error('同步数据 schema 不支持：' + raw.schema);
-    }
-    const reviews = {};
-    if (raw.reviews && typeof raw.reviews === 'object' && !Array.isArray(raw.reviews)) {
-      for (const [tid, patch] of Object.entries(raw.reviews)) {
-        if (!patch || typeof patch !== 'object' || Array.isArray(patch)) continue;
-        const normalizedPatch = extractReviewPatch({ ...patch, tradeId: patch.tradeId || tid });
-        if (patch.updatedAt) normalizedPatch.updatedAt = String(patch.updatedAt);
-        if (hasUserReviewContent(normalizedPatch)) reviews[normalizedPatch.tradeId] = normalizedPatch;
-      }
-    }
-    const srcTags = raw.customTags && typeof raw.customTags === 'object' ? raw.customTags : {};
-    const cleanTagList = list => Array.isArray(list) ? [...new Set(list.map(x => String(x || '').trim()).filter(Boolean))] : [];
-    return {
-      schema: 'trade-review-user-sync',
-      version: 1,
-      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : '',
-      reviews,
-      customTags: {
-        locations: cleanTagList(srcTags.locations),
-        signals: cleanTagList(srcTags.signals),
-        good: cleanTagList(srcTags.good),
-        mistakes: cleanTagList(srcTags.mistakes)
-      }
-    };
-  }
-  function userSyncDigest(payload) {
-    const reviews = Object.fromEntries(Object.entries(payload.reviews || {}).map(([k, v]) => [k, { ...v, updatedAt: '' }]));
-    return E.stable({ reviews, customTags: payload.customTags });
-  }
-  // The calculation engine treats unknown extensions as incoming metadata.
-  // A daily review belongs to the same user patch as the six-way rating.
-  function mergeReview(prior, incoming) {
-    const merged = E.mergeRecord(prior, incoming);
-    if (prior?.extensions?.daily) merged.extensions.daily = { ...prior.extensions.daily };
-    return incoming.provenance?.subjectivePatch ? merged : applyDailyQuality(merged);
-  }
-  function mergeUserSyncPayloads(localRaw, remoteRaw) {
-    const local = normalizeUserSyncPayload(localRaw);
-    const remote = normalizeUserSyncPayload(remoteRaw);
-    const reviews = {};
-    const allIds = new Set([...Object.keys(local.reviews), ...Object.keys(remote.reviews)]);
-    for (const tid of allIds) {
-      const l = local.reviews[tid], r = remote.reviews[tid];
-      if (l && !r) reviews[tid] = l;
-      else if (r && !l) reviews[tid] = r;
-      else if (l && r) {
-        const lTs = Date.parse(l.updatedAt) || 0, rTs = Date.parse(r.updatedAt) || 0;
-        const [newer, older] = lTs >= rTs ? [l, r] : [r, l];
-        const mergedPatch = extractReviewPatch(mergeReview(newer, older));
-        mergedPatch.updatedAt = newer.updatedAt || older.updatedAt || '';
-        reviews[tid] = mergedPatch;
-      }
-    }
-    const customTags = {};
-    for (const k of ['locations', 'signals', 'good', 'mistakes']) {
-      customTags[k] = [...new Set([...(local.customTags[k] || []), ...(remote.customTags[k] || [])])];
-    }
-    const merged = { schema: 'trade-review-user-sync', version: 1, updatedAt: '', reviews, customTags };
-    const mergedDigest = userSyncDigest(merged);
-    const changedFromRemote = mergedDigest !== userSyncDigest(remote);
-    const changedFromLocal = mergedDigest !== userSyncDigest(local);
-    const lMax = Date.parse(local.updatedAt) || 0, rMax = Date.parse(remote.updatedAt) || 0;
-    merged.updatedAt = (changedFromRemote || changedFromLocal) ? new Date().toISOString() : (lMax >= rMax ? local.updatedAt : remote.updatedAt);
-    return { merged, changedFromRemote, changedFromLocal };
-  }
+  const {
+    GOOD_TAGS, MISTAKE_GROUPS, LEGACY_MISTAKE_MAP,
+    CATEGORY_DISPLAY, ZONE_DISPLAY, BIAS_DISPLAY, ADHERENCE_DISPLAY, QUALITY_DISPLAY,
+    adherenceDiffers, compactHistory, issueLevel, splitTokens, isProseMistake,
+    plainMistakeList, plainMistakeText, bucketEntryModel, bucketSignalCompleteness,
+    bucketExecutionMethods, limitEntry, entryPattern, previousAction, supplementText,
+    dailyResult, applyDailyQuality, reviewStage, canCompleteReview, tradeReviewState,
+    isTradeReviewed, computeReviewInsights
+  } = INS;
+  const {
+    formatTradeFactsLines, buildAiTradePrompt, extractBalancedJsonObjects, parseAiEvaluation,
+    encodeBase64Utf8, decodeBase64Utf8, extractReviewPatch, hasUserReviewContent,
+    normalizeUserSyncPayload, userSyncDigest, mergeReview, mergeUserSyncPayloads
+  } = AIS;
 
   M.canCompleteReview = canCompleteReview;
   M.entryReference = entryReference;
@@ -1057,7 +133,7 @@
   const fieldLabels = { symbol: '品种', customSymbol: '具体合约代码', instrument: '行情合约', exchange: '交易所', instrumentType: '品种类型', status: '交易状态', direction: '方向', entryTime: '实际开仓时间', exitTime: '最终清仓时间', entry: '实际 Entry', plannedEntry: '计划 Entry', initialSL: '原始 SL', initialTP: '原始 TP', slEvidence: 'SL 证据', tpBasis: 'TP 结构/流动性依据', stopTriggerPrice: '止损触发价', entryComposition: '入场构成', quantity: '首单初始数量', quantityUnit: '数量单位', riskAmount: '手填风险金额', minRR: '事前最低 RR', planTiming: '计划记录时点', planNotes: '计划补充', htfBias: '方向倾向', poi: 'POI 类型', orderType: '实际下单方式', reviewModel: '策略模型', thesis: '交易逻辑', actualR: '已记录实际 R', rBasis: '已记录 R 成本口径', fees: '成交费现金流 USDT', funding: '资金费现金流 USDT', adherence: '执行遵循', shouldTake: '该不该做', quality: '人工评级', mistake: '实际规则问题', cause: '问题经过', didWell: '做得好的', nextAction: '下次只改一件事', managementNotes: '管理补充', strategyExitTime: '策略退出时间', mfe: '旧版手填 MFE', mae: '旧版手填 MAE', equityPeakR: '旧版手填收益峰值' };
   Object.assign(M.labelMap, fieldLabels);
 
-  let record = M.normalize({ version: 2, values: {} }), timer, mode = 'edit', viewScope = 'simple', summaryScope = 'all', generatedAt = '', pendingAction = null, fullCard = false;
+  let record = M.normalize({ version: 2, values: {} }), timer, mode = 'edit', viewScope = 'simple', summaryScope = 'all', summaryTab = 'focus', generatedAt = '', pendingAction = null, fullCard = false;
   let drawerStatus = 'all', drawerSearch = '', drawerLimit = 20, drawerOpen = false;
   let catalogLabel = '正在读取交易…', catalogRequest = null;
   const catalogUrl = 'data/review-imports-v2.json';
@@ -1226,6 +302,98 @@
       const text = control.closest('label')?.querySelector('span');
       if (text && labels[control.value]) text.textContent = labels[control.value];
     }
+  }
+
+  const OTHER_FIELD_SPECS = [
+    { hostId: 'entry-location-fields', sourceName: 'entryLocation', triggerValue: '其他关键位', multi: true, inputName: 'otherLocation', label: '其他关键位置', placeholder: '填写具体关键位置（如：周线缺口 / VWAP / 趋势线）' },
+    { hostId: 'entry-condition-fields', sourceName: 'entryConditions', triggerValue: 'OtherBasis', multi: true, inputName: 'otherBasis', label: '其他入场依据', placeholder: '填写具体入场依据（如：订单流吸收 / 背离 / 盘口异常）' },
+    { hostId: 'pullback-field', sourceName: 'pullback', triggerValue: '其他', multi: false, inputName: 'otherPullback', label: '其他回调参考', placeholder: '填写具体回调参考（如：0.618 / FVG 中轴 / 前高）' },
+    { hostId: 'sl-basis-field', sourceName: 'invalidation', triggerValue: '其他', multi: false, inputName: 'otherInvalidation', label: '其他止损依据', placeholder: '填写具体止损依据（如：ATR 倍数 / 整数关口）' },
+    { hostId: 'tp-basis-field', sourceName: 'tpBasis', triggerValue: '其他', multi: false, inputName: 'otherTpBasis', label: '其他止盈依据', placeholder: '填写具体止盈依据（如：关键均线 / 心理整数位）' },
+    { anchorSelector: 'select[name="exchange"]', sourceName: 'exchange', triggerValue: '其他', multi: false, inputName: 'otherExchange', label: '其他交易所', placeholder: '填写具体交易所（如：Bybit / Hyperliquid）' },
+    { anchorSelector: 'select[name="instrumentType"]', sourceName: 'instrumentType', triggerValue: '其他', multi: false, inputName: 'otherInstrumentType', label: '其他品种类型', placeholder: '填写具体品种类型（如：交割合约 / 期权）' },
+    { hostId: 'plan-category', sourceName: 'tradeCategory', triggerValue: '其他', multi: false, inputName: 'otherTradeCategory', label: '其他交易类型', placeholder: '填写具体交易类型' },
+    { anchorSelector: 'select[name="entrySetupModel"]', sourceName: 'entrySetupModel', triggerValue: 'Other', multi: false, inputName: 'otherEntrySetupModel', label: '其他入场模型', placeholder: '填写具体入场模型' },
+    { hostId: 'reference-model-fields', sourceName: 'reviewModels', triggerValue: 'Other', multi: true, inputName: 'otherReviewModel', label: '其他分析方式 / 框架', placeholder: '填写具体分析方式 / 试单框架' }
+  ];
+  const OTHER_INPUT_NAMES = new Set(OTHER_FIELD_SPECS.map(s => s.inputName));
+  const otherFieldNodes = new Map();
+  function buildOtherInlineField(spec, rowField = '') {
+    const wrap = el('label', 'other-inline-field');
+    wrap.hidden = true;
+    wrap.dataset.otherFor = spec.sourceName || rowField;
+    wrap.append(el('span', '', spec.label));
+    const input = el('input');
+    input.type = 'text';
+    input.maxLength = rowField ? 160 : 120;
+    input.placeholder = spec.placeholder;
+    input.dataset.label = spec.label;
+    if (rowField) input.dataset.rowField = rowField;
+    else input.name = spec.inputName;
+    wrap.append(input);
+    return wrap;
+  }
+  function mountOtherInputs() {
+    for (const spec of OTHER_FIELD_SPECS) {
+      const wrap = buildOtherInlineField(spec);
+      let placed = false;
+      if (spec.hostId) {
+        const host = byId(spec.hostId);
+        if (host) {
+          // For entryLocation inside .locations (which uses display:contents), append to .locations container
+          const container = spec.hostId === 'entry-location-fields' ? host.closest('.locations') : host;
+          if (container) { container.append(wrap); placed = true; }
+        }
+      } else if (spec.anchorSelector) {
+        const anchor = form.querySelector(spec.anchorSelector)?.closest('label');
+        if (anchor?.parentNode) {
+          anchor.after(wrap);
+          placed = true;
+        }
+      }
+      if (placed) otherFieldNodes.set(spec.inputName, wrap);
+    }
+  }
+  function isOtherTriggered(r, spec) {
+    const v = r.values || {}, daily = r.extensions?.daily || {};
+    if (spec.multi) {
+      const list = M.entrySelections(r, spec.sourceName);
+      return list.includes(spec.triggerValue);
+    }
+    const raw = spec.sourceName === 'pullback' ? daily.pullback : v[spec.sourceName];
+    return raw === spec.triggerValue;
+  }
+  function syncOtherInputs(r, focusSourceName = '') {
+    const daily = r.extensions?.daily || {};
+    for (const spec of OTHER_FIELD_SPECS) {
+      const wrap = otherFieldNodes.get(spec.inputName);
+      if (!wrap) continue;
+      const triggered = isOtherTriggered(r, spec);
+      const hasText = Boolean(String(daily[spec.inputName] || '').trim());
+      const wasHidden = wrap.hidden;
+      wrap.hidden = !(triggered || hasText);
+      wrap.classList.toggle('is-orphan', !triggered && hasText);
+      if (focusSourceName && focusSourceName === spec.sourceName && triggered && wasHidden) {
+        wrap.querySelector('input')?.focus();
+      }
+    }
+  }
+  mountOtherInputs();
+  const shotRoleSel = byId('screenshot-role'), shotOtherInput = byId('screenshot-other-role');
+  function syncShotOtherRole(focus = false) {
+    if (!shotRoleSel || !shotOtherInput) return;
+    const show = shotRoleSel.value === 'Other';
+    shotOtherInput.hidden = !show;
+    if (show && focus) shotOtherInput.focus();
+  }
+  if (shotRoleSel) {
+    const onShotRoleChange = ev => { ev.stopPropagation(); syncShotOtherRole(true); };
+    shotRoleSel.addEventListener('change', onShotRoleChange);
+    shotRoleSel.addEventListener('input', onShotRoleChange);
+  }
+  if (shotOtherInput) {
+    shotOtherInput.addEventListener('input', ev => ev.stopPropagation());
+    shotOtherInput.addEventListener('change', ev => ev.stopPropagation());
   }
 
   function appendCustomCheckbox(boxId, fieldName, value) {
@@ -1686,17 +854,17 @@
     if (drawerOpen) renderTradeDrawer();
   }
 
+  const cardDisplays = {
+    CATEGORY_DISPLAY, ADHERENCE_DISPLAY, QUALITY_DISPLAY, ZONE_DISPLAY, BIAS_DISPLAY,
+    PLAIN_LOCATION_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY, PLAIN_MODEL_DISPLAY,
+    plainMistakeText, limitEntry, supplementText, issueLevel
+  };
+  const cardCtx = (extra = {}) => ({
+    M, E, el, byId, fmt, qty, price, time, metric, options, flatControls,
+    updateObjectiveOutputs, displays: cardDisplays, generatedAt, fullCard, catalog, ...extra
+  });
   function renderReach() {
-    const statistics = byId('library-research'); statistics.replaceChildren();
-    for (const [title, key] of [['实际持仓窗口', 'actual'], ['原始 SL / TP 模拟窗口', 'simulation']]) {
-      const section = el('section', 'research-window'); section.append(el('h3', '', title)); const table = el('table', 'reach-table');
-      const header = el('tr');['目标', '触达率', '确认样本', '未知 / 观察中 / 不适用'].forEach(text => header.append(el('th', '', text))); table.append(header);
-      E.reachSummary(catalog, key).forEach(row => {
-        const line = el('tr');[row.level + 'R', row.probability === null ? '未知' : fmt(row.probability * 100) + '%', row.hit + ' / ' + row.samples, row.unknown + ' / ' + row.observing + ' / ' + row.notApplicable].forEach(text => line.append(el('td', '', text)));
-        table.append(line);
-      });
-      section.append(table); statistics.append(section);
-    }
+    CARD.renderReach(cardCtx());
   }
   byId('library-research').parentElement.ontoggle = event => {
     if (event.currentTarget.open) renderReach();
@@ -1778,7 +946,7 @@
   }
   const msValue = M.epoch;
   const supplementKeys = ['reportedR','reportedFee','reportedFunding','reportedFacts'];
-  const dailyKeys = [...supplementKeys,'pullback','actionsTaken','actionTiming','actionReason','actionNote','qualityChoice'];
+  const dailyKeys = [...supplementKeys,'pullback','actionsTaken','actionTiming','actionReason','actionNote','qualityChoice',...OTHER_FIELD_SPECS.map(s => s.inputName)];
   function flatControls() { return [...form.elements].filter(c => c.name && !c.dataset.rowField); }
   function read() {
     const groups = new Map(), v = { ...record.values };
@@ -1949,6 +1117,8 @@
             picker.append(moreSel);
             reasonWrap.append(picker);
             basics.prepend(reasonWrap);
+            const otherReasonWrap = buildOtherInlineField({ sourceName: 'reason', label: '其他操作原因', placeholder: '填写具体操作原因' }, 'otherReason');
+            reasonWrap.after(otherReasonWrap);
           }
         }
         row.append(basics);
@@ -1983,6 +1153,10 @@
             M.EVENT.filter(def => warningReverseNames.includes(def.name)).forEach(def => revGrid.append(definitionField(def, true)));
           }
           M.REVERSE_SIGNAL.forEach(def => revGrid.append(definitionField(def, true)));
+          const sigTypeWrap = (revGrid.querySelector('[data-row-field="signalType"]') || advanced.querySelector('[data-row-field="signalType"]'))?.closest('label');
+          if (sigTypeWrap) sigTypeWrap.after(buildOtherInlineField({ sourceName: 'signalType', label: '其他信号类型', placeholder: '填写具体信号类型' }, 'otherSignalType'));
+          const actWrap = revGrid.querySelector('[data-row-field="actualAction"]')?.closest('label');
+          if (actWrap) actWrap.after(buildOtherInlineField({ sourceName: 'actualAction', label: '其他实际动作', placeholder: '填写具体实际动作' }, 'otherActualAction'));
           revDrawer.append(revGrid);
           row.append(revDrawer);
         }
@@ -2010,11 +1184,15 @@
       const idx = catalogIndex.get(record.tradeId);
       if (idx !== undefined) catalog[idx] = mergeReview(reviews[record.tradeId], catalog[idx]);
       updateTradeNav();
-      byId('footer-save-status').textContent = isTradeReviewed(record) ? '已完成' :
-        reviewStage(record) === 'pending_verification' ? '待复核' : '草稿已保存';
+      const footerStatus = byId('footer-save-status');
+      const reviewed = isTradeReviewed(record), pendingVerify = reviewStage(record) === 'pending_verification';
+      footerStatus.textContent = reviewed ? '已完成' : pendingVerify ? '待复核' : '草稿已保存';
+      footerStatus.dataset.state = reviewed ? 'saved' : pendingVerify ? 'pending' : 'saved';
       return true;
     } catch (e) {
-      byId('footer-save-status').textContent = '保存失败';
+      const footerStatus = byId('footer-save-status');
+      footerStatus.textContent = '保存失败';
+      footerStatus.dataset.state = 'error';
       notice('浏览器存储不可用或已满。请先导出 JSON；当前内容仍留在页面。', 'error');
       return false;
     }
@@ -2046,75 +1224,10 @@
     pendingAction = replace; byId('reset-message').textContent = message + '。当前草稿先归档，不覆盖旧记录。'; byId('reset-confirm').hidden = false; byId('cancel-reset').focus(); byId('reset-confirm').scrollIntoView({ block: 'center' });
   }
 
-  function entryModelSummaryText(r) {
-    const models = M.entrySelections(r, 'reviewModels');
-    if (models.length) return models.map(k => PLAIN_MODEL_DISPLAY[k] || M.entryChoiceText('reviewModels', k)).join(' + ');
-    if (r.values.reviewModel) return PLAIN_MODEL_DISPLAY[r.values.reviewModel] || M.entryChoiceText('reviewModel', r.values.reviewModel);
-    if (r.values.entryModel) return PLAIN_MODEL_DISPLAY[r.values.entryModel] || M.entryChoiceText('entryModel', r.values.entryModel);
-    return '';
-  }
-  function displayValue(name, value) {
-    if ((name === 'time' || /(?:Time|FormedTime|RetestTime)$/.test(name)) && value) return time(value);
-    if (name === 'tradeCategory' && CATEGORY_DISPLAY[value]) return CATEGORY_DISPLAY[value];
-    if (name === 'adherence' && ADHERENCE_DISPLAY[value]) return ADHERENCE_DISPLAY[value];
-    if (name === 'quality' && QUALITY_DISPLAY[value]) return QUALITY_DISPLAY[value];
-    if (name === 'mistake' && value) return plainMistakeText(value);
-    if (name === 'entryLocation' && value) {
-      if (Array.isArray(value)) return value.map(v => PLAIN_LOCATION_DISPLAY[v] || M.entryChoiceText(name, v)).join(' + ');
-      return PLAIN_LOCATION_DISPLAY[value] || M.entryChoiceText(name, value);
-    }
-    if (['entryModel', 'reviewModel', 'entryMethods', 'reviewModels', 'entryConditions'].includes(name) && value !== null && value !== undefined && value !== '') {
-      const map = name === 'entryConditions' ? PLAIN_SIGNAL_DISPLAY : name === 'entryMethods' ? PLAIN_EXECUTION_DISPLAY : PLAIN_MODEL_DISPLAY;
-      if (Array.isArray(value)) return value.map(v => map[v] || PLAIN_MODEL_DISPLAY[v] || M.entryChoiceText(name, v)).join(' + ');
-      return map[value] || PLAIN_MODEL_DISPLAY[value] || M.entryChoiceText(name, value);
-    }
-    if (M.ENTRY_LABELS[name]?.[value]) return M.ENTRY_LABELS[name][value];
-    if (Array.isArray(value)) return value.map(v => displayValue(name, v)).join(' + ');
-    if (value === null || value === undefined || value === '') return '未记录';
-    const radio = flatControls().find(c => c.name === name && c.type === 'radio' && c.value === String(value));
-    if (radio) return radio.closest('label').querySelector('span')?.textContent || String(value);
-    const control = flatControls().find(c => c.name === name && c.tagName === 'SELECT');
-    return control ? [...control.options].find(o => o.value === String(value))?.textContent || String(value) : String(value);
-  }
-
-  function appendFacts(parent, title, items) {
-    const filtered = items.filter(([, v]) => v !== undefined && v !== null && v !== '' && (!Array.isArray(v) || v.length)); if (!filtered.length) return;
-    const section = el('section', 'card-block' + (title === '真实管理时间轴' ? ' compact-timeline' : '')); section.append(el('h3', '', title)); const dl = el('dl');
-    filtered.forEach(([label, value]) => { const row = el('div', 'fact-line'); row.append(el('dt', '', label), el('dd', '', M.str(value))); row.lastChild.title = M.str(value); dl.append(row); }); section.append(dl); parent.append(section);
-  }
-
-  function renderResearch(r, s = M.summary(r)) {
-    updateObjectiveOutputs(r, s);
-    const research = s.research, actual = research.actual || {}, simulation = research.simulation || {}, account = research.account || {};
-    const brief = byId('research-summary'); brief.replaceChildren();
-    const actualR = account.netR ?? account.afterFeesR ?? s.cost.net ?? s.cost.beforeFunding;
-    const tiles = [[(account.netR ?? s.cost.net) !== null && (account.netR ?? s.cost.net) !== undefined ? '已核实全部成本净 R' : '扣成交费未含资金费 R', actualR === null ? '未知' : fmt(actualR) + 'R'], ['持仓窗口 MFE / MAE', metric(actual.mfe) + ' / ' + metric(actual.mae)], ['实际仓位收益峰值', metric(account.peak)], ['同口径浮盈回吐', metric(account.giveback)]];
-    if (!Object.keys(research).length && actualR === null) brief.append(el('p', 'hint', '导入成交或回算后，统计会显示在这里；未知项可以留空。'));
-    else for (const [title, value] of tiles) { const tile = el('div'); tile.append(el('span', '', title), el('strong', '', value)); brief.append(tile); }
-    const detail = byId('research-detail'); detail.replaceChildren();
-    for (const [title, window] of [['实际持仓窗口', actual], ['原始 SL / TP 模拟窗口', simulation]]) {
-      const block = el('section', 'research-window'); block.append(el('h3', '', title));
-      block.append(el('p', 'hint', 'MFE / MAE：' + metric(window.mfe) + ' / ' + metric(window.mae)));
-      const dl = el('div', 'research-touch-row');
-      M.LEVELS.forEach(level => {
-        const v = window.touches?.[level], state = window.touchStates?.[level];
-        dl.append(el('span', v === true ? 'touched' : '', level + 'R ' + ({ hit: '确认触达', miss: '确认未触达', unknown: '未知', not_applicable: '不适用', observing: '仍在观察' }[state] || (v === true ? '确认触达' : v === false ? '确认未触达' : '未知'))));
-      });
-      block.append(dl);
-      appendFacts(block, '来源与完整性', [['行情来源', window.source || '未知'], ['行情周期', window.timeframe || '未知'], ['完整性', window.completeness || '未知'], ['起点 / 终点', time(window.startTime) + ' / ' + time(window.endTime)], ['模拟结局', window.outcome || '']]);
-      detail.append(block);
-    }
-    appendFacts(detail, '成本与实际 R', [['已记录 R 成本口径', displayValue('rBasis', r.values.rBasis)], ['核验结果', s.cost.basis], ['自动扣成交费未含资金费 R', s.cost.beforeFunding === null ? '未知' : fmt(s.cost.beforeFunding) + 'R'], ['自动核实全部成本净 R', s.cost.net === null ? '未知' : fmt(s.cost.net) + 'R'], ['仓位峰值 / 回吐成本口径', account.costBasis || '未知']]);
-    const rText = v => v === null || v === undefined ? '未知' : fmt(v) + 'R', a = research.automatic || {}, poi = research.poiTouches || {}, retention = account.retentionPercentBounds;
-    appendFacts(detail, '自动计算', [['持仓时间', a.holdingMs === null || a.holdingMs === undefined ? '未知' : fmt(a.holdingMs / 60000) + ' 分钟'], ['加权开仓 / 平仓', fmt(a.weightedEntry) + ' / ' + fmt(a.weightedExit)], ['毛 R', rText(account.grossR)], ['资金费账单', r.provenance.funding?.allCostsKnown ? '已核实' : r.provenance.funding?.note || '未知'], ['多档目标加权 RR', rText(a.weightedTargetRR)], ['ATR / 止损 ATR 倍数', price(a.atr) + ' / ' + fmt(a.slAtrMultiple) + '（' + (a.atrTF || '1H') + '，前14根 TR 简单均值）'], ['利润保留比例', retention?.[0] === null || !retention ? '未知' : (retention[0] === retention[1] ? fmt(retention[0]) : retention.map(fmt).join('～')) + '%'], ['POI 实际回踩', poi.count !== null && poi.count !== undefined ? poi.count + ' 次' : poi.reason || '未知'], ['交易时是否关注回踩', displayValue('poiAttention', r.values.poiAttention)], ['实际管理相对固定计划的毛 R 差', rText(research.managementComparison?.grossRDifference)]]);
-    appendFacts(detail, '分批止盈研究（毛 R，不是执行规则）', Object.entries(research.schemes || {}).map(([key, value]) => [({ noPartial: '不分批止盈', at15R40: '1.5R 减仓40%', at2RThird: '2R 减仓1/3', at2R40: '2R 减仓40%' })[key], rText(value.grossR) + ' · ' + (value.outcome || '未知') + (value.reason ? ' · ' + value.reason : '')]));
-    for (const effect of research.management || []) {
-      const ref = effect.reference; if (!ref) continue;
-      const candle = c => time(M.bjTime(c.time)) + ' · ' + [c.open, c.high, c.low, c.close].map(price).join(' / '), pair = (key, suffix = '') => fmt(ref.same[key]) + ' / ' + fmt(ref.opposite[key]) + suffix;
-      appendFacts(detail, '事件力度研究 · ' + effect.id, [['同向参考 OHLC', candle(ref.forward)], ['反向信号 OHLC', candle(ref.reverse)], ['共同归一化分母', ref.normalizationPrice], ['完整振幅（同向 / 反向）', pair('rangePercent', '%')], ['方向实体幅度', pair('bodyMovePercent', '%')], ['实体占比', pair('bodyPercent', '%')], ['收盘位置（Low=0 / High=100）', pair('closePosition', '%')], ['振幅 ATR 倍数', pair('rangeAtrMultiple')], ['实体 ATR 倍数', pair('bodyAtrMultiple')], ['相对振幅 / 实体比', fmt(ref.relativeRange) + ' / ' + fmt(ref.directionalOffset)], ['原参考实体已回撤', fmt(ref.referenceBodyRetracedFraction * 100) + '%']]);
-    }
-    const raw = el('details', 'extras'); raw.append(el('summary', '', '查看导入的完整回算结构与来源')); const pre = el('pre', 'json-preview', JSON.stringify(research, null, 2)); raw.append(pre); detail.append(raw);
-  }
+  function entryModelSummaryText(r) { return CARD.entryModelSummaryText(r, cardCtx()); }
+  function displayValue(name, value) { return CARD.displayValue(name, value, cardCtx()); }
+  function appendFacts(parent, title, items) { return CARD.appendFacts(parent, title, items, cardCtx()); }
+  function renderResearch(r, s = M.summary(r)) { return CARD.renderResearch(r, s, cardCtx()); }
 
   const visited = [];
   function jumpToTrade(tradeId, customMessage, back = false) {
@@ -2130,212 +1243,18 @@
   }
 
   function renderSummaryDashboard() {
-    const box = byId('summary-dashboard');
-    if (!box) return;
-    box.replaceChildren();
-
-    const header = el('div', 'summary-top');
-    const titleWrap = el('div');
-    titleWrap.append(el('h2', '', '复盘小结与错题本'), el('p', 'hint', '按自评统计，AI 测评单独对照。历史已确认的评级沿用原记录。'));
-    const scopeBar = el('div', 'scope-pills');
-    for (const [key, label] of [['all', '全部交易'], ['recent10', '最近 10 笔'], ['recent20', '最近 20 笔'], ['rated', '只看已评级']]) {
-      const btn = el('button', 'scope-pill', label);
-      btn.type = 'button'; btn.setAttribute('aria-pressed', String(summaryScope === key));
-      btn.onclick = () => { summaryScope = key; renderSummaryDashboard(); };
-      scopeBar.append(btn);
-    }
-    header.append(titleWrap, scopeBar);
-    box.append(header);
-
-    if (!catalog.length) {
-      box.append(el('p', 'empty-state', catalogLabel));
-      return;
-    }
-    const stats = computeReviewInsights(catalog, { scope: summaryScope });
-
-    const kpis = el('div', 'summary-kpis');
-    const goodPct = stats.goodRate === null ? '待评级' : fmt(stats.goodRate * 100) + '%';
-    const adhPct = stats.adherenceRate === null ? '暂未记录' : fmt(stats.adherenceRate * 100) + '%';
-    const totalRText = stats.totalR === null ? '未知' : (stats.totalR > 0 ? '+' : '') + fmt(stats.totalR) + 'R';
-    for (const [title, val, sub, cls] of [
-      ['好交易占比（四象限）', goodPct, `好交易 ${stats.goodCount} · 坏交易 ${stats.badCount} · 保本 BE ${stats.beCount}（不计入四象限分母）`, stats.goodRate !== null ? 'is-accent' : ''],
-      ['复盘进度', stats.reviewedCount + ' / ' + stats.total, `待复盘 ${stats.pendingCount} · 其中待补充 ${stats.needsInfoCount}`],
-      ['按计划执行', adhPct, stats.adherenceCount ? ('完全按计划 ' + stats.followedCount + ' / ' + stats.adherenceCount + ' 笔') : '写复盘时点选“是否按计划”即可统计', ''],
-      ['已知实际 R 合计', totalRText, stats.knownRCount + ' 笔有实际 R' + (stats.avgR !== null ? '（均 ' + (stats.avgR > 0 ? '+' : '') + fmt(stats.avgR) + 'R）' : ''), stats.totalR > 0 ? 'is-win' : stats.totalR < 0 ? 'is-loss' : '']
-    ]) {
-      const card = el('div', 'summary-kpi-card');
-      card.append(el('span', 'kpi-label', title), el('strong', 'kpi-value ' + cls, val), el('small', 'kpi-sub', sub));
-      kpis.append(card);
-    }
-    box.append(kpis);
-
-    // 4-quadrant quality breakdown + separate BE breakdown
-    if (stats.ratedCount > 0 || stats.beCount > 0) {
-      const qPanel = el('section', 'summary-panel quadrant-panel');
-      qPanel.append(el('h3', '', `好 / 坏交易分布（四象限共 ${stats.ratedCount} 笔；保本 BE 另计 ${stats.beCount} 笔）`));
-      if (stats.ratedCount > 0) {
-        const bar = el('div', 'quadrant-bar'), legend = el('div', 'quadrant-legend');
-        for (const [key, label, cls] of [
-          ['Good Win', '好交易 · 赚了', 'q-gw'],
-          ['Good Loss', '好交易 · 亏了', 'q-gl'],
-          ['Bad Win', '坏交易 · 赚了', 'q-bw'],
-          ['Bad Loss', '坏交易 · 亏了', 'q-bl']
-        ]) {
-          const cnt = stats.qualityBreakdown[key] || 0;
-          if (cnt > 0) {
-            const seg = el('div', 'quadrant-seg ' + cls);
-            seg.style.width = (cnt / stats.ratedCount * 100) + '%';
-            seg.title = label + ' ' + cnt + ' 笔';
-            bar.append(seg);
-          }
-          const item = el('span', 'quadrant-item ' + cls);
-          item.append(el('i', 'q-dot'), el('span', '', label + ' ' + cnt + ' 笔'));
-          legend.append(item);
-        }
-        qPanel.append(bar, legend);
-      }
-      if (stats.beCount > 0) {
-        const beLine = el('div', 'quadrant-legend mt-xs');
-        for (const [key, label, cls] of [['Good BE', '好交易 · 保本 (Good BE)', 'q-gbe'], ['Bad BE', '坏交易 · 保本 (Bad BE)', 'q-bbe']]) {
-          const item = el('span', 'quadrant-item ' + cls);
-          item.append(el('i', 'q-dot'), el('span', '', label + ' ' + (stats.beBreakdown[key] || 0) + ' 笔'));
-          beLine.append(item);
-        }
-        qPanel.append(beLine);
-      }
-      box.append(qPanel);
-    }
-
-    function tradeLinks(trades) {
-      const links = el('div','trade-jumps');
-      for (const t of trades.slice(0,5)) {
-        const b = el('button','trade-jump',t.symbol.replace('/USDT','') + ' ' + t.entryTime.slice(5,10) + (t.actualR == null ? '' : ' (' + fmt(t.actualR) + 'R)'));
-        b.type = 'button';
-        b.onclick = () => jumpToTrade(t.tradeId);
-        links.append(b);
-      }
-      return links;
-    }
-    const board = el('div','summary-board');
-    for (const [title, items, good] of [['做对的事',stats.topStrengths,true],['主要问题',stats.topMistakes,false]]) {
-      const col = el('section','summary-panel');
-      col.append(el('h3','',title));
-      const d = stats.dedupedMistakeSummary;
-      if (!good && d.tradeCount) col.append(el('p','compare-footnote', '涉及 ' + d.tradeCount + ' 笔交易' +
-        (d.knownRCount ? '，其中 ' + d.knownRCount + ' 笔实际 R 合计 ' + fmt(d.totalR) + 'R' : '')));
-      if (!items.length) col.append(el('p','empty-state','暂无记录'));
-      for (const item of items.slice(0,8)) {
-        const row = el('div','insight-row'), head = el('div','insight-head');
-        head.append(el('strong','',item.label),el('span',good ? 'insight-count' : 'insight-count bad-count',item.count + ' 次'));
-        const bar = el('div','insight-bar'), fill = el('div',good ? 'insight-fill good-fill' : 'insight-fill bad-fill');
-        fill.style.width = Math.max(8,Math.round(item.count / items[0].count * 100)) + '%';
-        bar.append(fill);
-        row.append(head,bar,tradeLinks(item.trades));
-        col.append(row);
-      }
-      board.append(col);
-    }
-    box.append(board);
-
-    const buildCompareCard = (title, rows, emptyHint) => {
-      const sec = el('section', 'summary-panel');
-      sec.append(el('h3', '', title));
-      const untagged = rows.find(r => r.key === '未标注' || r.key === 'none');
-      const activeRows = rows.filter(r => r.key !== '未标注' && r.key !== 'none' && r.count > 0);
-      if (!activeRows.length) {
-        sec.append(el('p', 'empty-state', emptyHint));
-        if (untagged && untagged.count > 0) sec.append(el('p', 'compare-footnote', '当前有 ' + untagged.count + ' 笔暂未标注此项。'));
-        return sec;
-      }
-      const list = el('div', 'compare-list');
-      for (const row of activeRows) {
-        const line = el('div', 'compare-row');
-        line.append(el('strong', 'compare-name', row.label));
-        const metrics = el('div', 'compare-metrics');
-        metrics.append(el('span', 'metric-pill', row.count + ' 笔'));
-        if (row.goodRate !== null) metrics.append(el('span', 'metric-pill is-accent', '好交易 ' + fmt(row.goodRate * 100) + '% (' + row.goodCount + '/' + row.ratedCount + ')'));
-        if (row.knownRCount > 0) {
-          const rCls = row.totalR > 0 ? 'is-win' : row.totalR < 0 ? 'is-loss' : '';
-          metrics.append(el('span', 'metric-pill ' + rCls, '平均 ' + fmt(row.avgR) + 'R · ' + row.knownRCount + ' 笔'));
-        }
-        if (row.knownRCount < 10) {
-          metrics.append(el('span', 'metric-pill', '样本<10不排名'));
-        }
-        line.append(metrics);
-        if (row.trades) line.append(tradeLinks(row.trades));
-        list.append(line);
-      }
-      sec.append(list);
-      if (untagged && untagged.count > 0) sec.append(el('p', 'compare-footnote', '另有 ' + untagged.count + ' 笔暂未标注此项（未计入对比）。'));
-      return sec;
-    };
-
-    if (stats.patternStats.length) {
-      const patterns = buildCompareCard('入场组合 · 已平仓，均值只计已知净 R', stats.patternStats);
-      if (stats.pullbackStats.length) {
-        const detail = el('details','mt-sm');
-        detail.append(el('summary','','按回调位置细分'), buildCompareCard('已标注回调',stats.pullbackStats));
-        patterns.append(detail);
-      }
-      board.before(patterns);
-    }
-    box.append(buildCompareCard('分析方式', stats.entryModelStats, '暂无记录'));
-    const alignSec = buildCompareCard('趋势与价格区间', stats.alignmentStats, '暂无记录');
-    if (stats.alignmentUntaggedCount > 0 && !alignSec.querySelector('.compare-footnote')) {
-      alignSec.append(el('p', 'compare-footnote', '另有 ' + stats.alignmentUntaggedCount + ' 笔暂未标注趋势背景或价格区间（未计入对比）。'));
-    }
-    box.append(alignSec);
-    const compareGrid = el('div', 'summary-compare-grid');
-    compareGrid.append(
-      buildCompareCard('入场依据对比 · 仅含已标注依据的新版平仓记录', stats.basisStats, '暂时没有标注入场依据的新版平仓记录。'),
-      buildCompareCard('入场方式对比', stats.executionStats, '选择入场方式后可对比各组的平均 R。')
-    );
-    box.append(compareGrid, el('p','compare-footnote','未选仅表示没有勾选该依据。各组平均 R 只计已知实际 R，资金费缺失时可能使用扣手续费后的 R。'));
-
-    // Optional V3 research studies (collapsible)
-    const researchWrap = el('details', 'summary-panel');
-    researchWrap.append(el('summary', 'sub-drawer-summary', '进阶研究统计（自评与 AI 评级差异 / 管理偏差 / 反向 Sweep / 固定 SLTP 对照 / DOL 后风险）'));
-    const researchBody = el('div', 'mt-sm');
-    const diff = stats.evaluationDiffStats;
-    const fva = stats.fixedVsActualStats;
-    const defBal = stats.defenseBalanceStats;
-    const postDol = stats.postDolRiskStats;
-    const researchGrid = el('div', 'compare-list');
-    researchGrid.append(
-      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '1. 自评与 AI 评级分歧'), el('span', 'metric-pill', `${diff.selfVsAiDiffCount} / ${diff.selfVsAiTotal}`)); return row; })(),
-      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '2. 待验证研究假设 & 重复管理偏差'), el('span', 'metric-pill', `研究假设 ${stats.researchHypotheses.length} 类 · 管理偏差 ${stats.managementBiasStats.length} 类`)); return row; })(),
-      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '3. 过度防御 vs 防御不足'), el('span', 'metric-pill', `过度防御 ${defBal.overDefense.tradeCount} 笔（${defBal.overDefense.totalR === null ? 'R未知' : fmt(defBal.overDefense.totalR) + 'R'}） · 防御不足 ${defBal.underDefense.tradeCount} 笔（${defBal.underDefense.totalR === null ? 'R未知' : fmt(defBal.underDefense.totalR) + 'R'}）`)); return row; })(),
-      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '4. 实际持仓窗口 vs 反事实固定 SL/TP 窗口（独立统计）'), el('span', 'metric-pill', `实际已知 ${fva.actualKnownCount} 笔 · 模拟已解 ${fva.fixedResolvedCount} 笔 · 同样本对照 ${fva.bothCompareCount} 笔（均毛R 实际 ${fva.actualAvgGrossR === null ? '未知' : fmt(fva.actualAvgGrossR) + 'R'} vs 固定 ${fva.fixedAvgGrossR === null ? '未知' : fmt(fva.fixedAvgGrossR) + 'R'}）`)); return row; })(),
-      (() => { const row = el('div', 'compare-row'); row.append(el('strong', 'compare-name', '5. 近期 DOL 兑现后的反向风险表现'), el('span', 'metric-pill', `共 ${postDol.totalEvents} 条信号（仅观察 ${postDol.warningOnlyCount} · 减仓 ${postDol.exitCount} · 移损 ${postDol.adjustCount}）`)); return row; })()
-    );
-    researchBody.append(researchGrid);
-    if (stats.reverseSignalStats.length) {
-      researchBody.append(buildCompareCard('6. 反向 Sweep 质量 × 实际管理决策', stats.reverseSignalStats.map(x => ({ ...x, label: x.key })), '暂无反向风险信号样本。'));
-    }
-    researchWrap.append(researchBody);
-    box.append(researchWrap);
-
-    // "Next Action" checklist
-    const actionSec = el('section', 'summary-panel');
-    actionSec.append(el('h3', '', '「下次只改一件事」行动清单（开单前扫一眼）'));
-    if (!stats.nextActions.length) {
-      actionSec.append(el('p', 'empty-state', '暂无已记录的“下次只改一件事”。每笔写完复盘留一句具体改进动作，开单前看一眼最管用。'));
-    } else {
-      const list = el('div', 'next-action-list');
-      for (const item of stats.nextActions.slice(0, 20)) {
-        const card = el('div', 'next-action-item');
-        const meta = el('div', 'next-action-meta');
-        const dateStr = item.entryTime ? item.entryTime.slice(0, 10) : '日期未知';
-        meta.append(el('span', '', dateStr + ' · ' + item.symbol + ' ' + (item.direction === 'Long' ? '做多' : item.direction === 'Short' ? '做空' : '')));
-        if (item.quality) meta.append(el('span', 'quality-badge', QUALITY_DISPLAY[item.quality] || item.quality));
-        const jump = el('button', 'trade-jump', '查看这笔'); jump.type = 'button'; jump.onclick = () => jumpToTrade(item.tradeId);
-        meta.append(jump);
-        card.append(meta, el('p', '', item.text));
-        list.append(card);
-      }
-      actionSec.append(list);
-    }
-    box.append(actionSec);
+    INS.renderSummaryDashboard({
+      box: byId('summary-dashboard'),
+      catalog,
+      catalogLabel,
+      summaryScope,
+      setSummaryScope: next => { summaryScope = next; renderSummaryDashboard(); },
+      summaryTab,
+      setSummaryTab: next => { summaryTab = next; renderSummaryDashboard(); },
+      jumpToTrade,
+      fmt,
+      el
+    });
   }
 
   function formatCandidatePrice(raw) {
@@ -2528,6 +1447,7 @@
     syncZonePills(v);
     syncTimeframeControls(v);
     syncFrameworkVisibility(r);
+    syncOtherInputs(r);
     renderAiReviewSection(r);
     const s = M.summary(r), risk = s.risk;
     renderIssues(s.warnings);
@@ -2592,6 +1512,15 @@
         moreSel.value = useMore ? e.reason : '';
         moreSel.classList.toggle('is-active', useMore);
       }
+      for (const [src, other] of [['reason', 'otherReason'], ['signalType', 'otherSignalType'], ['actualAction', 'otherActualAction']]) {
+        const otherWrap = row.querySelector(`.other-inline-field[data-other-for="${src}"]`);
+        if (otherWrap) {
+          const active = e[src] === '其他';
+          const hasText = Boolean(String(e[other] || '').trim());
+          otherWrap.hidden = !(active || hasText);
+          otherWrap.classList.toggle('is-orphan', !active && hasText);
+        }
+      }
       row.querySelector('[data-event-output]').textContent = e.kind === 'add'
         ? (st.valid ? '本次加仓 +' + qty(e.quantity) + ' · 加仓后总持仓 ' + qty(st.remaining) : '等待可靠执行时间、数量与仓位记录。')
         : (st.valid ? '占初始 ' + fmt(st.initialPercent) + '% · 占当时剩余 ' + fmt(st.remainingPercent) + '% · 推算剩余 ' + qty(st.remaining) : e.kind === 'warning' ? '仅风险警告：不计作成交或退出。' : '比例等待可靠执行时间、数量与仓位记录。');
@@ -2628,128 +1557,8 @@
     if (mode === 'card') renderCard(r);
   }
 
-  function renderCard(r) {
-    const v = r.values, s = M.summary(r), card = byId('review-card'); card.replaceChildren();
-    const head = el('header', 'card-head'), title = el('div'); title.append(el('div', 'card-overline', 'TRADING REVIEW / 单笔复盘'), el('h2', '', (v.symbol === 'other' ? M.str(v.customSymbol) : M.str(v.symbol)) + ' · ' + (v.direction === 'Long' ? '做多' : v.direction === 'Short' ? '做空' : M.str(v.direction))));
-    const side = el('div', 'card-side'); side.append(el('strong', '', M.str(v.exchange)), el('span', 'card-status', displayValue('status', v.status)));
-    if (v.entryTime) side.append(el('div', '', '开仓 ' + v.entryTime.replace('T', ' ')));
-    if (v.exitTime) side.append(el('div', '', '清仓 ' + v.exitTime.replace('T', ' ')));
-    side.append(el('div', '', r.tradeId)); head.append(title, side); card.append(head);
-    const prices = el('div', 'card-price-grid'); for (const [label, value] of [['实际入场', M.noFill(v) ? null : v.entry], ['原始止损 SL', v.initialSL], ['原始目标 TP', v.initialTP], ['实际出场', M.noFill(v) ? null : v.exit]]) { const div = el('div', 'price-item'); div.append(el('span', '', label), el('b', value === null || value === '' ? 'unrecorded' : '', price(value))); prices.append(div); } card.append(prices);
-    const meta = el('div', 'card-meta'); meta.append(el('span', '', 'SL 来源：' + displayValue('slEvidence', v.slEvidence)), el('span', '', '首单数量：' + M.str(M.noFill(v) ? null : v.quantity)), el('span', '', '原始 1R 风险：' + (s.risk.initialRisk === null ? '未确认' : price(s.risk.initialRisk) + ' USDT'))); card.append(meta);
-    if (!fullCard) { renderCompactCard(r, card, s); return; }
-    const grid = el('div', 'card-plan-grid');
-    appendFacts(grid, '入场计划与依据', [['交易类型', displayValue('tradeCategory', v.tradeCategory)], ['怎么进场的', entryModelSummaryText(r)], ['进场方式组合', displayValue('entryMethods', M.entrySelections(r, 'entryMethods'))], ['入场条件', displayValue('entryConditions', M.entrySelections(r, 'entryConditions'))], ['参考位置', displayValue('entryLocation', v.entryLocation)], ['具体规则与顺序', v.entryRuleNotes], ['方向 / POI / 执行周期', [v.biasTF?.join('+'), v.poiTF?.join('+'), v.executionTF?.join('+')].filter(Boolean).join(' / ')], ['实际下单', M.noFill(v) ? '未成交' : displayValue('orderType', v.orderType)], ['入场理由', v.thesis]]);
-    const optionalNames = ['plannedEntry', 'tpEvidence', 'slType', 'movedSL', 'stopFillPrice', 'atr', 'atrTF', 'atrPeriod', 'riskEvidenceNote', 'poiFormedTime', 'poiTouches', 'poiLow', 'poiHigh', 'poiRetestTime', 'sameDisplacement', 'oppositeDisplacement', 'displacementTF', 'breakLevel', 'closeConfirmation', 'logicNotes', 'positionRemainder'];
-    appendFacts(grid, '补充与结构字段', optionalNames.filter(k => v[k] !== '' && v[k] !== null && v[k] !== undefined).map(k => [M.labelMap[k] || k, displayValue(k, v[k])]));
-    card.append(grid);
-    if (r.targets.length) appendFacts(card, '原始目标', r.targets.map((t, i) => ['TP' + (i + 1), price(t.price) + (t.percent ? ' · ' + fmt(t.percent) + '%' : '') + ' · ' + displayValue('tpEvidence', t.evidence)]));
-    if (r.riskLegs.length) appendFacts(card, '逐腿建仓', r.riskLegs.map((l, i) => ['建仓 ' + (i + 1), time(l.time) + ' · Entry ' + price(l.entry) + ' · SL ' + price(l.sl) + ' · 数量 ' + qty(l.quantity)]));
-    if (r.events.length && !M.noFill(v)) {
-      const section = el('section', 'card-events'); section.append(el('h3', '', '持仓管理事件'));
-      r.events.forEach((e, i) => {
-        const st = s.events[i], p = el('p', 'card-optional'), kind = options(M.EVENT[0].options).find(([val]) => val === e.kind)?.[1] || '未分类事件';
-        let line = (i + 1) + '. ' + kind + (e.reason ? ' · ' + e.reason : '') + '；风险信号 ' + time(e.signalTime) + ' → 实际执行 ' + time(e.executionTime);
-        if (e.price || e.quantity) line += '；价格 ' + price(e.price) + ' / 数量 ' + qty(e.quantity);
-        if (st.valid) line += '；占初始 ' + fmt(st.initialPercent) + '%，占当时剩余 ' + fmt(st.remainingPercent) + '%，余 ' + qty(st.remaining);
-        if (e.note) line += '；' + e.note; p.textContent = line; section.append(p);
-      }); card.append(section);
-    }
-    const actual = s.research.actual || {}, account = s.research.account || {}, result = el('div', 'card-result-grid');
-    const automaticR = s.cost.net ?? s.cost.beforeFunding;
-    const results = [[M.n(v.actualR) !== null ? '已记录实际 R' : '自动实际 R', M.noFill(v) ? '不适用' : M.n(v.actualR) !== null ? fmt(v.actualR) + 'R' : automaticR === null ? '未确认' : fmt(automaticR) + 'R'], ['成本口径', s.cost.basis === '成本未核实' ? s.cost.basis : displayValue('rBasis', s.cost.basis)], ['最高浮盈 / 浮亏', metric(actual.mfe) + ' / ' + metric(actual.mae)], ['这笔单算什么', displayValue('quality', v.quality)]];
-    for (const [label, value] of results) { const item = el('div', 'result-item'); item.append(el('span', '', label), el('b', '', value)); result.append(item); } card.append(result);
-    if (account.peak?.state && account.peak.state !== 'unknown') appendFacts(card, '仓位收益研究', [['峰值 / 同口径回吐', metric(account.peak) + ' / ' + metric(account.giveback) + ' · ' + M.str(account.costBasis)]]);
-    appendFacts(card, '已记录补充', [['手动补录', supplementText(r)], ['持仓管理', r.extensions?.daily?.actionsTaken?.join('、')], ['是否按计划', displayValue('adherence', v.adherence)], ['该不该做', v.shouldTake], ['管理补充', v.managementNotes]]);
-    renderResearch(r,s);
-    const study = byId('research-detail').cloneNode(true); study.removeAttribute('id'); study.querySelectorAll('pre').forEach(p => p.closest('details').remove()); card.append(study);
-    const review = el('div', 'review-lines');
-    const ev = M.effectiveEvaluation(r);
-    for (const [label, value, cls] of [
-      ['AI 评级', r.extensions?.aiReview?.quality ? displayValue('quality', r.extensions.aiReview.quality) : '', ''],
-      ['我的原始自评', v.quality ? (displayValue('quality', v.quality) + (v.adherence ? ' · ' + displayValue('adherence', v.adherence) : '')) : '', ''],
-      ['做得好的地方', ev.didWell || v.didWell, ''],
-      ['踩的坑', [plainMistakeText(ev.mistake || v.mistake), ev.cause || v.cause].filter(Boolean).join(' · '), ''],
-      ['心态干扰', (ev.psychology?.length ? ev.psychology : v.psychology)?.join(' + '), ''],
-      ['管理研究标签', (ev.managementIssues?.length ? ev.managementIssues : v.managementIssues)?.join(' + '), ''],
-      ['评级依据', ev.qualityBasis || v.qualityBasis, ''],
-      ['下次只改一件事', ev.nextAction || v.nextAction, 'next']
-    ]) {
-      if (!value && cls !== 'next') continue; const line = el('div', 'review-line ' + cls); line.append(el('b', '', label), el('p', '', value || '未记录')); review.append(line);
-    }
-    card.append(review);
-    const g = r.extensions?.gdocArchive;
-    if (g && g.status) {
-      appendFacts(card, 'Google Docs 归档状态', [['归档状态', M.ARCHIVE_STATUS_DISPLAY[g.status] || g.status], ['归档日期', g.archivedDate || '未记录'], ['图片核验', `${M.n(g.embeddedImages) ?? 0} / ${M.n(g.expectedImages) ?? (r.extensions?.screenshots?.length || 0)} 张` + (g.verified ? ' · 已核验' : ' · 未核验')]]);
-    }
-    const alerts = s.warnings.filter(w => issueLevel(w) === 'warning'); if (alerts.length) { const list = el('ul', 'card-alert'); alerts.forEach(w => list.append(el('li', '', w))); card.append(list); }
-    const foot = el('footer', 'card-foot'); foot.append(el('span', '', '北京时间 UTC+8 · 未知保留未知'), el('span', '', '整理于 ' + generatedAt)); card.append(foot);
-  }
-
-  function renderCompactCard(r, card, s) {
-    const v = r.values, a = s.research.actual || {}, c = s.research.account || {}, actual = c.netR ?? c.afterFeesR ?? s.cost.net ?? s.cost.beforeFunding;
-    const ev = M.effectiveEvaluation(r), g = r.extensions?.gdocArchive;
-    const locs = Array.isArray(v.entryLocation) && v.entryLocation.length ? v.entryLocation.map(x => PLAIN_LOCATION_DISPLAY[x] || x).join(' + ') : '';
-    const zones = Array.isArray(v.poi) ? v.poi.filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x]).join(' + ') : '';
-    const sigs = M.entrySelections(r, 'entryConditions').map(x => PLAIN_SIGNAL_DISPLAY[x] || M.entryChoiceText('entryConditions', x)).join(' + ');
-    const methods = M.entrySelections(r, 'entryMethods').map(x => PLAIN_EXECUTION_DISPLAY[x] || M.entryChoiceText('entryMethods', x)).join(' + ');
-    const bias = (v.biasTF || []).join('/'), exec = (v.executionTF || []).join('/');
-    const models = M.entrySelections(r, 'reviewModels');
-    const isSingleTf = (models.includes('Single TF') || models.includes('直接小周期做')) && !models.includes('HTF POI');
-    const tfText = isSingleTf ? exec : bias && exec ? bias + ' → ' + exec : (exec || bias);
-    const fwText = entryModelSummaryText(r);
-    const htfSummary = [BIAS_DISPLAY[v.htfBias] || '', zones, locs].filter(Boolean).join(' · ');
-    appendFacts(card, '① 技术分析', [
-      ['分析方式', fwText ? (tfText ? fwText + '（' + tfText + '）' : fwText) : tfText],
-      [isSingleTf ? '趋势与关键位' : '大周期判断', htfSummary],
-      ['原始目标 DOL', v.originalDOL],
-      [isSingleTf ? '盘面情况' : '大周期描述', v.originalPlan],
-      [r.extensions?.daily?.basisRecorded ? '入场依据' : isSingleTf ? '盘面反应' : '小周期反应', sigs],
-      [isSingleTf ? '补充说明' : '小周期描述', v.logicNotes]
-    ]);
-    appendFacts(card, '② 入场与执行', [
-      ['入场方式', methods],
-      ['挂单回调参考', limitEntry(r) ? r.extensions?.daily?.pullback : ''],
-      ['持仓管理', r.extensions?.daily?.actionsTaken?.join('、')],
-      ['SL / TP 依据', [v.invalidation ? 'SL:' + v.invalidation : '', v.tpBasis ? 'TP:' + v.tpBasis : ''].filter(Boolean).join(' ｜ ')],
-      ['入场补充', v.thesis]
-    ]);
-    const timelineRows = [];
-    if (!M.noFill(v) && v.entryTime) timelineRows.push([v.entryTime.slice(5, 16).replace('T', ' '), '开仓 · ' + qty(v.quantity) + ' @ ' + price(v.entry)]);
-    for (const e of r.events) timelineRows.push([e.executionTime ? e.executionTime.slice(5, 16).replace('T', ' ') : '风险信号', [e.kind === 'add' ? '加仓' : e.kind === 'warning' ? '风险观察' : e.kind === 'adjust' ? '调整止损' : '减仓 / 退出', e.quantity ? fmt(e.quantity) + ' @ ' + fmt(e.price) : '', e.signalStage || e.reason, e.actualAction, e.note].filter(Boolean).join(' · ')]);
-    if (timelineRows.length) appendFacts(card, '真实管理时间轴', timelineRows);
-    const results = el('div', 'card-result-grid');
-    for (const [label, value] of [[(c.netR ?? s.cost.net) !== null && (c.netR ?? s.cost.net) !== undefined ? '已核实净 R' : '扣成交费未含资金费 R', actual === null ? '未知' : (actual > 0 ? '+' : '') + fmt(actual) + 'R'], ['最高浮盈 / 浮亏', metric(a.mfe) + ' / ' + metric(a.mae)], ['收益峰值 / 回吐', metric(c.peak) + ' / ' + metric(c.giveback)], [ev.tier === 'final' ? '历史评级' : '自评评级', ev.quality ? displayValue('quality', ev.quality) : '未判定']]) {
-      const item = el('div', 'result-item'); item.append(el('span', '', label), el('b', '', value)); results.append(item);
-    }
-    card.append(results);
-    const review = el('div', 'review-lines');
-    for (const [label, value, cls] of [
-      ['是否按计划', ev.adherence ? displayValue('adherence', ev.adherence) : '', ''],
-      ['做得好的地方', ev.didWell, ''],
-      ['踩的坑', [plainMistakeText(ev.mistake), ev.cause].filter(Boolean).join(' · '), ''],
-      ['心态干扰', ev.psychology?.join(' + '), ''],
-      ['下次只改一件事', ev.nextAction, 'next']
-    ]) {
-      if (!value && cls !== 'next') continue;
-      const line = el('div', 'review-line ' + cls); line.append(el('b', '', label), el('p', '', value || '未记录')); review.append(line);
-    }
-    card.append(review);
-    const ai = r.extensions?.aiReview;
-    if (ai && typeof ai === 'object' && Object.keys(ai).length) {
-      appendFacts(card, 'B. AI 独立评测', [
-        ['AI 评级', ai.quality ? displayValue('quality', ai.quality) : ''],
-        ['是否按计划', ai.adherence ? displayValue('adherence', ai.adherence) : ''],
-        ['AI 简评', ai.summary],
-        ['AI 指出的踩坑', [plainMistakeText(ai.mistake), ai.cause].filter(Boolean).join(' · ')],
-        ['AI 建议改进', ai.nextAction]
-      ]);
-    }
-    if (g?.status) {
-      appendFacts(card, '归档状态', [['状态', M.ARCHIVE_STATUS_DISPLAY[g.status] || g.status], ['原图核验', `${M.n(g.embeddedImages) ?? 0} / ${M.n(g.expectedImages) ?? (r.extensions?.screenshots?.length || 0)}`]]);
-    }
-    const foot = el('footer', 'card-foot'); foot.append(el('span', '', '北京时间 UTC+8 · 未知保留未知'), el('span', '', '整理于 ' + generatedAt)); card.append(foot);
-  }
+  function renderCard(r) { return CARD.renderCard(r, cardCtx()); }
+  function renderCompactCard(r, card, s) { return CARD.renderCompactCard(r, card, s, cardCtx()); }
 
   function setMode(next) {
     byId('more-tools').open = false;
@@ -2916,8 +1725,15 @@
       if (e) { e.userEditedKeys = e.userEditedKeys || []; if (!e.userEditedKeys.includes(field.dataset.rowField)) e.userEditedKeys.push(field.dataset.rowField); if (['sl', 'price'].includes(field.dataset.rowField) && collection !== 'events') { e.evidence = 'user'; row.querySelectorAll('[data-row-field="evidence"]').forEach(c => setControl(c, 'user')); } }
     }
     record = next;
-    const dailyOnly = Boolean(field.closest('.daily') || ['biasTF','executionTF','poi'].includes(field.name));
+    const dailyOnly = Boolean(field.closest('.daily') || ['biasTF','executionTF','poi'].includes(field.name) || OTHER_INPUT_NAMES.has(field.name));
     update(next, dailyOnly);
+    if (field.name && OTHER_FIELD_SPECS.some(s => s.sourceName === field.name)) syncOtherInputs(next, field.name);
+    if (field.dataset.rowField && ['reason', 'signalType', 'actualAction'].includes(field.dataset.rowField) && field.value === '其他') {
+      const targetWrap = field.closest('[data-row-id]')?.querySelector(`.other-inline-field[data-other-for="${field.dataset.rowField}"]`);
+      if (targetWrap) { targetWrap.hidden = false; targetWrap.querySelector('input')?.focus(); }
+    }
+    const footerStatus = byId('footer-save-status');
+    if (footerStatus) { footerStatus.textContent = '未保存修改…'; footerStatus.dataset.state = 'dirty'; }
     clearTimeout(timer);
     timer = setTimeout(save, 200);
     if (!dailyOnly) queueRecalc();
@@ -2930,9 +1746,29 @@
     input.dispatchEvent(new Event('input',{bubbles:true}));
   };
 
-  // Trade drawer & queue navigation handlers
+  // Trade drawer, outside click & desktop keyboard shortcuts
   document.addEventListener('click', e => {
     if (!e.target.closest('#more-tools')) byId('more-tools').open = false;
+    if (drawerOpen && !e.target.closest('#trade-drawer') && !e.target.closest('#toggle-trade-drawer')) setDrawerOpen(false);
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (mode === 'edit' && viewScope !== 'summary') {
+        if (save()) showToast('已保存当前草稿', 'success', { duration: 1500 });
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (drawerOpen) setDrawerOpen(false);
+      if (byId('more-tools')?.open) byId('more-tools').open = false;
+      return;
+    }
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || mode !== 'edit' || viewScope === 'summary') return;
+    if (e.key === '[' && catalog.length) byId('prev-trade')?.click();
+    else if (e.key === ']' && catalog.length) byId('next-unreviewed')?.click();
   });
   byId('toggle-trade-drawer').onclick = () => setDrawerOpen(!drawerOpen);
   document.querySelectorAll('#drawer-status-pills [data-drawer-status]').forEach(btn => {
@@ -3227,7 +2063,9 @@
   byId('screenshot-picker')?.addEventListener('change', async event => {
     const files = [...(event.target.files || [])];
     if (!files.length) return;
-    const role = byId('screenshot-role')?.value || 'Other';
+    const roleRaw = byId('screenshot-role')?.value || 'Other';
+    const otherRoleText = (byId('screenshot-other-role')?.value || '').trim();
+    const role = roleRaw === 'Other' && otherRoleText ? '其他：' + otherRoleText : roleRaw;
     const saveIdb = Boolean(byId('save-screenshot-idb')?.checked);
     const next = read();
     next.extensions = next.extensions || {};
