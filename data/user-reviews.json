@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-20T03:34:00.598Z",
+  "updatedAt": "2026-12-20T03:34:31.178Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -4499,6 +4499,7 @@
         "managementNotes": "",
         "exitReasons": [],
         "management": [],
+        "reviewState": "reviewed",
         "bias1W": "",
         "bias1D": "",
         "bias4H": "",
@@ -4532,8 +4533,10 @@
           "fillBillIds": [
             "4195198532933447681"
           ],
-          "userEditedKeys": [],
-          "reason": "",
+          "userEditedKeys": [
+            "reason"
+          ],
+          "reason": "原始SL",
           "otherReason": "",
           "signalTime": "",
           "signalTF": "",
@@ -4611,7 +4614,7 @@
           "nextAction"
         ]
       },
-      "updatedAt": "2026-12-20T03:33:59.925Z"
+      "updatedAt": "2026-12-20T03:34:30.530Z"
     }
   },
   "customTags": {
