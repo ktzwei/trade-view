@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-20T03:58:35.968Z",
+  "updatedAt": "2026-12-20T03:59:44.096Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -4698,6 +4698,7 @@
         "managementNotes": "",
         "exitReasons": [],
         "management": [],
+        "reviewState": "reviewed",
         "bias1W": "",
         "bias1D": "",
         "bias4H": "",
@@ -4849,7 +4850,7 @@
           "mistake"
         ]
       },
-      "updatedAt": "2026-12-20T03:58:35.288Z"
+      "updatedAt": "2026-12-20T03:59:42.894Z"
     }
   },
   "customTags": {
