@@ -7,7 +7,7 @@
   const INS = typeof module === 'object' && module.exports ? require('./review-template-insights.js') : root.ReviewInsights;
 
   const {
-    PLAIN_MODEL_DISPLAY, PLAIN_LOCATION_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY,
+    PLAIN_MODEL_DISPLAY, PLAIN_LOCATION_DISPLAY, PLAIN_SETUP_SIGNAL_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY,
     ZONE_DISPLAY, BIAS_DISPLAY, ADHERENCE_DISPLAY, QUALITY_DISPLAY, LEGACY_MISTAKE_MAP,
     splitTokens, isProseMistake, plainMistakeText, limitEntry, supplementText, applyDailyQuality
   } = INS;
@@ -32,7 +32,8 @@
     const mktCond = v.marketCondition || '未记录';
     const zones = (v.poi || []).filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x]).join(' + ') || '未选';
     const locations = (v.entryLocation || []).map(x => x === '其他关键位' ? withOther(PLAIN_LOCATION_DISPLAY[x] || x, daily.otherLocation) : (PLAIN_LOCATION_DISPLAY[x] || x)).join(' + ') || '未选';
-    const signalLabel = daily.basisRecorded ? '入场依据' : '盘面反应';
+    const setupSignals = (Array.isArray(daily.setupSignals) ? daily.setupSignals : []).map(x => x === 'OtherSetup' ? withOther(PLAIN_SETUP_SIGNAL_DISPLAY[x] || x, daily.otherSetupSignal) : (PLAIN_SETUP_SIGNAL_DISPLAY[x] || x)).join(' + ');
+    const signalLabel = daily.basisRecorded ? '入场触发' : '盘面反应';
     const signals = M.entrySelections(r, 'entryConditions').map(x => x === 'OtherBasis' ? withOther(PLAIN_SIGNAL_DISPLAY[x] || x, daily.otherBasis) : (PLAIN_SIGNAL_DISPLAY[x] || x)).join(' + ') || '未选';
     const methods = M.entrySelections(r, 'entryMethods').map(x => PLAIN_EXECUTION_DISPLAY[x] || x).join(' + ') || '未选';
     const targetRR = s.risk?.targets?.[0]?.actual, plannedRR = s.risk?.targets?.[0]?.planned;
@@ -71,17 +72,17 @@
       `- 时间：${M.displayTime(v.entryTime)} → ${v.exitTime ? M.displayTime(v.exitTime) : '未平仓/未知'}`,
       `- 分析方式：${frameworks}`,
       ...(direct ? [
-        `- 【直接小周期交易】执行周期 ${execTf} ｜ 趋势背景：${trend} ｜ 价格区间：${zones} ｜ 关键位置：${locations} ｜ 入场依据：${signals}`,
+        `- 【直接小周期交易】执行周期 ${execTf} ｜ 趋势背景：${trend}${setupSignals ? ` ｜ 前置观察：${setupSignals}` : ''} ｜ 价格区间：${zones} ｜ 关键位置：${locations} ｜ 入场触发：${signals}`,
         ...[v.originalPlan, v.logicNotes, ltfExtra].filter(Boolean)
       ] : isSingleTf ? [
-        `- 【单一周期 · 趋势与关键位置】周期 ${singleTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
+        `- 【单一周期 · 趋势与关键位置】周期 ${singleTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond}${setupSignals ? ` ｜ 前置观察：${setupSignals}` : ''} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
         ...(htfExtra ? [`- 【单一周期 · 区间与目标】${htfExtra}`] : []),
         `- 【单一周期 · 盘面情况描述】${v.originalPlan || '无'}`,
         `- 【单一周期 · 盘面反应与触发】周期 ${singleTf} ｜ ${signalLabel}：${signals}`,
         ...(ltfExtra ? [`- 【单一周期 · 结构与 PA 观察】${ltfExtra}`] : []),
         `- 【单一周期 · 反应补充描述】${v.logicNotes || '无'}`
       ] : [
-        `- 【大周期分析】周期 ${biasTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
+        `- 【大周期分析】周期 ${biasTf} ｜ 趋势背景：${trend} ｜ 市场环境：${mktCond}${setupSignals ? ` ｜ 前置观察：${setupSignals}` : ''} ｜ 价格区间：${zones} ｜ 关键位置：${locations}`,
         ...(htfExtra ? [`- 【大周期区间与流动性目标】${htfExtra}`] : []),
         `- 【大周期情况描述】${v.originalPlan || '无'}`,
         `- 【小周期反应】周期 ${execTf} ｜ ${signalLabel}：${signals}`,

@@ -53,8 +53,8 @@ test('both index.html and review-template.html share design-tokens.css, theme.js
   const reviewHtml = fs.readFileSync(path.join(root, 'review-template.html'), 'utf8');
 
   for (const [name, doc] of [['index.html', indexHtml], ['review-template.html', reviewHtml]]) {
-    assert.ok(doc.includes('assets/design-tokens.css?v=4.1'), name + ' missing design-tokens.css');
-    assert.ok(doc.includes('assets/theme.js?v=4.1'), name + ' missing theme.js');
+    assert.ok(doc.includes('assets/design-tokens.css?v=4.2'), name + ' missing design-tokens.css');
+    assert.ok(doc.includes('assets/theme.js?v=4.2'), name + ' missing theme.js');
     assert.ok(doc.includes('id="theme-toggle"'), name + ' missing #theme-toggle');
     assert.ok(doc.includes('data-theme="light"'), name + ' should default to light theme');
   }
@@ -148,11 +148,9 @@ test('all Other options expose inline detail inputs, persist across merge/patch,
   for (const key of ['otherReason', 'otherSignalType', 'otherActualAction']) {
     assert.ok(E.EVENT_NOTES.includes(key), 'missing ' + key + ' in E.EVENT_NOTES');
   }
-  assert.ok(reviewHtml.includes('id="screenshot-other-role"'), 'missing #screenshot-other-role');
-  const shotOtherTag = reviewHtml.match(/<input[^>]*id="screenshot-other-role"[^>]*>/)?.[0] || '';
-  assert.doesNotMatch(shotOtherTag, /\bname=/);
+  assert.doesNotMatch(reviewHtml, /id="archive-card"|id="screenshot-picker"|id="screenshot-role"|id="screenshot-other-role"/);
 
-  for (const name of ['otherLocation', 'otherBasis', 'otherPullback', 'otherInvalidation', 'otherTpBasis', 'otherExchange', 'otherInstrumentType', 'otherTradeCategory', 'otherEntrySetupModel', 'otherReviewModel']) {
+  for (const name of ['otherSetupSignal', 'otherLocation', 'otherBasis', 'otherPullback', 'otherInvalidation', 'otherTpBasis', 'otherExchange', 'otherInstrumentType', 'otherTradeCategory', 'otherEntrySetupModel', 'otherReviewModel']) {
     assert.ok(reviewJs.includes(`inputName: '${name}'`), 'missing OTHER_FIELD_SPECS entry ' + name);
   }
 
@@ -254,12 +252,45 @@ test('dashboard CSS has no cyclic vars and keeps core trade/review layout classe
   assert.match(appJs, /stroke="var\(--border-strong\)"/);
 });
 
-test('review-template.js preserves Other focus, resets screenshot Other role, reads executionTime, and flushes pending save on pull', () => {
+test('review-template.js preserves Other focus, reads executionTime, and flushes pending save on pull', () => {
   const reviewJs = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
   assert.match(reviewJs, /function update\(r = read\(\), dailyOnly = false, focusSourceName = ''\)/);
   assert.match(reviewJs, /syncOtherInputs\(r, focusSourceName\);/);
-  assert.match(reviewJs, /if \(picker\.dataset\.trade !== r\.tradeId && shotOtherInput\) shotOtherInput\.value = '';/);
-  assert.match(reviewJs, /syncShotOtherRole\(false\);/);
   assert.match(reviewJs, /const exTime = ev\.executionTime \|\| ev\.time \|\| '';/);
   assert.match(reviewJs, /async function pullUserReviews\([\s\S]*?if \(savePending\) save\(\);/);
+});
+
+test('V4.2 3-step setup/location/trigger flow persists and exports to AI prompt for multi-TF and single-TF, with fixed secondary tabs', () => {
+  const M = require('../assets/review-template-model.js');
+  const reviewHtml = fs.readFileSync(path.join(root, 'review-template.html'), 'utf8');
+  assert.ok(reviewHtml.indexOf('id="setup-signal-fields"') > 0);
+  assert.ok(reviewHtml.indexOf('id="setup-signal-fields"') < reviewHtml.indexOf('id="entry-location-fields"'));
+  assert.ok(reviewHtml.indexOf('id="entry-location-fields"') < reviewHtml.indexOf('id="entry-condition-fields"'));
+  assert.ok(reviewHtml.indexOf('id="secondary-tabs"') > 0);
+  assert.ok(reviewHtml.indexOf('id="secondary-tabs"') < reviewHtml.indexOf('id="section-4"'));
+  assert.doesNotMatch(reviewHtml, /id="archive-card"|id="screenshot-picker"|id="screenshot-list"/);
+  assert.equal(typeof INS.PLAIN_SETUP_SIGNAL_DISPLAY.Sweep, 'string');
+  assert.equal(Object.keys(INS.PLAIN_SIGNAL_DISPLAY)[0], 'Reaction');
+
+  const multi = M.normalize({
+    schema: 'trade-review', version: 2, tradeId: 'SETUP-MULTI',
+    values: { symbol: 'ETH/USDT', direction: 'Short', status: 'closed', reviewModels: ['HTF POI'], biasTF: ['4H'], executionTF: ['1H'], entryLocation: ['OTE'], entryConditions: ['Reaction'] },
+    extensions: { daily: { setupSignals: ['Sweep', 'Displacement', 'OtherSetup'], otherSetupSignal: '假突破收回', basisRecorded: true } }
+  });
+  const patch = UI.extractReviewPatch(multi);
+  const merged = UI.mergeReview(patch, M.normalize({ schema: 'trade-review', version: 2, tradeId: 'SETUP-MULTI', values: {} }));
+  assert.deepEqual(merged.extensions.daily.setupSignals, ['Sweep', 'Displacement', 'OtherSetup']);
+  assert.equal(merged.extensions.daily.otherSetupSignal, '假突破收回');
+  const multiPrompt = UI.buildAiTradePrompt(merged);
+  assert.match(multiPrompt, /大周期分析.*前置观察：流动性清扫 \+ 强势位移 \/ 大K \+ 其他（假突破收回）/);
+  assert.match(multiPrompt, /小周期反应.*入场触发：好信号 K 线/);
+
+  const single = M.normalize({
+    schema: 'trade-review', version: 2, tradeId: 'SETUP-SINGLE',
+    values: { symbol: 'BTC/USDT', direction: 'Long', status: 'closed', reviewModels: ['Single TF'], executionTF: ['4H'], entryLocation: ['OTE'], entryConditions: ['Reaction'] },
+    extensions: { daily: { setupSignals: ['Sweep'], basisRecorded: true } }
+  });
+  const singlePrompt = UI.buildAiTradePrompt(single);
+  assert.match(singlePrompt, /单一周期 · 趋势与关键位置.*前置观察：流动性清扫/);
+  assert.match(singlePrompt, /单一周期 · 盘面反应与触发.*入场触发：好信号 K 线/);
 });

@@ -715,7 +715,15 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
 #tf-toggle:hover { background: var(--accent-soft); border-color: var(--accent-border); }
 #tf-toggle::after { content: ' ⇄'; }
 
-.locations :is(#entry-location-fields, fieldset, .choices, .tag-picker) { display: contents; }
+.locations :is(#entry-location-fields, fieldset, .choices) { display: contents; }
+#htf-zone-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-right: 10px;
+  margin-right: 2px;
+  border-right: 1px solid var(--border);
+}
 .daily .choices, .locations { gap: 7px; }
 .daily .choices span, .daily .tag-pill {
   display: grid;
@@ -730,8 +738,8 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
   border-radius: 9px;
   line-height: 1.4;
 }
-.daily :where(.locations, #entry-condition-fields, #management-actions) .choices span,
-.daily :where(.locations, #entry-condition-fields, #management-actions) .tag-pill {
+.daily :where(.locations, #setup-signal-fields, #entry-condition-fields, #management-actions) .choices span,
+.daily :where(.locations, #setup-signal-fields, #entry-condition-fields, #management-actions) .tag-pill {
   border-radius: 999px;
 }
 .daily .choices span { width: 100%; }
@@ -787,8 +795,8 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
 }
 
 /* 多选标签：雾青板岩浅底描边，与单选形成清晰区分 */
-.daily :where(.locations, #entry-condition-fields, #management-actions) .choices :checked + span,
-.daily :where(.locations, #entry-condition-fields, #management-actions) .tag-pill[aria-pressed=true] {
+.daily :where(.locations, #setup-signal-fields, #entry-condition-fields, #management-actions) .choices :checked + span,
+.daily :where(.locations, #setup-signal-fields, #entry-condition-fields, #management-actions) .tag-pill[aria-pressed=true] {
   background: var(--multi-soft);
   color: var(--multi);
   border-color: var(--multi-border);
@@ -902,16 +910,48 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
 }
 #screenshot-list:empty { display: none; }
 
-/* ---------------- 次要折叠条 ---------------- */
+/* ---------------- 次要折叠条（顶部按钮固定，下方展开内容） ---------------- */
 .secondary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   padding: 12px 18px;
-  gap: 8px 10px;
   font-size: 13px;
   color: var(--accent);
   background: var(--bg-paper);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+.secondary-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.secondary-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 550;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.secondary-tab:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.secondary-tab[aria-expanded=true] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+  font-weight: 620;
 }
 .secondary > details > summary {
   display: inline-flex;
@@ -930,19 +970,15 @@ legend { font-size: 12.5px; color: var(--ink-2); margin-bottom: 7px; }
 .secondary > details > summary::-webkit-details-marker { display: none; }
 .secondary > details > summary:hover { background: var(--bg-hover); color: var(--ink); border-color: var(--border-strong); }
 .secondary > details[open] {
-  flex-basis: 100%;
   min-width: 0;
   max-width: 100%;
-  padding-top: 10px;
-  margin-top: 4px;
+  padding-top: 12px;
+  margin-top: 12px;
   border-top: 1px dashed var(--border);
 }
-.secondary > details[open] > summary {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: var(--accent-border);
-  margin-bottom: 10px;
-}
+body[data-review-scope=simple] .secondary > details:not([open]) { display: none; }
+body[data-review-scope=simple] .secondary > details > summary { display: none; }
+body[data-review-scope=research] .secondary-tabs { display: none; }
 .secondary textarea { margin: 8px 0; }
 
 /* ---------------- 粘性底部操作栏 ---------------- */
@@ -1598,6 +1634,7 @@ body.capture .review-app { width: min(100%, 1060px); }
   .order-reference button { min-height: 32px; padding: 4px 10px; }
   .plan-prices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .bases:has(.other-inline-field:not([hidden])) { grid-template-columns: 1fr; }
+  #htf-zone-pills { border-right: 0; padding-right: 0; margin-right: 0; }
   .shots .other-shot-input { width: 100%; flex: 1 1 100%; }
   .span-two { grid-column: 1 / -1; }
   .import-row { align-items: stretch; flex-direction: column; }

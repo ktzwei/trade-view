@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>交易复盘 · V4</title>
-<link rel="stylesheet" href="assets/design-tokens.css?v=4.1">
-<link rel="stylesheet" href="assets/review-template.css?v=4.1">
-<script src="assets/theme.js?v=4.1"></script>
+<link rel="stylesheet" href="assets/design-tokens.css?v=4.2">
+<link rel="stylesheet" href="assets/review-template.css?v=4.2">
+<script src="assets/theme.js?v=4.2"></script>
 <script src="assets/review-template-model.js?v=3.0" defer></script>
-<script src="assets/review-template-engine.js?v=4.1" defer></script>
-<script src="assets/review-template-chart.js?v=4.1" defer></script>
-<script src="assets/review-template-insights.js?v=4.1" defer></script>
-<script src="assets/review-template-ai-sync.js?v=4.1" defer></script>
-<script src="assets/review-template-card.js?v=4.1" defer></script>
-<script src="assets/review-template.js?v=4.1" defer></script>
+<script src="assets/review-template-engine.js?v=4.2" defer></script>
+<script src="assets/review-template-chart.js?v=4.2" defer></script>
+<script src="assets/review-template-insights.js?v=4.2" defer></script>
+<script src="assets/review-template-ai-sync.js?v=4.2" defer></script>
+<script src="assets/review-template-card.js?v=4.2" defer></script>
+<script src="assets/review-template.js?v=4.2" defer></script>
 </head>
 <body data-review-scope="simple">
 <header class="page-head app-topbar" id="page-head">
@@ -202,21 +202,15 @@
         <label class="tf-select-wrap"><span id="exec-label">小周期</span><select id="tf-exec-select"><option value="">—</option><option value="1W">W1</option><option value="1D">D1</option><option value="4H">4H</option><option value="1H">1H</option><option value="30m">30m</option><option value="15m">15m</option><option value="5m">5m</option><option value="1m">1m</option></select></label></div>
       </div>
       <fieldset class="choice-field"><legend>趋势背景</legend><div class="choices pills"><label><input type="radio" name="htfBias" value=""><span>未记录</span></label><label><input type="radio" name="htfBias" value="Bullish"><span>看多</span></label><label><input type="radio" name="htfBias" value="Bearish"><span>看空</span></label><label><input type="radio" name="htfBias" value="Neutral"><span>震荡</span></label><label><input type="radio" name="htfBias" value="Unclear"><span>不明确</span></label></div></fieldset>
-      <div class="daily-row"><span>关键位置<small>多选</small></span><div class="locations">
+      <div id="setup-signal-fields" title="先观察到的前置条件（可留空）"></div>
+      <div class="daily-row"><span>回调 / 关键位置<small>多选 · 区间与位置</small></span><div class="locations">
         <div id="htf-zone-pills" class="tag-picker" role="group" aria-label="价格区间"><button type="button" class="tag-pill zone-pill" data-zone-value="Discount" aria-pressed="false">折价</button><button type="button" class="tag-pill zone-pill" data-zone-value="Premium" aria-pressed="false">溢价</button><button type="button" class="tag-pill zone-pill" data-zone-value="Equilibrium" aria-pressed="false">均衡</button></div>
         <div id="entry-location-fields"></div>
       </div></div>
-      <div id="entry-condition-fields" title="只选下单时采用的依据"></div>
+      <div id="entry-condition-fields" title="只选下单时采用的触发依据"></div>
       <div id="logic-basic-fields"></div>
       <div id="pullback-field" hidden></div>
-      <label class="daily-row">交易逻辑<textarea name="thesis" rows="1" maxlength="280" placeholder="当时看到什么 → 为什么进 → 何时失效"></textarea></label>
-      <div class="actions shots">
-        <label class="file-button">＋ 截图<input type="file" id="screenshot-picker" accept="image/*" multiple></label>
-        <select id="screenshot-role" aria-label="截图用途"><option value="Single">单周期</option><option value="HTF">大周期</option><option value="LTF">小周期</option><option value="Management">持仓</option><option value="Exit">出场</option><option value="Other">其他</option></select>
-        <input type="text" id="screenshot-other-role" class="other-shot-input" maxlength="60" placeholder="填写截图用途" aria-label="其他截图用途" hidden>
-        <label class="checkbox-inline" title="默认只记文件名，勾选后原图保存在当前浏览器"><input type="checkbox" id="save-screenshot-idb"><span>本机存原图</span></label>
-      </div>
-      <div id="screenshot-list" class="screenshot-list"></div>
+      <label class="daily-row">交易逻辑<textarea name="thesis" rows="1" maxlength="280" placeholder="前置观察 → 回调位置 → 入场触发 → 何时失效"></textarea></label>
     </section>
     <div class="review-side simple-step">
     <section class="daily simple-step" id="section-2" aria-label="风控与持仓">
@@ -253,8 +247,13 @@
       </div>
     </section>
     </div>
-    <div class="secondary">
-      <details id="section-4" class="management-events"><summary id="management-toggle">成交明细与风险备注</summary><div id="opening-event" class="repeat-row opening-row mt" hidden></div><div id="events" class="mt"></div><div class="actions mt-sm"><button type="button" id="add-event">＋ 补充中途操作 / 风险备注</button><button type="button" id="add-reverse-signal">＋ 记录反向风险信号（无需操作）</button></div><p class="hint research-only" id="events-summary"></p></details>
+    <div class="secondary" id="secondary-panels">
+      <div class="secondary-tabs" id="secondary-tabs" role="tablist" aria-label="展开辅助面板">
+        <button type="button" class="secondary-tab" data-panel="section-4" aria-expanded="false" aria-controls="section-4"><span id="management-toggle">成交明细与风险备注</span></button>
+        <button type="button" class="secondary-tab" data-panel="extras" aria-expanded="false" aria-controls="extras">补充记录</button>
+        <button type="button" class="secondary-tab" data-panel="ai-review-card" aria-expanded="false" aria-controls="ai-review-card">AI 评测<span id="ai-review-diff-badge" class="ai-diff-badge" hidden></span></button>
+      </div>
+      <details id="section-4" class="management-events"><summary id="management-summary">成交明细与风险备注</summary><div id="opening-event" class="repeat-row opening-row mt" hidden></div><div id="events" class="mt"></div><div class="actions mt-sm"><button type="button" id="add-event">＋ 补充中途操作 / 风险备注</button><button type="button" id="add-reverse-signal">＋ 记录反向风险信号（无需操作）</button></div><p class="hint research-only" id="events-summary"></p></details>
       <details class="simple-step" id="extras"><summary>补充记录</summary>
         <details id="htf-detail-drawer" class="sub-drawer mt-sm">
           <summary>市场背景</summary>
@@ -295,26 +294,10 @@
         <details class="mt-xs" data-custom-kind="locations"><summary>自定义位置</summary></details>
         <details class="mt-xs" data-custom-kind="signals"><summary>自定义信号</summary></details>
       </details>
-      <details class="simple-step" id="ai-review-card"><summary>AI 评测<span id="ai-review-diff-badge" class="ai-diff-badge" hidden></span></summary>
+      <details class="simple-step" id="ai-review-card"><summary>AI 评测</summary>
         <div id="ai-review-display" class="ai-review-display" hidden></div>
         <textarea id="ai-paste-input" rows="4" aria-label="AI 评价" placeholder="粘贴 AI 回复或七字段 JSON"></textarea>
         <button type="button" id="apply-ai-paste">保存 AI 评测</button>
-      </details>
-      <details class="simple-step" id="archive-card"><summary>归档</summary>
-        <span id="gdoc-archive-badge" class="conclusion-badge"></span>
-        <a class="button-link" href="https://docs.google.com/document/d/16gYSHlO1vvtG8lGN8UGj2v-8K3cLcXS3uli6nIHy-dU/edit" target="_blank" rel="noopener noreferrer">打开档案 ↗</a>
-        <div id="archive-panel">
-          <div class="fields three mt-sm">
-            <label>归档状态<select data-archive-field="status"><option value="unarchived">未归档</option><option value="text_archived_images_pending">文字已归档，图片待补</option><option value="complete">完整归档</option><option value="failed">归档失败</option><option value="pending_verification">待核验</option></select></label>
-            <label>归档日期<input type="date" data-archive-field="archivedDate"></label>
-            <label>对应 Google Docs URL<input type="url" data-archive-field="docUrl" placeholder="https://docs.google.com/document/d/..."></label>
-            <label>应归档原图数量<input type="number" min="0" step="1" data-archive-field="expectedImages" placeholder="0"></label>
-            <label>实际内嵌图片数量<input type="number" min="0" step="1" data-archive-field="embeddedImages" placeholder="0"></label>
-            <label class="checkbox-inline"><input type="checkbox" data-archive-field="verified"><span>已完成写入与原图核验</span></label>
-          </div>
-          <label class="mt-sm">核验说明（可选）<input data-archive-field="note" maxlength="260" placeholder="例如：已核对 HTF/LTF 原图均完整内嵌"></label>
-          <button type="button" id="save-archive-state">保存归档状态</button>
-        </div>
       </details>
     </div>
     <section class="form-section research-only" id="section-5"><header class="section-head"><h2>自动研究与成交核对</h2></header><div class="recalc-bar"><span id="recalc-status" role="status">选择交易后自动回算。</span><button type="button" id="recalculate">重新读取行情</button></div><div id="research-summary" class="research-summary"></div><div id="research-detail" class="research-detail table-scroll mt"></div><details class="extras"><summary>历史图表 · 查看或选定关注区</summary><p class="hint">点选开仓前已收盘 K 线，自动识别区域与回踩。</p><div id="poi-chart"></div></details></section>

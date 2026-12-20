@@ -328,7 +328,7 @@ test('trade prompt contains only current trade evidence and no strategy instruct
 test('AI prompt sits after the review and custom tags & add events are cleanly handled', () => {
   const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
   assert.ok(html.indexOf('name="nextAction"') < html.indexOf('id="copy-ai-prompt"'), '#copy-ai-prompt should appear after name="nextAction" in #section-6');
-  assert.ok(html.indexOf('id="archive-card"') < html.indexOf('id="copy-ai-prompt"'));
+  assert.doesNotMatch(html, /id="archive-card"|id="screenshot-picker"/);
   assert.doesNotMatch(html, /copy-ai-context|toggle-ai-rules|copy-archive-prompt|final-review-card/);
   for (const kind of ['locations','signals','good','mistakes']) assert.ok(html.includes('data-custom-kind="' + kind + '"'));
   assert.match(js, /function editCustomTag/);
@@ -339,11 +339,11 @@ test('AI prompt sits after the review and custom tags & add events are cleanly h
 
 test('conclusion has only self and AI reviews', () => {
   const js = fs.readFileSync(path.join(root, 'assets/review-template.js'), 'utf8');
-  for (const id of ['self-review-card', 'ai-review-card', 'archive-card', 'ai-review-diff-badge', 'ai-review-display']) {
+  for (const id of ['self-review-card', 'ai-review-card', 'ai-review-diff-badge', 'ai-review-display']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing id ' + id);
   }
   assert.ok(html.indexOf('id="self-review-card"') < html.indexOf('id="ai-review-card"'));
-  assert.ok(html.indexOf('id="ai-review-card"') < html.indexOf('id="archive-card"'));
+  assert.ok(!html.includes('id="archive-card"'));
   assert.match(js, /extensions\.aiReview/);
   const aiSyncJs = fs.readFileSync(path.join(root, 'assets/review-template-ai-sync.js'), 'utf8');
   assert.match(aiSyncJs, /'aiReview', 'finalReview', 'gdocArchive'/);
@@ -431,7 +431,7 @@ test('optional fields remain accessible under closed details', () => {
   for (const token of ['name="marketCondition"','htf-dol-fields','htf-notes-field','ltf-notes-field','risk-stop-fields','psychology-fields','management-issue-fields','name="cause"']) {
     assert.ok(extras.includes(token),token);
   }
-  for (const id of ['extras','archive-card','ai-review-card','manual-supplement','issues-drawer']) {
+  for (const id of ['extras','ai-review-card','manual-supplement','issues-drawer']) {
     const tag = html.match(new RegExp('<details [^>]*id="'+id+'"[^>]*>'))[0];
     assert.doesNotMatch(tag,/\bopen\b/);
   }

@@ -141,9 +141,10 @@
 
   function renderCompactCard(r, card, s, ctx) {
     const { M, el, fmt, qty, price, metric, generatedAt, displays } = ctx;
-    const { PLAIN_LOCATION_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY, ZONE_DISPLAY, BIAS_DISPLAY, plainMistakeText, limitEntry } = displays;
+    const { PLAIN_LOCATION_DISPLAY, PLAIN_SETUP_SIGNAL_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY, ZONE_DISPLAY, BIAS_DISPLAY, plainMistakeText, limitEntry } = displays;
     const v = r.values, daily = r.extensions?.daily || {}, a = s.research.actual || {}, c = s.research.account || {}, actual = c.netR ?? c.afterFeesR ?? s.cost.net ?? s.cost.beforeFunding;
     const ev = M.effectiveEvaluation(r), g = r.extensions?.gdocArchive;
+    const setupSigs = (Array.isArray(daily.setupSignals) ? daily.setupSignals : []).map(x => x === 'OtherSetup' ? withOther((PLAIN_SETUP_SIGNAL_DISPLAY || {})[x] || x, daily.otherSetupSignal) : ((PLAIN_SETUP_SIGNAL_DISPLAY || {})[x] || x)).join(' + ');
     const locs = Array.isArray(v.entryLocation) && v.entryLocation.length ? v.entryLocation.map(x => x === '其他关键位' ? withOther(PLAIN_LOCATION_DISPLAY[x] || x, daily.otherLocation) : (PLAIN_LOCATION_DISPLAY[x] || x)).join(' + ') : '';
     const zones = Array.isArray(v.poi) ? v.poi.filter(x => ZONE_DISPLAY[x]).map(x => ZONE_DISPLAY[x]).join(' + ') : '';
     const sigs = M.entrySelections(r, 'entryConditions').map(x => x === 'OtherBasis' ? withOther(PLAIN_SIGNAL_DISPLAY[x] || M.entryChoiceText('entryConditions', x), daily.otherBasis) : (PLAIN_SIGNAL_DISPLAY[x] || M.entryChoiceText('entryConditions', x))).join(' + ');
@@ -156,10 +157,11 @@
     const htfSummary = [BIAS_DISPLAY[v.htfBias] || '', zones, locs].filter(Boolean).join(' · ');
     appendFacts(card, '① 技术分析', [
       ['分析方式', fwText ? (tfText ? fwText + '（' + tfText + '）' : fwText) : tfText],
-      [isSingleTf ? '趋势与关键位' : '大周期判断', htfSummary],
+      ...(setupSigs ? [[isSingleTf ? '前置观察' : '大周期前置观察', setupSigs]] : []),
+      [isSingleTf ? '回调 / 关键位置' : '趋势与关键位置', htfSummary],
       ['原始目标 DOL', v.originalDOL],
       [isSingleTf ? '盘面情况' : '大周期描述', v.originalPlan],
-      [daily.basisRecorded ? '入场依据' : isSingleTf ? '盘面反应' : '小周期反应', sigs],
+      [isSingleTf ? '入场触发' : '小周期入场触发', sigs],
       [isSingleTf ? '补充说明' : '小周期描述', v.logicNotes]
     ], ctx);
     const pullbackText = daily.pullback === '其他' ? withOther(daily.pullback, daily.otherPullback) : daily.pullback;
@@ -268,7 +270,14 @@
     const pullbackText = daily.pullback === '其他' ? withOther(daily.pullback, daily.otherPullback) : daily.pullback;
     const locationsText = fmtMultiOther('entryLocation', Array.isArray(v.entryLocation) ? v.entryLocation : [], '其他关键位', daily.otherLocation);
     const conditionsText = fmtMultiOther('entryConditions', M.entrySelections(r, 'entryConditions'), 'OtherBasis', daily.otherBasis);
-    appendFacts(grid, '入场计划与依据', [['交易类型', categoryText], ['品种类型', v.instrumentType ? instTypeText : ''], ['怎么进场的', entryModelSummaryText(r, ctx)], ['实际入场模型', v.entrySetupModel ? setupModelText : ''], ['进场方式组合', displayValue('entryMethods', M.entrySelections(r, 'entryMethods'), ctx)], ['挂单回调参考', displays.limitEntry(r) ? pullbackText : ''], ['入场条件', conditionsText], ['参考位置', locationsText], ['SL 失效依据', v.invalidation ? invalidationText : ''], ['TP 依据', v.tpBasis ? tpBasisText : ''], ['具体规则与顺序', v.entryRuleNotes], ['方向 / POI / 执行周期', [v.biasTF?.join('+'), v.poiTF?.join('+'), v.executionTF?.join('+')].filter(Boolean).join(' / ')], ['实际下单', M.noFill(v) ? '未成交' : displayValue('orderType', v.orderType, ctx)], ['入场理由', v.thesis]], ctx);
+    const setupMap = displays.PLAIN_SETUP_SIGNAL_DISPLAY || {};
+    const setupSigsText = (Array.isArray(daily.setupSignals) ? daily.setupSignals : []).map(item => {
+      const label = setupMap[item] || item;
+      return item === 'OtherSetup' ? withOther(label, daily.otherSetupSignal) : label;
+    }).join(' + ');
+    const modelSel = M.entrySelections(r, 'reviewModels');
+    const isSingleTfFull = (modelSel.includes('Single TF') || modelSel.includes('直接小周期做')) && !modelSel.includes('HTF POI');
+    appendFacts(grid, '入场计划与依据', [['交易类型', categoryText], ['品种类型', v.instrumentType ? instTypeText : ''], ['怎么进场的', entryModelSummaryText(r, ctx)], ['实际入场模型', v.entrySetupModel ? setupModelText : ''], ['进场方式组合', displayValue('entryMethods', M.entrySelections(r, 'entryMethods'), ctx)], ['挂单回调参考', displays.limitEntry(r) ? pullbackText : ''], ...(setupSigsText ? [[isSingleTfFull ? '前置观察' : '大周期前置观察', setupSigsText]] : []), ['回调 / 关键位置', locationsText], [isSingleTfFull ? '入场触发' : '小周期入场触发', conditionsText], ['SL 失效依据', v.invalidation ? invalidationText : ''], ['TP 依据', v.tpBasis ? tpBasisText : ''], ['具体规则与顺序', v.entryRuleNotes], ['方向 / POI / 执行周期', [v.biasTF?.join('+'), v.poiTF?.join('+'), v.executionTF?.join('+')].filter(Boolean).join(' / ')], ['实际下单', M.noFill(v) ? '未成交' : displayValue('orderType', v.orderType, ctx)], ['入场理由', v.thesis]], ctx);
     const optionalNames = ['plannedEntry', 'tpEvidence', 'slType', 'movedSL', 'stopFillPrice', 'atr', 'atrTF', 'atrPeriod', 'riskEvidenceNote', 'poiFormedTime', 'poiTouches', 'poiLow', 'poiHigh', 'poiRetestTime', 'sameDisplacement', 'oppositeDisplacement', 'displacementTF', 'breakLevel', 'closeConfirmation', 'logicNotes', 'positionRemainder'];
     appendFacts(grid, '补充与结构字段', optionalNames.filter(k => v[k] !== '' && v[k] !== null && v[k] !== undefined).map(k => [M.labelMap[k] || k, displayValue(k, v[k], ctx)]), ctx);
     card.append(grid);

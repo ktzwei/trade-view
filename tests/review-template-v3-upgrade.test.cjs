@@ -316,16 +316,16 @@ test('15 & 16. Insights deduplicate multi-tag losses, enforce >=10 sample rankin
 
   // Cache version & workflow entry links
   for (const asset of [
-    'design-tokens.css?v=4.1',
-    'review-template.css?v=4.1',
-    'theme.js?v=4.1',
+    'design-tokens.css?v=4.2',
+    'review-template.css?v=4.2',
+    'theme.js?v=4.2',
     'review-template-model.js?v=3.0',
-    'review-template-engine.js?v=4.1',
-    'review-template-chart.js?v=4.1',
-    'review-template-insights.js?v=4.1',
-    'review-template-ai-sync.js?v=4.1',
-    'review-template-card.js?v=4.1',
-    'review-template.js?v=4.1'
+    'review-template-engine.js?v=4.2',
+    'review-template-chart.js?v=4.2',
+    'review-template-insights.js?v=4.2',
+    'review-template-ai-sync.js?v=4.2',
+    'review-template-card.js?v=4.2',
+    'review-template.js?v=4.2'
   ]) {
     assert.ok(html.includes(asset), 'missing versioned asset ' + asset);
   }
@@ -364,9 +364,8 @@ test('17. Cross-review fixes: effectiveEvaluation in validate(), final confirmat
   assert.equal(M.validate(confirmedWithFinalBasis).some(w => w.includes('人工评级缺少依据')), false);
 
   assert.doesNotMatch(js, /confirm-self-as-final|confirmFinalBtn|toggle-final-editor/);
-  assert.match(html, /<details [^>]*id="archive-card">/);
+  assert.doesNotMatch(html, /id="archive-card"|id="screenshot-picker"/);
   assert.match(js, /prevTradeId !== record.tradeId[\s\S]*?form.querySelectorAll\('details'\).*?open = false/);
   assert.match(js, /const warningReverseNames = \['signalTime', 'signalTF', 'confirmation', 'signalType'\];/);
   assert.match(js, /if \(isWarningEvent && warningReverseNames\.includes\(def\.name\)\) continue;/);
-  assert.match(js, /Math\.max\(M\.n\(next\.extensions\?\.gdocArchive\?\.expectedImages\) \?\? 0, next\.extensions\.screenshots\.length\)/);
 });

@@ -48,8 +48,9 @@
     '结构位': '结构位',
     '其他': '其他'
   };
+  const PLAIN_SETUP_SIGNAL_DISPLAY = INS.PLAIN_SETUP_SIGNAL_DISPLAY;
   const PLAIN_SIGNAL_DISPLAY = {
-    Sweep: '流动性清扫', Reaction: '好信号 K 线', Displacement: '强势位移',
+    Reaction: '好信号 K 线', Sweep: '流动性清扫', Displacement: '强势位移',
     FollowThrough: '后续跟随良好', Structure: '结构突破 / 转变', BreakRetest: '突破回踩',
     LocationOnly: '仅依据关键位置', OtherBasis: '其他'
   };
@@ -278,7 +279,8 @@
   mount('entry-location-fields',[{name:'entryLocation',type:'multi',label:'位置标签',options:PLAIN_LOCATIONS}]);
   mount('logic-basic-fields',[{name:'entryMethods',type:'multi',label:'入场方式',options:Object.entries(PLAIN_EXECUTION_DISPLAY),tips:Object.fromEntries(PLAIN_EXECUTIONS.map(x=>[x.value,x.summary]))}]);
   mount('reference-model-fields',M.FIELDS.logic.filter(f=>f.name==='reviewModels').map(f=>({...f,label:'历史 / 通用模型标签',options:f.options.filter(([key])=>!['HTF POI','Single TF','直接小周期做'].includes(key))})));
-  mount('entry-condition-fields',[{name:'entryConditions',type:'multi',label:'入场依据',multiple:true,options:Object.entries(PLAIN_SIGNAL_DISPLAY)}]);
+  mount('setup-signal-fields',[{name:'setupSignals',type:'multi',label:'前置观察',multiple:true,options:Object.entries(PLAIN_SETUP_SIGNAL_DISPLAY)}]);
+  mount('entry-condition-fields',[{name:'entryConditions',type:'multi',label:'入场触发',multiple:true,options:Object.entries(PLAIN_SIGNAL_DISPLAY)}]);
   mount('legacy-entry-fields',M.FIELDS.logic.filter(f=>f.name==='entryModel'));
   mount('timeframe-fields',M.FIELDS.logic.filter(f=>['biasTF','poiTF','executionTF'].includes(f.name)));
   mount('logic-advanced-fields',M.FIELDS.logic.filter(f=>!['entryModel','entrySetupModel','entryLocation','entryMethods','reviewModels','entryConditions','biasTF','poiTF','executionTF','dealingRange','htfSweep','originalDOL','intermediateDOL','ltfEntryPoi','signalCandleQuality','followThrough','breakLevel','closeConfirmation','logicNotes'].includes(f.name)));
@@ -305,6 +307,7 @@
   }
 
   const OTHER_FIELD_SPECS = [
+    { hostId: 'setup-signal-fields', sourceName: 'setupSignals', triggerValue: 'OtherSetup', multi: true, daily: true, inputName: 'otherSetupSignal', label: '其他前置观察', placeholder: '填写具体前置观察条件（如：假突破收回 / 连续强阴）' },
     { hostId: 'entry-location-fields', sourceName: 'entryLocation', triggerValue: '其他关键位', multi: true, inputName: 'otherLocation', label: '其他关键位置', placeholder: '填写具体关键位置（如：周线缺口 / VWAP / 趋势线）' },
     { hostId: 'entry-condition-fields', sourceName: 'entryConditions', triggerValue: 'OtherBasis', multi: true, inputName: 'otherBasis', label: '其他入场依据', placeholder: '填写具体入场依据（如：订单流吸收 / 背离 / 盘口异常）' },
     { hostId: 'pullback-field', sourceName: 'pullback', triggerValue: '其他', multi: false, inputName: 'otherPullback', label: '其他回调参考', placeholder: '填写具体回调参考（如：0.618 / FVG 中轴 / 前高）' },
@@ -357,6 +360,7 @@
   function isOtherTriggered(r, spec) {
     const v = r.values || {}, daily = r.extensions?.daily || {};
     if (spec.multi) {
+      if (spec.daily) return Array.isArray(daily[spec.sourceName]) && daily[spec.sourceName].includes(spec.triggerValue);
       const list = M.entrySelections(r, spec.sourceName);
       return list.includes(spec.triggerValue);
     }
@@ -379,22 +383,6 @@
     }
   }
   mountOtherInputs();
-  const shotRoleSel = byId('screenshot-role'), shotOtherInput = byId('screenshot-other-role');
-  function syncShotOtherRole(focus = false) {
-    if (!shotRoleSel || !shotOtherInput) return;
-    const show = shotRoleSel.value === 'Other';
-    shotOtherInput.hidden = !show;
-    if (show && focus) shotOtherInput.focus();
-  }
-  if (shotRoleSel) {
-    const onShotRoleChange = ev => { ev.stopPropagation(); syncShotOtherRole(true); };
-    shotRoleSel.addEventListener('change', onShotRoleChange);
-    shotRoleSel.addEventListener('input', onShotRoleChange);
-  }
-  if (shotOtherInput) {
-    shotOtherInput.addEventListener('input', ev => ev.stopPropagation());
-    shotOtherInput.addEventListener('change', ev => ev.stopPropagation());
-  }
 
   function appendCustomCheckbox(boxId, fieldName, value) {
     const list = byId(boxId)?.querySelector('.choices');
@@ -482,15 +470,17 @@
     byId('tf-bias-wrap').hidden = unset || onlySingle || onlyLtf;
     byId('tf-exec-select').parentElement.hidden = unset;
     byId('exec-label').textContent = onlySingle ? '分析周期' : onlyLtf ? '执行周期' : '小周期';
-    const picker = byId('screenshot-role');
-    const roles = onlySingle ? ['Single'] : onlyLtf ? ['LTF'] : ['HTF','LTF'];
-    for (const option of picker.options) option.hidden = ![...roles,'Exit','Management','Other'].includes(option.value);
-    if (picker.selectedOptions[0]?.hidden || picker.dataset.trade !== r.tradeId) {
-      if (picker.dataset.trade !== r.tradeId && shotOtherInput) shotOtherInput.value = '';
-      picker.value = roles[0];
+    const biasTf = Array.isArray(v.biasTF) ? v.biasTF.join('/') : '';
+    const execTf = Array.isArray(v.executionTF) ? v.executionTF.join('/') : '';
+    const isMultiTf = !unset && !onlySingle && !onlyLtf;
+    const setupLegend = byId('setup-signal-fields')?.querySelector('legend');
+    if (setupLegend) {
+      setupLegend.replaceChildren(isMultiTf ? '大周期前置观察' : '前置观察', el('small', '', '多选 · 可留空' + ((isMultiTf ? biasTf : execTf) ? ' · ' + (isMultiTf ? biasTf : execTf) : '')));
     }
-    picker.dataset.trade = r.tradeId;
-    syncShotOtherRole(false);
+    const triggerLegend = byId('entry-condition-fields')?.querySelector('legend');
+    if (triggerLegend) {
+      triggerLegend.replaceChildren(isMultiTf ? '小周期入场触发' : '入场触发', el('small', '', '多选' + (execTf ? ' · ' + execTf : '')));
+    }
     const d = r.extensions?.daily || {};
     const count = supplementKeys.filter(key=>d[key]).length;
     byId('supplement-count').hidden = !count;
@@ -723,6 +713,27 @@
     byId('research-card-mode').setAttribute('aria-pressed', String(mode === 'card' && fullCard));
   }
 
+  function syncSecondaryTabs() {
+    document.querySelectorAll('#secondary-tabs .secondary-tab').forEach(btn => {
+      const panel = byId(btn.dataset.panel);
+      btn.setAttribute('aria-expanded', String(Boolean(panel?.open)));
+    });
+  }
+  document.querySelectorAll('#secondary-tabs .secondary-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = byId(btn.dataset.panel);
+      if (!target) return;
+      const willOpen = !target.open;
+      document.querySelectorAll('#secondary-panels > details').forEach(d => {
+        d.open = d === target ? willOpen : false;
+      });
+      syncSecondaryTabs();
+    });
+  });
+  document.querySelectorAll('#secondary-panels > details').forEach(d => {
+    d.addEventListener('toggle', syncSecondaryTabs);
+  });
+
   function setViewScope(nextScope) {
     viewScope = nextScope;
     researchMode = nextScope === 'research';
@@ -733,6 +744,7 @@
     byId('section-4').classList.toggle('has-events', current.events.length > 0);
     updateBasicLocks(current);
     applyViewState();
+    syncSecondaryTabs();
     if (researchMode) { renderResearch(current); mountResearchCharts(); }
     if (nextScope === 'summary') renderSummaryDashboard();
   }
@@ -860,7 +872,7 @@
 
   const cardDisplays = {
     CATEGORY_DISPLAY, ADHERENCE_DISPLAY, QUALITY_DISPLAY, ZONE_DISPLAY, BIAS_DISPLAY,
-    PLAIN_LOCATION_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY, PLAIN_MODEL_DISPLAY,
+    PLAIN_LOCATION_DISPLAY, PLAIN_SETUP_SIGNAL_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY, PLAIN_MODEL_DISPLAY,
     plainMistakeText, limitEntry, supplementText, issueLevel
   };
   const cardCtx = (extra = {}) => ({
@@ -950,7 +962,7 @@
   }
   const msValue = M.epoch;
   const supplementKeys = ['reportedR','reportedFee','reportedFunding','reportedFacts'];
-  const dailyKeys = [...supplementKeys,'pullback','actionsTaken','actionTiming','actionReason','actionNote','qualityChoice',...OTHER_FIELD_SPECS.map(s => s.inputName)];
+  const dailyKeys = [...supplementKeys,'setupSignals','pullback','actionsTaken','actionTiming','actionReason','actionNote','qualityChoice',...OTHER_FIELD_SPECS.map(s => s.inputName)];
   function flatControls() { return [...form.elements].filter(c => c.name && !c.dataset.rowField); }
   function read() {
     const groups = new Map(), v = { ...record.values };
@@ -1027,7 +1039,7 @@
       }
     }
     flatControls().forEach(c => setControl(c, viewValues[c.name]));
-    renderRows(); update(); renderArchiveSection(record);
+    renderRows(); update(); syncSecondaryTabs();
     if (expandedTradeId !== record.tradeId) {
       expandedTradeId = record.tradeId;
       setViewScope(viewScope);
@@ -1469,7 +1481,9 @@
     byId('stop-metrics').textContent = '止损距离 ' + price(risk.distance) + '；占实际 Entry ' + fmt(risk.percent) + '%；ATR 倍数 ' + fmt(auto.slAtrMultiple) + '。' + (risk.legs.length ? '逐腿风险：' + risk.legs.map(fmt).join(' / ') + ' USDT（不反推初始 1R）' : '');
     updateBasicLocks(r); renderSummary(r, s);
     const hasOpening = !M.noFill(v) && Boolean(v.entryTime);
-    byId('management-toggle').textContent = '成交明细 · ' + (r.events.length + Number(hasOpening));
+    const mgmtLabel = '成交明细 · ' + (r.events.length + Number(hasOpening));
+    byId('management-toggle').textContent = mgmtLabel;
+    if (byId('management-summary')) byId('management-summary').textContent = mgmtLabel;
     byId('section-4').classList.toggle('has-events', r.events.length > 0 || hasOpening);
     const openingEl = byId('opening-event');
     if (openingEl) {
@@ -1924,171 +1938,6 @@
     actions.append(clearBtn);
     box.append(actions);
   }
-
-  // Lightweight IndexedDB helper for optional local original-screenshot drafts (never LocalStorage Base64)
-  const ScreenshotDB = {
-    open() {
-      if (typeof indexedDB === 'undefined') return Promise.reject(Error('浏览器不支持 IndexedDB'));
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open('tr-review-screenshots-v3', 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('files')) req.result.createObjectStore('files', { keyPath: 'key' }); };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    },
-    async put(tradeId, id, file) {
-      const db = await this.open();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('files', 'readwrite');
-        tx.objectStore('files').put({ key: tradeId + '::' + id, tradeId, id, name: file.name, type: file.type, size: file.size, blob: file, savedAt: new Date().toISOString() });
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error);
-      });
-    },
-    async get(tradeId, id) {
-      const db = await this.open();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('files', 'readonly');
-        const req = tx.objectStore('files').get(tradeId + '::' + id);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
-      });
-    },
-    async remove(tradeId, id) {
-      const db = await this.open();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction('files', 'readwrite');
-        tx.objectStore('files').delete(tradeId + '::' + id);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-  };
-
-  function renderArchiveSection(r) {
-    const g = r.extensions?.gdocArchive || {};
-    const screenshots = Array.isArray(r.extensions?.screenshots) ? r.extensions.screenshots : [];
-    const badge = byId('gdoc-archive-badge');
-    const st = g.status || 'unarchived';
-    const check = M.validateArchiveState(r);
-    if (badge) {
-      const text = M.ARCHIVE_STATUS_DISPLAY[st] || st;
-      const expected = M.n(g.expectedImages) ?? screenshots.length;
-      const embedded = M.n(g.embeddedImages) ?? 0;
-      badge.textContent = expected > 0 ? `${text} · 图 ${embedded}/${expected}` : text;
-      badge.className = 'conclusion-badge ' + (st === 'complete' && check.ok ? 'is-confirmed' : st === 'failed' ? 'is-error' : st === 'text_archived_images_pending' || st === 'pending_verification' ? 'is-pending' : '');
-    }
-    const panel = byId('archive-panel');
-    if (panel) {
-      const setArchiveField = (name, val) => {
-        const ctrl = panel.querySelector(`[data-archive-field="${name}"]`);
-        if (!ctrl) return;
-        if (ctrl.type === 'checkbox') ctrl.checked = Boolean(val);
-        else ctrl.value = val ?? '';
-      };
-      setArchiveField('status', st);
-      setArchiveField('archivedDate', g.archivedDate || '');
-      setArchiveField('docUrl', g.docUrl || M.WORKFLOW_DOCS.archive.url);
-      setArchiveField('expectedImages', g.expectedImages !== undefined && g.expectedImages !== null ? g.expectedImages : (screenshots.length ? String(screenshots.length) : ''));
-      setArchiveField('embeddedImages', g.embeddedImages !== undefined && g.embeddedImages !== null ? g.embeddedImages : '');
-      setArchiveField('verified', Boolean(g.verified));
-      setArchiveField('note', g.note || '');
-    }
-    const list = byId('screenshot-list');
-    if (list) {
-      list.replaceChildren();
-      if (screenshots.length) {
-        screenshots.forEach(item => {
-          const row = el('div', 'screenshot-item');
-          const sizeKB = item.size ? Math.max(1, Math.round(item.size / 1024)) + ' KB' : '大小未知';
-          row.append(el('span', '', `${item.role || '原图'} · ${item.name} (${sizeKB})` + (item.localDraftStored ? ' · 已暂存本地草稿' : ' · 仅清单')));
-          const btns = el('div', 'actions');
-          if (item.localDraftStored) {
-            const dl = el('button', '', '导出原图');
-            dl.type = 'button';
-            dl.onclick = async () => {
-              try {
-                const entry = await ScreenshotDB.get(r.tradeId, item.id);
-                if (!entry?.blob) { notice('浏览器 IndexedDB 中未找到该原图缓存，请重新选择原文件。', 'info'); return; }
-                const url = URL.createObjectURL(entry.blob), a = el('a');
-                a.href = url; a.download = item.name || 'screenshot.png'; a.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-              } catch (err) { notice('读取原图失败：' + err.message, 'error'); }
-            };
-            btns.append(dl);
-          }
-          const del = el('button', 'custom-tag-del', '移除清单');
-          del.type = 'button';
-          del.onclick = async () => {
-            const next = read();
-            next.extensions = next.extensions || {};
-            next.extensions.screenshots = (next.extensions.screenshots || []).filter(x => x.id !== item.id);
-            if (item.localDraftStored) { try { await ScreenshotDB.remove(next.tradeId, item.id); } catch (e) {} }
-            restore(next); save(); renderCatalog();
-            notice('已从清单移除「' + item.name + '」。', 'info');
-          };
-          btns.append(del);
-          row.append(btns);
-          list.append(row);
-        });
-      }
-    }
-  }
-
-  byId('save-archive-state')?.addEventListener('click', () => {
-    const panel = byId('archive-panel'), next = read();
-    if (!panel) return;
-    const g = {};
-    panel.querySelectorAll('[data-archive-field]').forEach(ctrl => {
-      g[ctrl.dataset.archiveField] = ctrl.type === 'checkbox' ? ctrl.checked : ctrl.value.trim();
-    });
-    const draftArchive = {
-      status: g.status || 'unarchived',
-      docUrl: g.docUrl || M.WORKFLOW_DOCS.archive.url,
-      archivedDate: g.archivedDate || '',
-      tradeId: next.tradeId,
-      expectedImages: M.n(g.expectedImages) ?? (next.extensions?.screenshots?.length || 0),
-      embeddedImages: M.n(g.embeddedImages) ?? 0,
-      verified: Boolean(g.verified),
-      verifiedAt: g.verified ? stamp() : '',
-      note: g.note || ''
-    };
-    const testRec = { ...next, extensions: { ...(next.extensions || {}), gdocArchive: draftArchive } };
-    const check = M.validateArchiveState(testRec);
-    if (!check.ok) {
-      notice(check.reason, 'error');
-      flashButton(byId('save-archive-state'), '✕ 核验未通过', 'error', 2200);
-      return;
-    }
-    next.extensions = testRec.extensions;
-    restore(next); save(); renderCatalog();
-    flashButton(byId('save-archive-state'), '✓ 已保存归档状态', 'done', 2200);
-    notice('已更新 Google Docs 归档状态：' + (M.ARCHIVE_STATUS_DISPLAY[draftArchive.status] || draftArchive.status), 'success');
-    maybeAutoSyncGitHub('archive');
-  });
-  byId('screenshot-picker')?.addEventListener('change', async event => {
-    const files = [...(event.target.files || [])];
-    if (!files.length) return;
-    const roleRaw = byId('screenshot-role')?.value || 'Other';
-    const otherRoleText = (byId('screenshot-other-role')?.value || '').trim();
-    const role = roleRaw === 'Other' && otherRoleText ? '其他：' + otherRoleText : roleRaw;
-    const saveIdb = Boolean(byId('save-screenshot-idb')?.checked);
-    const next = read();
-    next.extensions = next.extensions || {};
-    next.extensions.screenshots = Array.isArray(next.extensions.screenshots) ? [...next.extensions.screenshots] : [];
-    for (const file of files) {
-      const sid = M.id();
-      let stored = false;
-      if (saveIdb) {
-        try { await ScreenshotDB.put(next.tradeId, sid, file); stored = true; } catch (e) { notice('IndexedDB 暂存失败（仅保留清单）：' + e.message, 'info'); }
-      }
-      next.extensions.screenshots.push({ id: sid, name: file.name, size: file.size, type: file.type, role, addedAt: stamp(), localDraftStored: stored });
-    }
-    next.extensions.gdocArchive = { ...(next.extensions.gdocArchive || {}), tradeId: next.tradeId, expectedImages: Math.max(M.n(next.extensions?.gdocArchive?.expectedImages) ?? 0, next.extensions.screenshots.length) };
-    event.target.value = '';
-    restore(next); save(); renderCatalog();
-    notice(`已登记 ${files.length} 张原始截图清单` + (saveIdb ? '（已同步暂存浏览器 IndexedDB 草稿，不等于 Google Docs 归档）' : ''), 'success');
-  });
 
   byId('apply-ai-paste').onclick = () => {
     try {

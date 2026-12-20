@@ -42,8 +42,15 @@
     '结构位': '结构位',
     '其他': '其他'
   };
+  const PLAIN_SETUP_SIGNAL_DISPLAY = {
+    Sweep: '流动性清扫',
+    Displacement: '强势位移 / 大K',
+    StructureBreak: '结构破位',
+    KeyLevelTouch: '到达关键位',
+    OtherSetup: '其他'
+  };
   const PLAIN_SIGNAL_DISPLAY = {
-    Sweep: '流动性清扫', Reaction: '好信号 K 线', Displacement: '强势位移',
+    Reaction: '好信号 K 线', Sweep: '流动性清扫', Displacement: '强势位移',
     FollowThrough: '后续跟随良好', Structure: '结构突破 / 转变', BreakRetest: '突破回踩',
     LocationOnly: '仅依据关键位置', OtherBasis: '其他'
   };
@@ -955,7 +962,7 @@
   const api = {
     GOOD_TAGS, MISTAKE_GROUPS, LEGACY_MISTAKE_MAP,
     CATEGORY_DISPLAY, ZONE_DISPLAY, BIAS_DISPLAY, ADHERENCE_DISPLAY, QUALITY_DISPLAY,
-    PLAIN_MODEL_DISPLAY, PLAIN_LOCATION_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY,
+    PLAIN_MODEL_DISPLAY, PLAIN_LOCATION_DISPLAY, PLAIN_SETUP_SIGNAL_DISPLAY, PLAIN_SIGNAL_DISPLAY, PLAIN_EXECUTION_DISPLAY,
     adherenceDiffers, compactHistory, issueLevel, splitTokens, isProseMistake,
     plainMistakeList, plainMistakeText, bucketEntryModel, bucketSignalCompleteness,
     bucketExecutionMethods, limitEntry, entryPattern, previousAction, supplementText,
