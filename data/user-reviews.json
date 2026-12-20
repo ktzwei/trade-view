@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-20T03:34:31.178Z",
+  "updatedAt": "2026-12-20T03:35:31.602Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -4344,6 +4344,7 @@
           "反向信号后延迟退出"
         ],
         "management": [],
+        "reviewState": "reviewed",
         "bias1W": "",
         "bias1D": "",
         "bias4H": "",
@@ -4415,7 +4416,7 @@
         "subjectivePatch": true,
         "userEditedKeys": []
       },
-      "updatedAt": "2026-12-12T04:36:34.911Z"
+      "updatedAt": "2026-12-20T03:35:30.534Z"
     },
     "OKX-XAU-USDT-SWAP-1797524453131": {
       "schema": "trade-review",
@@ -4614,7 +4615,7 @@
           "nextAction"
         ]
       },
-      "updatedAt": "2026-12-20T03:34:30.530Z"
+      "updatedAt": "2026-12-20T03:35:01.630Z"
     }
   },
   "customTags": {
