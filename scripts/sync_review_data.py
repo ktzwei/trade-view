@@ -38,7 +38,7 @@ USER_FIELDS = {
     "planTiming", "plannedEntry", "minRR", "planNotes", "slType", "riskEvidenceNote", "quality", "qualityBasis", "qualityPending",
     "questions", "mistake", "cause", "didWell", "nextAction", "psychology", "exitReasons", "positionRemainder", "managementNotes",
     "thesis", "adherence", "shouldTake", "biasTF", "poiTF", "executionTF", "sameDisplacement", "oppositeDisplacement",
-    "displacementTF", "breakLevel", "closeConfirmation", "htfBias", "poi", "sweep", "displacement", "structure", "trigger", "invalidation",
+    "displacementTF", "breakLevel", "closeConfirmation", "htfBias", "poi", "sweep", "displacement", "structure", "trigger", "invalidation", "reviewState",
 }
 
 
@@ -342,6 +342,13 @@ def merge_annotations(record, old):
             out["values"][key] = copy.deepcopy(previous[key])
             if key in old.get("provenance", {}).get("fieldSources", {}):
                 out["provenance"].setdefault("fieldSources", {})[key] = copy.deepcopy(old["provenance"]["fieldSources"][key])
+    if (
+        "quality" in edited
+        and out["values"].get("quality") in (None, "")
+        and "reviewState" not in edited
+        and out.get("provenance", {}).get("fieldSources", {}).get("reviewState", {}).get("source") == "google_doc_audited_exact_paragraph"
+    ):
+        out["values"]["reviewState"] = None
     for key, evidence_key in (("initialSL", "slEvidence"), ("initialTP", "tpEvidence")):
         if key in edited or previous.get(key) not in (None, "") and previous.get(evidence_key) in {"user", "order", "before"}:
             if out["values"].get(key) not in (None, "", previous.get(key)):
@@ -440,6 +447,7 @@ def audited_document_fields(record, audit, latest):
     if rating in {"Good Win", "Good Loss", "Bad Win", "Bad Loss"} and rating_proof:
         assign("quality", rating, rating_proof)
         assign("qualityBasis", rating_proof["evidence"], rating_proof)
+        assign("reviewState", "reviewed", rating_proof)
     allowed_psychology = {"害怕利润回吐", "害怕少赚", "执着原始TP", "害怕止损", "急于回本", "FOMO", "退出犹豫", "缺乏管理规则", "无明显心理干扰"}
     for proof in matches:
         for label in re.finditer(r"(?:心理(?:研究)?标签|Psychology)\s*(?:为|[:：]|】)([^。；\n]+)", proof["evidence"], re.I):
@@ -759,7 +767,7 @@ def build_sync(args):
                   marketErrors=market.errors, packs=pack_sizes, totalPlainBytes=sum(p["plainBytes"] for p in pack_sizes),
                   totalGzipBytes=sum(p["gzipBytes"] for p in pack_sizes), docPendingMappings=doc_pending)
     report["documentImport"] = {"auditedExactParagraphJoins": sum(bool(r["provenance"].get("auditedDocumentEvidence")) for r in records),
-                                "populated": {key: sum(r["values"].get(key) not in (None, "", []) for r in records) for key in ("initialSL", "initialTP", "thesis", "managementNotes", "psychology", "quality", "qualityBasis", "strategyExitTime")}}
+                                "populated": {key: sum(r["values"].get(key) not in (None, "", []) for r in records) for key in ("initialSL", "initialTP", "thesis", "managementNotes", "psychology", "quality", "qualityBasis", "reviewState", "strategyExitTime")}}
     feed = {"schema": "trade-review-import-library", "version": 2, "asofUtc": utc(asof), "archiveLastFillUtc": report["archiveLastFillUtc"],
             "initialInventoryBasis": cfg["initial_inventory_basis"], "sourceFiles": [{"path": str(albrooks / "data/fills_archive.json"), "sha256": hashlib.sha256(json.dumps(upstream, sort_keys=True).encode()).hexdigest()}],
             "coverageNote": "Archive-based reconstruction; initial inventory not independently certified. Missing market/bills remain unknown. Subjective review preserved by exact Trade ID. Recalculation pending.",

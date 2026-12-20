@@ -814,6 +814,7 @@
       if (symbol && v.symbol !== symbol) return false;
       if (direction && v.direction !== direction) return false;
       if (date && !v.entryTime?.startsWith(date)) return false;
+      if (review === 'draft_saved' && isTradeReviewed(r)) return false;
       if (review && ![reviewStatus(r), stage, v.status].includes(review)) return false;
       if (drawerStatus === 'pending' && isTradeReviewed(r)) return false;
       if (drawerStatus === 'reviewed' && !isTradeReviewed(r)) return false;

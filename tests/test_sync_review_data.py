@@ -140,9 +140,11 @@ class SyncReviewDataTests(unittest.TestCase):
         self.assertEqual(result["values"]["thesis"], reason)
         self.assertEqual(result["values"]["quality"], "Good Win")
         self.assertEqual(result["values"]["qualityBasis"], rating)
+        self.assertEqual(result["values"]["reviewState"], "reviewed")
         self.assertEqual(result["values"]["managementNotes"], management)
         self.assertIsNone(result["events"][0]["reason"])
         self.assertEqual(result["provenance"]["fieldSources"]["quality"]["auditedDocTradeId"], "audited-doc")
+        self.assertEqual(result["provenance"]["fieldSources"]["reviewState"]["source"], "google_doc_audited_exact_paragraph")
 
     def test_duplicate_or_merely_similar_doc_text_cannot_restore_a_rating(self):
         text = "【评级】Good Win；该原文足够长但重复出现，无法确定应该绑定哪一笔交易。"
@@ -151,11 +153,22 @@ class SyncReviewDataTests(unittest.TestCase):
         for paragraphs in ([{"text": text}, {"text": text}], [{"text": text + "修改"}]):
             result = sync.audited_document_fields(base, audit, {"paragraphs": paragraphs})
             self.assertNotIn("quality", result["values"])
+            self.assertNotIn("reviewState", result["values"])
 
     def test_explicit_user_clear_still_wins_over_document_restoration(self):
-        fresh = {"tradeId": "one", "values": {"quality": "Good Win"}, "events": [], "riskLegs": [], "targets": [], "extensions": {}, "provenance": {}}
+        fresh = {
+            "tradeId": "one",
+            "values": {"quality": "Good Win", "reviewState": "reviewed"},
+            "events": [], "riskLegs": [], "targets": [], "extensions": {},
+            "provenance": {"fieldSources": {"reviewState": {"source": "google_doc_audited_exact_paragraph"}}},
+        }
         previous = {"tradeId": "one", "values": {"quality": None}, "events": [], "provenance": {"userEditedKeys": ["quality"]}}
-        self.assertIsNone(sync.merge_annotations(fresh, previous)["values"]["quality"])
+        cleared = sync.merge_annotations(fresh, previous)
+        self.assertIsNone(cleared["values"]["quality"])
+        self.assertIsNone(cleared["values"]["reviewState"])
+        override = {"tradeId": "one", "values": {"reviewState": "draft"}, "events": [], "provenance": {"userEditedKeys": ["reviewState"]}}
+        overridden = sync.merge_annotations(fresh, override)
+        self.assertEqual(overridden["values"]["reviewState"], "draft")
 
     def test_recent_account_cache_has_a_fifteen_minute_boundary(self):
         self.assertTrue(sync.recently_queried("2026-12-11T03:39:00Z", sync.parse_ms("2026-12-11T03:53:00Z")))
@@ -173,8 +186,18 @@ class SyncReviewDataTests(unittest.TestCase):
 
     def test_current_document_fields_survive_when_optional_doc_snapshot_is_missing(self):
         fresh = {"tradeId": "one", "values": {}, "events": [], "riskLegs": [], "targets": [], "extensions": {}, "provenance": {}}
-        previous = {"tradeId": "one", "values": {"quality": "Good Win"}, "events": [], "provenance": {"fieldSources": {"quality": {"source": "google_doc_audited_exact_paragraph"}}}}
-        self.assertEqual(sync.merge_annotations(fresh, previous)["values"]["quality"], "Good Win")
+        previous = {
+            "tradeId": "one",
+            "values": {"quality": "Good Win", "reviewState": "reviewed"},
+            "events": [],
+            "provenance": {"fieldSources": {
+                "quality": {"source": "google_doc_audited_exact_paragraph"},
+                "reviewState": {"source": "google_doc_audited_exact_paragraph"},
+            }},
+        }
+        merged = sync.merge_annotations(fresh, previous)
+        self.assertEqual(merged["values"]["quality"], "Good Win")
+        self.assertEqual(merged["values"]["reviewState"], "reviewed")
 
     def test_missing_contract_is_fetched_with_exact_public_instrument_identity(self):
         row = {"instId": "NEW-USDT-SWAP", "ctVal": "0.1", "ctMult": "1", "ctType": "linear", "lotSz": "1"}
