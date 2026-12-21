@@ -216,6 +216,46 @@ test('multiple-entry risk is per evidenced leg and is never inferred from final 
   r.riskLegs[0].sl = '120'; assert.equal(M.risk(r).legs[0], null);
 });
 
+test('multiple-entry cost uses first-leg 1R when initial SL is reliable', () => {
+  const r = synthetic('10');
+  Object.assign(r.values, {
+    entryComposition: 'multiple',
+    entry: '100',
+    initialSL: '90',
+    slEvidence: 'user',
+    pointValue: '1',
+    grossPnl: '205',
+    fees: '-5',
+    funding: '10',
+    rBasis: 'Net Including Funding',
+  });
+  r.provenance = {
+    funding: { allCostsKnown: true, status: 'verified', amount: '10', windowStartMs: 1, windowEndMs: 2, queryCoverage: { complete: true, startMs: 0, endMs: 3 }, billIds: ['b1'] },
+    fundingBills: [{ billId: 'b1', type: '8', instId: r.values.instrument, ccy: 'USDT', pnl: '10' }],
+  };
+  const rk = M.risk(r);
+  assert.equal(rk.initialRisk, null);
+  assert.equal(rk.firstLegRisk, 100);
+  const c = M.cost(r);
+  assert.equal(c.riskBasis, 'first_leg');
+  close(c.beforeFunding, 2);
+  close(c.net, 2.1);
+
+  r.values.slEvidence = 'estimate';
+  assert.equal(M.risk(r).firstLegRisk, null);
+  assert.equal(M.cost(r).beforeFunding, null);
+
+  r.values.slEvidence = 'user';
+  r.values.status = 'pending';
+  assert.equal(M.risk(r).firstLegRisk, null);
+  assert.equal(M.cost(r).beforeFunding, null);
+
+  r.values.status = 'closed';
+  r.values.contractType = 'inverse';
+  assert.equal(M.risk(r).firstLegRisk, null);
+  assert.equal(M.cost(r).beforeFunding, null);
+});
+
 test('guessed quantity or contract evidence cannot authorize a leg risk calculation', () => {
   const r = synthetic(); r.values.entryComposition = 'multiple';
   r.riskLegs = [{entry: '100', sl: '90', quantity: '2', pointValue: '.5', evidence: 'user', quantityEvidence: 'guess', contractEvidence: 'metadata'}];

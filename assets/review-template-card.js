@@ -251,7 +251,8 @@
     }
     card.append(prices);
     const meta = el('div', 'card-meta');
-    meta.append(el('span', '', 'SL 来源：' + displayValue('slEvidence', v.slEvidence, ctx)), el('span', '', '首单数量：' + M.str(M.noFill(v) ? null : v.quantity)), el('span', '', '原始 1R 风险：' + (s.risk.initialRisk === null ? '未确认' : price(s.risk.initialRisk) + ' USDT')));
+    const cashRisk = s.risk.initialRisk ?? s.risk.firstLegRisk;
+    meta.append(el('span', '', 'SL 来源：' + displayValue('slEvidence', v.slEvidence, ctx)), el('span', '', '首单数量：' + M.str(M.noFill(v) ? null : v.quantity)), el('span', '', '原始 1R 风险：' + (cashRisk === null ? '未确认' : price(cashRisk) + ' USDT' + (s.risk.initialRisk === null ? '（首单）' : ''))));
     card.append(meta);
     if (!fullCard) { renderCompactCard(r, card, s, ctx); return; }
     const grid = el('div', 'card-plan-grid');

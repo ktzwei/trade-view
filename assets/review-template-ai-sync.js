@@ -92,7 +92,11 @@
       `- 【入场与风控计划】下单方式：${methods} ｜ 实际Entry ${M.str(v.entry)} ｜ 原始 SL ${M.str(v.initialSL)} ｜ 原始 TP ${M.str(v.initialTP)} ｜ 实际出场 ${M.str(v.exit)}`,
       ...(limitEntry(r) && pullbackText ? ['- 挂单回调参考：' + pullbackText] : []),
       ...(slMeta ? [`- 【SL/TP 依据与止损核对】${slMeta}`] : []),
-      `- 风险与结果：计划 RR ${plannedRR ? M.displayNumber(plannedRR) + 'R' : '未确认'} ｜ 目标盈亏比 ${targetRR ? M.displayNumber(targetRR) + 'R' : '未确认'} ｜ 初始风险 ${s.risk?.initialRisk ? M.priceText(s.risk.initialRisk) + ' USDT' : '待确认'} ｜ 实际 R（${(c.netR ?? s.cost.net) != null ? "含全部成本" : (c.afterFeesR ?? s.cost.beforeFunding) != null ? "扣手续费，未含资金费" : "原记录"}） ${actualR !== null && actualR !== undefined ? M.displayNumber(actualR) + 'R' : '未知'} ｜ 最高浮盈/浮亏 ${M.metricDisplayText(a.mfe)} / ${M.metricDisplayText(a.mae)}`,
+      (() => {
+        const cashRisk = s.risk?.initialRisk ?? s.risk?.firstLegRisk;
+        const riskText = cashRisk ? M.priceText(cashRisk) + ' USDT' + (s.risk?.initialRisk == null ? '（首单 1R）' : '') : '待确认';
+        return `- 风险与结果：计划 RR ${plannedRR ? M.displayNumber(plannedRR) + 'R' : '未确认'} ｜ 目标盈亏比 ${targetRR ? M.displayNumber(targetRR) + 'R' : '未确认'} ｜ 初始风险 ${riskText} ｜ 实际 R（${(c.netR ?? s.cost.net) != null ? "含全部成本" : (c.afterFeesR ?? s.cost.beforeFunding) != null ? "扣手续费，未含资金费" : "原记录"}） ${actualR !== null && actualR !== undefined ? M.displayNumber(actualR) + 'R' : '未知'} ｜ 最高浮盈/浮亏 ${M.metricDisplayText(a.mfe)} / ${M.metricDisplayText(a.mae)}`;
+      })(),
       `- 入场理由 / 计划补充：${v.thesis || '无'}`,
       ...(supplementText(r) ? ['- 手动补录（与成交档案分开）：' + supplementText(r)] : []),
       ...(r.extensions?.daily?.actionsTaken?.length ? ['- 持仓管理：' + r.extensions.daily.actionsTaken.join('、'),

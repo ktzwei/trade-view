@@ -8,7 +8,7 @@ from fractions import Fraction
 import math
 
 LEVELS=(1,1.5,2,3,4,5,6,8,10)
-EXACT={'recorded','confirmed','order_screenshot_recorded'}
+EXACT={'recorded','confirmed','order_screenshot_recorded','okx_algo_order'}
 
 def validate_candles(candles):
     seen={};errors=[]

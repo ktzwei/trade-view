@@ -108,6 +108,8 @@ def fill_provenance(fill, role):
 def evidence(status, value):
     if value is None:
         return None
+    if status == "okx_algo_order":
+        return "order"
     # A confirmed document/user statement is not proof of the actual order.
     return "user" if status in {"recorded", "confirmed", "order_screenshot_recorded"} else "estimate"
 

@@ -306,7 +306,9 @@
     const targetRR=targets.map(t=>({price:n(t.price),percent:n(t.percent),planned:exact&&reliable(t.evidence||v.tpEvidence)?rr(v.plannedEntry,v.initialSL,t.price,v.direction):null,actual:!noFill(v)&&exact&&reliable(t.evidence||v.tpEvidence)&&single?rr(v.entry,v.initialSL,t.price,v.direction):null,evidence:t.evidence||v.tpEvidence||''}));
     const fundingRisk=!noFill(v)&&distance!==null&&exact&&single&&positive(v.quantity)&&positive(v.pointValue)&&['fills','order','user'].includes(v.quantityEvidence)&&['metadata','user'].includes(v.contractEvidence)&&v.contractType==='linear';
     const legs=record.riskLegs.map(l=>positive(l.entry)&&positive(l.sl)&&positive(l.quantity)&&positive(l.pointValue)&&sign*(n(l.entry)-n(l.sl))>0&&reliable(l.evidence)&&['fills','order','user'].includes(l.quantityEvidence)&&['metadata','user'].includes(l.contractEvidence)&&(l.contractType||v.contractType)==='linear'?Math.abs(n(l.entry)-n(l.sl))*n(l.quantity)*n(l.pointValue):null);
-    return {distance,percent:distance!==null?distance/n(v.entry)*100:null,atrMultiple:distance!==null&&positive(v.atr)?distance/n(v.atr):null,initialRisk:fundingRisk?distance*n(v.quantity)*n(v.pointValue):null,targets:targetRR,legs};
+    const firstLegFundingRisk=!noFill(v)&&distance!==null&&exact&&positive(v.quantity)&&positive(v.pointValue)&&['fills','order','user'].includes(v.quantityEvidence)&&['metadata','user'].includes(v.contractEvidence)&&v.contractType==='linear';
+    const firstLegRisk=fundingRisk?distance*n(v.quantity)*n(v.pointValue):legs[0]>0?legs[0]:firstLegFundingRisk?distance*n(v.quantity)*n(v.pointValue):null;
+    return {distance,percent:distance!==null?distance/n(v.entry)*100:null,atrMultiple:distance!==null&&positive(v.atr)?distance/n(v.atr):null,initialRisk:fundingRisk?distance*n(v.quantity)*n(v.pointValue):null,firstLegRisk,targets:targetRR,legs};
   }
   function eventStats(record) {
     let remaining=!noFill(record.values)&&positive(record.values.quantity)?n(record.values.quantity):null;
@@ -343,13 +345,13 @@
     return Math.abs(bills.reduce((sum,b)=>sum+n(b.pnl),0)-amount)<1e-9;
   }
   function cost(record) {
-    const v=record.values, r=risk(record).initialRisk;
+    const v=record.values, rk=risk(record), r=rk.initialRisk??rk.firstLegRisk;
     const gross=n(v.grossPnl),fees=n(v.fees),funding=n(v.funding);
     const beforeFunding=!noFill(v)&&r>0&&gross!==null&&fees!==null?(gross+fees)/r:null;
     const verifiedFunding=fundingVerified(record);
     const net=beforeFunding!==null&&funding!==null&&verifiedFunding?beforeFunding+funding/r:null;
     const basis=v.rBasis==='Net Including Funding'&&(funding===null||fees===null||!verifiedFunding)?'成本未核实':v.rBasis||'未确认';
-    return {beforeFunding,net,basis,allCostsKnown:fees!==null&&funding!==null&&verifiedFunding};
+    return {beforeFunding,net,basis,allCostsKnown:fees!==null&&funding!==null&&verifiedFunding,riskBasis:rk.initialRisk!==null?'single':rk.firstLegRisk!==null?'first_leg':null};
   }
   function classifyNetPnlOutcome(netValue) {
     const val=n(netValue);

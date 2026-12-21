@@ -672,7 +672,7 @@
       if (!e && key === 'actualR') value = account.netR ?? account.afterFeesR ?? summary.cost.net ?? summary.cost.beforeFunding;
       if (!e && key === 'resultStatus') { const result = account.netR; value = M.noFill(r.values) ? '不适用' : r.values.status !== 'closed' ? '未结束' : result === null || result === undefined ? '成本未知' : Math.abs(result) < 1e-8 ? '保本' : result > 0 ? '盈利' : '亏损'; }
       if (!e && key === 'atr') value = a.atr; if (!e && key === 'atrPeriod') value = 14;
-      if (!e && key === 'riskAmount') value = summary.risk.initialRisk;
+      if (!e && key === 'riskAmount') value = summary.risk.initialRisk ?? summary.risk.firstLegRisk;
       if (key === 'direction') value = r.values.direction === 'Long' ? '做多 Long' : r.values.direction === 'Short' ? '做空 Short' : null;
       output.textContent = NUMERIC_OUTPUTS.has(key) && M.n(value) !== null ? (key === 'actualR' ? M.rText(value) : ['quantity', 'recordedRemaining'].includes(key) ? qty(value) : price(value)) : displayValue(key, value);
       output.classList.toggle('unknown', !valPresent(value));
@@ -1477,7 +1477,8 @@
     const auto = s.research.automatic || {}, target = risk.targets[0];
     byId('planned-r').textContent = target?.planned === null || !target ? '待确认' : fmt(target.planned) + 'R';
     byId('target-r').textContent = target?.actual === null || !target ? '—' : fmt(target.actual) + 'R';
-    byId('computed-risk').textContent = risk.initialRisk === null ? '—' : price(risk.initialRisk) + ' USDT';
+    const cashRisk = risk.initialRisk ?? risk.firstLegRisk;
+    byId('computed-risk').textContent = cashRisk === null ? '—' : price(cashRisk) + ' USDT' + (risk.initialRisk === null ? '（首单 1R）' : '');
     byId('target-r-note').textContent = '计划 RR 只用计划 Entry；实际目标 RR 只用实际 Entry。计算需确认原始 SL / TP；多档目标分别保存。';
     byId('stop-metrics').textContent = '止损距离 ' + price(risk.distance) + '；占实际 Entry ' + fmt(risk.percent) + '%；ATR 倍数 ' + fmt(auto.slAtrMultiple) + '。' + (risk.legs.length ? '逐腿风险：' + risk.legs.map(fmt).join(' / ') + ' USDT（不反推初始 1R）' : '');
     updateBasicLocks(r); renderSummary(r, s);

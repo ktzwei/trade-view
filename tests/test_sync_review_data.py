@@ -199,6 +199,10 @@ class SyncReviewDataTests(unittest.TestCase):
         self.assertEqual(merged["values"]["quality"], "Good Win")
         self.assertEqual(merged["values"]["reviewState"], "reviewed")
 
+    def test_okx_algo_order_status_maps_to_order_evidence(self):
+        builder = sync.module_at("build_review_imports_under_test", Path(__file__).resolve().parents[1] / "scripts/build_review_imports.py")
+        self.assertEqual(builder.evidence("okx_algo_order", 100), "order")
+
     def test_missing_contract_is_fetched_with_exact_public_instrument_identity(self):
         row = {"instId": "NEW-USDT-SWAP", "ctVal": "0.1", "ctMult": "1", "ctType": "linear", "lotSz": "1"}
         calls = []
