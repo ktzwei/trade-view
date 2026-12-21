@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-20T03:59:44.096Z",
+  "updatedAt": "2026-12-21T14:00:02.142Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -2716,7 +2716,7 @@
           "adherence"
         ]
       },
-      "updatedAt": "2026-12-14T13:17:16.671Z"
+      "updatedAt": "2026-12-20T06:40:22.696Z"
     },
     "OKX-XAU-USDT-SWAP-1796997524278": {
       "schema": "trade-review",
@@ -4053,7 +4053,7 @@
           "mistake"
         ]
       },
-      "updatedAt": "2026-12-17T14:45:49.249Z"
+      "updatedAt": "2026-12-20T06:54:32.456Z"
     },
     "OKX-HYPE-USDT-SWAP-1797391709960": {
       "schema": "trade-review",
@@ -4273,7 +4273,7 @@
           "mistake"
         ]
       },
-      "updatedAt": "2026-12-19T14:28:58.575Z"
+      "updatedAt": "2026-12-20T06:45:53.899Z"
     },
     "OKX-ZEC-USDT-SWAP-1796564523597": {
       "schema": "trade-review",
@@ -4850,7 +4850,196 @@
           "mistake"
         ]
       },
-      "updatedAt": "2026-12-20T03:59:42.894Z"
+      "updatedAt": "2026-12-20T03:59:47.533Z"
+    },
+    "OKX-ETH-USDT-SWAP-1794926740609": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+      "values": {
+        "tradeId": "OKX-ETH-USDT-SWAP-1794926740609",
+        "initialSL": "1867",
+        "initialTP": "1735.83",
+        "slEvidence": "estimate",
+        "tpEvidence": "estimate",
+        "tpBasis": "",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "ICT/SMC主策略",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "【③ Entry Reason / Trigger｜用户已确认】图注‘强势K线，订单块做空’。用户明确确认1H强势阴线出现后，直接在左侧Bearish OB预挂限价单做空，不等待额外低级别确认。归类为BSL Sweep＋1H Bearish Displacement＋OB Limit Entry（力度确认型）；实际Entry1816.74。按本笔所选模型评价，不因缺少额外低级别MSB直接判定违规。",
+        "invalidation": "",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Good Win",
+        "qualityBasis": "【⑥ 评级闭环】Win，净+4.297U、按图注原始SL暂估+1.55R。图示Sweep、1H看跌位移、左侧Bearish OB限价入场、清扫高点上方结构止损及RR达标有依据；用户确认不等待额外低级别确认，并确认判断震荡区间后在区间底部直接平仓，主要仓位成交与图注TP1一致。按已确认主交易逻辑评为Good Win（区间目标兑现），自动委托机制不是评级障碍。用户已确认0.01张属于未平完的残余仓位，仅记录清仓操作问题，全部盈亏仍计入整笔，不作为独立管理策略样本。主要评级闭环完成，维持Good Win。原始SL精确值仍按图示估算，不影响RR达标判断。EWY此前入场待补项保留。",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "2026-11-19T00:39:53",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryRuleNotes": ""
+      },
+      "targets": [
+        {
+          "id": "original-tp",
+          "price": "1735.83",
+          "percent": "",
+          "evidence": "estimate",
+          "note": "原始分配比例未记录。"
+        }
+      ],
+      "riskLegs": [
+        {
+          "id": "entry-4107879212105125889",
+          "sl": "1867",
+          "evidence": "estimate",
+          "note": "",
+          "userEditedKeys": []
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4111008267511844866-1795019993727-1735.83",
+          "kind": "exit",
+          "fillBillIds": [
+            "4111008267545399297"
+          ],
+          "userEditedKeys": [],
+          "reason": "",
+          "otherReason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "otherSignalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "otherActualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        },
+        {
+          "id": "exit-4112354498301448194-1795060114530-1790.84",
+          "kind": "exit",
+          "fillBillIds": [
+            "4112354498335002625"
+          ],
+          "userEditedKeys": [],
+          "reason": "",
+          "otherReason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "otherSignalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "otherActualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": []
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": []
+      },
+      "updatedAt": "2026-12-21T14:00:01.277Z"
     }
   },
   "customTags": {
