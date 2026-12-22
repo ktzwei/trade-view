@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-21T14:00:02.142Z",
+  "updatedAt": "2026-12-22T14:08:21.209Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -5039,7 +5039,193 @@
         "subjectivePatch": true,
         "userEditedKeys": []
       },
-      "updatedAt": "2026-12-21T14:00:01.277Z"
+      "updatedAt": "2026-12-22T13:40:43.319Z"
+    },
+    "OKX-EWY-USDT-SWAP-1797475601547": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-EWY-USDT-SWAP-1797475601547",
+      "values": {
+        "tradeId": "OKX-EWY-USDT-SWAP-1797475601547",
+        "initialSL": "121",
+        "initialTP": "127",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "其他",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [
+          "FVG"
+        ],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "1H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Discount"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bullish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "1h级别 价格清扫后。出现MSB,出现强势的位移，在折价区同时，有一个fvg。同时有一个好的信号k在这个fvg内发生反应，于是在这信号k上方做多",
+        "invalidation": "摆动高低点外",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "等齐了信号才进；及时保护了利润；按结构变化退出",
+        "nextAction": "",
+        "adherence": "Partial",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "needs_info",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "主动跟价入场"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "Reaction"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4193404793160265729",
+          "sl": "",
+          "evidence": "",
+          "note": ""
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4195301230466887681-1797532119783-127.97",
+          "kind": "exit",
+          "fillBillIds": [
+            "4195301230466887684"
+          ],
+          "reason": "",
+          "otherReason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "otherSignalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "otherActualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "daily": {
+          "setupSignals": [
+            "Sweep",
+            "Displacement"
+          ],
+          "basisRecorded": true,
+          "otherTpBasis": "大周期的50%回调位置",
+          "actionsTaken": [
+            "提前平仓",
+            "修改止盈"
+          ],
+          "actionTiming": "2r",
+          "actionReason": "到达2r时候自动止盈一半",
+          "qualityChoice": "Good"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "executionTF",
+          "reviewModels",
+          "htfBias",
+          "poi",
+          "entryLocation",
+          "entryConditions",
+          "entryMethods",
+          "thesis",
+          "invalidation",
+          "tpBasis",
+          "adherence",
+          "quality",
+          "didWell"
+        ]
+      },
+      "updatedAt": "2026-12-22T14:08:19.760Z"
     }
   },
   "customTags": {
