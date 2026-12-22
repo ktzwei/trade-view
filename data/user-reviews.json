@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-22T14:30:30.698Z",
+  "updatedAt": "2026-12-22T14:30:43.394Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -2716,7 +2716,7 @@
           "adherence"
         ]
       },
-      "updatedAt": "2026-12-20T06:40:22.696Z"
+      "updatedAt": "2026-12-22T14:30:42.465Z"
     },
     "OKX-XAU-USDT-SWAP-1796997524278": {
       "schema": "trade-review",
@@ -5327,7 +5327,8 @@
           "id": "entry-4198936832538112001",
           "sl": "",
           "evidence": "",
-          "note": ""
+          "note": "",
+          "userEditedKeys": []
         }
       ],
       "events": [
@@ -5337,6 +5338,7 @@
           "fillBillIds": [
             "4205020198614134786"
           ],
+          "userEditedKeys": [],
           "reason": "",
           "otherReason": "",
           "signalTime": "",
@@ -5399,7 +5401,7 @@
           "quality"
         ]
       },
-      "updatedAt": "2026-12-22T14:30:29.396Z"
+      "updatedAt": "2026-12-22T14:30:42.413Z"
     }
   },
   "customTags": {
