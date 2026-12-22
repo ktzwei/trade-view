@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-22T14:30:43.394Z",
+  "updatedAt": "2026-12-22T14:54:03.729Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -2716,7 +2716,7 @@
           "adherence"
         ]
       },
-      "updatedAt": "2026-12-22T14:30:42.465Z"
+      "updatedAt": "2026-12-22T14:30:54.002Z"
     },
     "OKX-XAU-USDT-SWAP-1796997524278": {
       "schema": "trade-review",
@@ -5402,6 +5402,149 @@
         ]
       },
       "updatedAt": "2026-12-22T14:30:42.413Z"
+    },
+    "OKX-GIGADEV-USDT-SWAP-1797823464280": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-GIGADEV-USDT-SWAP-1797823464280",
+      "values": {
+        "tradeId": "OKX-GIGADEV-USDT-SWAP-1797823464280",
+        "initialSL": "34.5",
+        "initialTP": "30.54",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "目标流动性",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "4H"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [
+          "Premium"
+        ],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Bearish",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "4h 出现更低的高点 同时伴随强势位移。同上下方存在等低点，有一个待扫流动池",
+        "invalidation": "摆动高低点外",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "needs_info",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "Direct POI Entry"
+        ],
+        "reviewModels": [
+          "Single TF"
+        ],
+        "entryConditions": [
+          "OtherBasis"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4205077129580048385",
+          "sl": "",
+          "evidence": "",
+          "note": ""
+        }
+      ],
+      "events": [],
+      "extensions": {
+        "removedRows": [],
+        "daily": {
+          "setupSignals": [
+            "Displacement",
+            "OtherSetup"
+          ],
+          "otherSetupSignal": "出现更低的高点",
+          "basisRecorded": true,
+          "otherBasis": "50%回调上方",
+          "pullback": "主波段 50%",
+          "actionsTaken": [
+            "移动止损",
+            "分批止盈"
+          ],
+          "qualityChoice": "Good"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "executionTF",
+          "reviewModels",
+          "htfBias",
+          "poi",
+          "entryConditions",
+          "entryMethods",
+          "thesis",
+          "adherence",
+          "invalidation",
+          "tpBasis",
+          "quality"
+        ]
+      },
+      "updatedAt": "2026-12-22T14:54:02.330Z"
     }
   },
   "customTags": {
