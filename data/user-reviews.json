@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-23T14:41:39.437Z",
+  "updatedAt": "2026-12-24T14:29:01.280Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -5647,7 +5647,8 @@
           "id": "entry-4209268020792324097",
           "sl": "",
           "evidence": "",
-          "note": ""
+          "note": "",
+          "userEditedKeys": []
         }
       ],
       "events": [
@@ -5657,6 +5658,7 @@
           "fillBillIds": [
             "4210038295226019841"
           ],
+          "userEditedKeys": [],
           "reason": "",
           "otherReason": "",
           "signalTime": "",
@@ -5721,7 +5723,178 @@
           "initialTP"
         ]
       },
-      "updatedAt": "2026-12-23T14:41:36.773Z"
+      "updatedAt": "2026-12-24T14:04:13.209Z"
+    },
+    "OKX-XAU-USDT-SWAP-1798040126473": {
+      "schema": "trade-review",
+      "version": 2,
+      "tradeId": "OKX-XAU-USDT-SWAP-1798040126473",
+      "values": {
+        "tradeId": "OKX-XAU-USDT-SWAP-1798040126473",
+        "initialSL": "3570",
+        "initialTP": "3618",
+        "slEvidence": "user",
+        "tpEvidence": "user",
+        "tpBasis": "目标流动性",
+        "stopTriggerPrice": "",
+        "plannedEntry": "",
+        "planTiming": "",
+        "planNotes": "",
+        "originalPlan": "",
+        "tradeCategory": "",
+        "slType": "",
+        "reviewModel": "",
+        "confirmationMode": "",
+        "required": [],
+        "entryModel": "",
+        "entrySetupModel": "",
+        "entryLocation": [],
+        "biasTF": [],
+        "poiTF": [],
+        "executionTF": [
+          "15m"
+        ],
+        "dealingRange": "",
+        "htfSweep": "",
+        "originalDOL": "",
+        "intermediateDOL": "",
+        "ltfEntryPoi": "",
+        "signalCandleQuality": "",
+        "followThrough": "",
+        "poiAttention": "",
+        "poi": [],
+        "atrTF": "",
+        "poiTouches": "",
+        "poiLow": "",
+        "poiHigh": "",
+        "poiFormedTime": "",
+        "poiRetestTime": "",
+        "htfBias": "Unclear",
+        "marketCondition": "",
+        "sameDisplacement": "",
+        "oppositeDisplacement": "",
+        "displacementTF": "",
+        "breakLevel": "",
+        "closeConfirmation": "",
+        "logicNotes": "",
+        "thesis": "好的信号k，上方又等高点，然后再15min级别 做一个超短线",
+        "invalidation": "摆动高低点外",
+        "trigger": "",
+        "sweep": "",
+        "displacement": "",
+        "structure": [],
+        "htfTF": [],
+        "ltfTF": [],
+        "psychology": [],
+        "managementIssues": [],
+        "quality": "Good Win",
+        "qualityBasis": "",
+        "qualityPending": "",
+        "questions": "",
+        "mistake": "",
+        "cause": "",
+        "didWell": "",
+        "nextAction": "",
+        "adherence": "Followed Plan",
+        "shouldTake": "",
+        "positionRemainder": "",
+        "strategyExitTime": "",
+        "managementNotes": "",
+        "exitReasons": [],
+        "management": [],
+        "reviewState": "reviewed",
+        "bias1W": "",
+        "bias1D": "",
+        "bias4H": "",
+        "bias1H": "",
+        "entryMethods": [
+          "主动跟价入场"
+        ],
+        "reviewModels": [
+          "直接小周期做"
+        ],
+        "entryConditions": [
+          "Reaction"
+        ],
+        "entryRuleNotes": ""
+      },
+      "targets": [],
+      "riskLegs": [
+        {
+          "id": "entry-4212347106368483329",
+          "sl": "",
+          "evidence": "",
+          "note": ""
+        }
+      ],
+      "events": [
+        {
+          "id": "exit-4212609968466882561-1798047960373-3617.9",
+          "kind": "exit",
+          "fillBillIds": [
+            "4212609968466882562"
+          ],
+          "reason": "",
+          "otherReason": "",
+          "signalTime": "",
+          "signalTF": "",
+          "confirmation": "",
+          "signalRole": "",
+          "signalType": "",
+          "otherSignalType": "",
+          "preplannedPercent": "",
+          "newSL": "",
+          "intentionalRemainder": "",
+          "note": "",
+          "structureBreak": "",
+          "strengthNote": "",
+          "sweptLiquidityLevel": "",
+          "sweepQuality": "",
+          "reverseDisplacement": "",
+          "reverseMomentumStage": "",
+          "pushEfficiency": "",
+          "candleOverlap": "",
+          "reverseFollowThrough": "",
+          "reverseFvg": "",
+          "brokenStructureLevel": "",
+          "originalDolChanged": "",
+          "signalStage": "",
+          "userJudgment": "",
+          "actualAction": "",
+          "otherActualAction": "",
+          "actionR": "",
+          "actionPercent": "",
+          "managementBasis": ""
+        }
+      ],
+      "extensions": {
+        "removedRows": [],
+        "daily": {
+          "basisRecorded": true,
+          "actionsTaken": [
+            "全程未干预"
+          ],
+          "qualityChoice": "Good"
+        }
+      },
+      "provenance": {
+        "subjectivePatch": true,
+        "userEditedKeys": [
+          "initialSL",
+          "initialTP",
+          "reviewModels",
+          "executionTF",
+          "htfBias",
+          "entryConditions",
+          "entryMethods",
+          "thesis",
+          "invalidation",
+          "tpBasis",
+          "adherence",
+          "quality"
+        ]
+      },
+      "updatedAt": "2026-12-24T14:29:00.077Z"
     }
   },
   "customTags": {
