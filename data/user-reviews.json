@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-29T14:49:50.958Z",
+  "updatedAt": "2026-12-29T14:50:21.686Z",
   "reviews": {
     "OKX-EWY-USDT-SWAP-1796913187971": {
       "schema": "trade-review",
@@ -249,7 +249,7 @@
           "qualityBasis"
         ]
       },
-      "updatedAt": "2026-12-29T14:49:49.139Z"
+      "updatedAt": "2026-12-29T14:50:15.209Z"
     },
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -5471,7 +5471,7 @@
         "planTiming": "",
         "planNotes": "",
         "originalPlan": "",
-        "tradeCategory": "",
+        "tradeCategory": "ICT/SMC主策略",
         "slType": "",
         "reviewModel": "",
         "confirmationMode": "",
@@ -5534,7 +5534,7 @@
         "managementNotes": "",
         "exitReasons": [],
         "management": [],
-        "reviewState": "needs_info",
+        "reviewState": "reviewed",
         "bias1W": "",
         "bias1D": "",
         "bias4H": "",
@@ -5550,12 +5550,20 @@
         ],
         "entryRuleNotes": ""
       },
-      "targets": [],
+      "targets": [
+        {
+          "id": "original-tp",
+          "price": "30.54",
+          "percent": "",
+          "evidence": "user",
+          "note": "原始分配比例未记录。"
+        }
+      ],
       "riskLegs": [
         {
           "id": "entry-4205077129580048385",
-          "sl": "",
-          "evidence": "",
+          "sl": "34.5",
+          "evidence": "user",
           "note": "",
           "userEditedKeys": []
         }
@@ -5597,7 +5605,7 @@
           "quality"
         ]
       },
-      "updatedAt": "2026-12-23T14:29:52.703Z"
+      "updatedAt": "2026-12-29T14:50:20.805Z"
     },
     "OKX-HYPE-USDT-SWAP-1797948362571": {
       "schema": "trade-review",
