@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-24T15:01:04.617Z",
+  "updatedAt": "2026-12-29T14:49:11.739Z",
   "reviews": {
     "TR-54e912d6-b337-47df-abe4-458373778f6c": {
       "schema": "trade-review",
@@ -5914,7 +5914,7 @@
         "planTiming": "",
         "planNotes": "",
         "originalPlan": "",
-        "tradeCategory": "",
+        "tradeCategory": "ICT/SMC主策略",
         "slType": "",
         "reviewModel": "",
         "confirmationMode": "",
@@ -5993,13 +5993,22 @@
         "entryConditions": [],
         "entryRuleNotes": ""
       },
-      "targets": [],
+      "targets": [
+        {
+          "id": "original-tp",
+          "price": "680.0",
+          "percent": "",
+          "evidence": "user",
+          "note": "原始分配比例未记录。"
+        }
+      ],
       "riskLegs": [
         {
           "id": "entry-4212126580031156225",
-          "sl": "",
-          "evidence": "",
-          "note": ""
+          "sl": "664.0",
+          "evidence": "user",
+          "note": "",
+          "userEditedKeys": []
         }
       ],
       "events": [
@@ -6010,6 +6019,7 @@
             "4212239248230510593",
             "4212239248230510594"
           ],
+          "userEditedKeys": [],
           "reason": "",
           "otherReason": "",
           "signalTime": "",
@@ -6048,6 +6058,7 @@
           "fillBillIds": [
             "4213181680690458628"
           ],
+          "userEditedKeys": [],
           "reason": "",
           "otherReason": "",
           "signalTime": "",
@@ -6112,7 +6123,7 @@
           "adherence"
         ]
       },
-      "updatedAt": "2026-12-24T15:01:03.359Z"
+      "updatedAt": "2026-12-29T14:49:10.703Z"
     }
   },
   "customTags": {
