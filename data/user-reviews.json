@@ -1,7 +1,7 @@
 {
   "schema": "trade-review-user-sync",
   "version": 1,
-  "updatedAt": "2026-12-30T14:01:32.596Z",
+  "updatedAt": "2026-12-30T14:39:09.193Z",
   "reviews": {
     "OKX-EWY-USDT-SWAP-1796913187971": {
       "schema": "trade-review",
@@ -6154,6 +6154,18 @@
       ],
       "extensions": {
         "removedRows": [],
+        "aiReview": {
+          "adherence": "Followed Plan",
+          "quality": "Good Win",
+          "didWell": "15m上行位移突破内部高点后，在主波段中点附近的看涨FVG提前挂多，止损放在主波段低点外，减半后保留余仓至原目标附近。",
+          "mistake": "成交略高于图示主波段中点，标为折价区不够准确；减半和移止损的事前条件、实际原因未记录。",
+          "psychology": [],
+          "cause": "主波段中点与FVG有重叠，但缺口上部仍高于中点；委托时间只能还原管理动作，无法确认是否事前约定。",
+          "nextAction": "再遇到主波段中点附近的FVG挂单，我会标明中点和挂单价，并在开仓前写下减仓与移止损的触发条件。",
+          "tradeId": "OKX-QQQ-USDT-SWAP-1798033554275",
+          "ruleVersion": "manual-2026-12-12",
+          "updatedAt": "2026-12-30 22:39:07"
+        },
         "daily": {
           "basisRecorded": true,
           "setupSignals": [
@@ -6183,7 +6195,7 @@
           "adherence"
         ]
       },
-      "updatedAt": "2026-12-29T14:50:51.449Z"
+      "updatedAt": "2026-12-30T14:39:09.000Z"
     },
     "OKX-XAU-USDT-SWAP-1798124186647": {
       "schema": "trade-review",
@@ -6408,7 +6420,7 @@
           "nextAction"
         ]
       },
-      "updatedAt": "2026-12-30T14:01:29.896Z"
+      "updatedAt": "2026-12-30T14:01:38.282Z"
     }
   },
   "customTags": {
